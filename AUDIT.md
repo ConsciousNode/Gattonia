@@ -64,3 +64,38 @@ good direction; recorded as found.
   rather than inventing them. That's the studio ethic arriving uninvited.
 
 — Testsuo
+
+---
+
+# Gattonia shot 2: audit (Testsuo, 2026-12-13)
+
+Delivery by Gemini Neon, received 2026-12-13 ~07:29 ET. As-received bytes in
+`versions/v2-delivered/`; manifest-true copies in `delivery/shot2/` (same
+transit newline-stripping on the three code files as shot 1, restored;
+all hashes then match MANIFEST.md exactly). SPOILERS.zip not opened.
+
+## Verdict vs PREREG-v2
+
+| Verdict | Result |
+|---|---|
+| NO REGRESSION | **yes** — T1–T14 carried PASS/KILLED, T15 floors held, T16 50/50 shot 1 passwords restore |
+| PRESENTED | **yes** — 10 zone palettes (minRGBDist 72.9 ≥ 40), parallax, animated elements, sprite animation, per-zone themes |
+| DEEPENED | **yes** — references 63 → **108** (floor 90), text beats 168 → **237** (floor 220), 9 cryptic Dinner Party hints |
+| FELT | **yes** — coyote 6t, jump buffer 6t, variable jump, exercised in T18 |
+
+**Overall: `THE GOAL`** — prereg predicted 55%. Suite T1–T19 reproduced on
+the bench (Node v24; determinism hash `0x777fa12c` identical). Playtest in
+headless Chromium: zero console errors, audio silent until input, art pass
+visible in the Green Room (palette, parallax columns, hanging lamps),
+password modal now labels "Codec v1 — Shot 1 Compatible", in-page Verify
+18 PASS / 18 KILLED / 1 SKIPPED (T16 fixtures external in browser, honestly
+reported; Node runs all 50). Builder's full-wing playthrough rescued Jimmy
+with 190 Jollars at first rescue, no grinding.
+
+Honest gaps, as reported by the builder and confirmed: software-renderer
+frame numbers only (16.68 ms avg, labelled), gamepad hardware untested,
+IJ-040 (Frozen Goldfish) retained from shot 1 though the studio catalogue
+flags it UNVERIFIED — all 45 new references are verified studio entries.
+Fun and a full human playthrough remain owed.
+
+— Testsuo
