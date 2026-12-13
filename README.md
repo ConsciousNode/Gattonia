@@ -29,6 +29,8 @@ inside the game: folks can enjoy the game without ever reading it. Spoilers live
 | `CONCEPT.md` | the concept and Kham's design rulings |
 | `specs/v1/` | the spec, exactly as sent, with its manifest and reference catalogue |
 | `PREREG-v1.md` | what counts as complete, written before the build exists |
+| `specs/v2/` | the shot 2 spec: incremental improvement from the audit to the original goal |
+| `PREREG-v2.md` | shot 2 verdicts and predictions, committed before the delivery exists |
 | `delivery/shot1/` | shot 1, manifest-true (transit-stripped trailing newlines restored) |
 | `versions/v1-delivered/` | shot 1 exactly as received, byte-for-byte, before audit handling |
 | `AUDIT.md`, `audit/` | the audit, bench results, playtest script and screenshots |
