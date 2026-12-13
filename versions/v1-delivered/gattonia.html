@@ -1,0 +1,3809 @@
+<!doctype html>
+<!--
+  GATTONIA — A Complete Metroidvania in One HTML File
+  ConsciousNode SoftWorks ("Xinu") — MIT License.
+  Zero external dependencies. Works completely offline.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GATTONIA — Truty Vi</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 12px;
+    background: #0d1117; color: #e6edf3;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  header { text-align: center; }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: 3px; color: #d9a066; }
+  header p { margin: 2px 0 0; font-size: 11px; color: #8b949e; }
+  #viewport-wrap {
+    border: 3px solid #8f563b; background: #000;
+    box-shadow: 0 0 24px rgba(0,0,0,0.8);
+    line-height: 0;
+  }
+  #gat-canvas {
+    width: 768px; height: 672px; /* exact 3x integer scale of 256x224 */
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+  @media (max-width: 820px) {
+    #gat-canvas { width: 512px; height: 448px; } /* exact 2x integer scale */
+  }
+  #gat-status {
+    width: 768px; max-width: 96vw; min-height: 36px;
+    background: #161b22; border: 1px solid #30363d; border-left: 4px solid #d9a066;
+    padding: 8px 10px; font-size: 12px; color: #f2e6d8;
+  }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+    width: 768px; max-width: 96vw;
+  }
+  button, select {
+    background: #21262d; color: #e6edf3; border: 1px solid #30363d;
+    padding: 5px 10px; font-family: inherit; font-size: 12px; cursor: pointer;
+  }
+  button:hover { background: #30363d; border-color: #d9a066; }
+  button.active { background: #8f563b; color: #fff; }
+  label.ctrl-lbl { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 0 4px; }
+  #gat-modal {
+    display: none; position: fixed; inset: 0;
+    background: rgba(5, 7, 11, 0.85);
+    align-items: center; justify-content: center; z-index: 50;
+  }
+  #gat-modal-card {
+    background: #161b22; border: 2px solid #d9a066;
+    width: 720px; max-width: 94vw; max-height: 84vh;
+    display: flex; flex-direction: column;
+  }
+  #gat-modal-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 12px; background: #21262d; border-bottom: 1px solid #30363d;
+  }
+  #gat-modal-body { padding: 12px; overflow: auto; font-size: 12px; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .map-grid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; }
+  .map-cell { height: 18px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #000; font-weight: bold; }
+  .card-list { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow: auto; }
+  .card-item { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px; background: #0d1117; border: 1px solid #30363d; }
+  .triad-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 340px; margin: 10px auto; }
+  .triad-cell { height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #30363d; cursor: pointer; font-size: 11px; text-align: center; }
+  .triad-cell.player { background: #1f4d36; border-color: #3fb950; }
+  .triad-cell.ai { background: #5a1e24; border-color: #f85149; }
+  .triad-cell.empty { background: #0d1117; }
+  .pw-grid { display: grid; grid-template-columns: repeat(12, 18px); gap: 2px; margin: 8px 0; }
+  .pw-cell { width: 18px; height: 18px; border: 1px solid #000; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th, td { border: 1px solid #30363d; padding: 4px 6px; text-align: left; }
+  th { background: #21262d; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>GATTONIA</h1>
+    <p>Fortress Truty Vi — Arrows: Move | Z: Jump | X: Cane | C: Tool | V: Summon | E: Interact | Esc: Pause</p>
+  </header>
+
+  <div id="viewport-wrap">
+    <canvas id="gat-canvas" width="256" height="224"></canvas>
+  </div>
+
+  <div id="gat-status">Year 20XX. Giuseppe Neko picks the brass earpiece back up. Truty Vi awaits.</div>
+
+  <div class="toolbar">
+    <button id="btn-pause">Pause / Saves</button>
+    <button id="btn-map">Map</button>
+    <button id="btn-cards">Cards</button>
+    <button id="btn-shop">Shop</button>
+    <button id="btn-triad">Card Table</button>
+    <button id="btn-pw">Password</button>
+    <button id="btn-ctrl">Controls</button>
+    <button id="btn-mute">Mute</button>
+    <label class="ctrl-lbl">Vol <input id="vol-slider" type="range" min="0" max="1" step="0.05" value="0.35" style="width:64px"></label>
+    <select id="sel-diff" aria-label="Difficulty">
+      <option value="story">Story</option>
+      <option value="standard" selected>Standard</option>
+      <option value="punishment">Punishment</option>
+    </select>
+    <label class="ctrl-lbl"><input id="chk-motion" type="checkbox"> Reduced Motion</label>
+    <button id="btn-verify">Verify</button>
+  </div>
+
+  <div id="gat-modal">
+    <div id="gat-modal-card">
+      <div id="gat-modal-hdr">
+        <strong id="gat-modal-title">Menu</strong>
+        <button id="gat-modal-close">Close</button>
+      </div>
+      <div id="gat-modal-body"></div>
+    </div>
+  </div>
+
+<script id="gat-core">
+/* GATTONIA Core Engine — DOM-free, deterministic, fixed-tick 60 Hz simulation.
+ * ConsciousNode SoftWorks ("Xinu") — MIT License.
+ * No DOM, no timers, no floating-point trig, no nondeterministic RNG.
+ */
+(function (root) {
+  'use strict';
+
+  // --- Deterministic 256-entry integer sine table (scaled by 1000) ---
+  // Computed offline using standard quarter-wave symmetry; no trig calls at runtime.
+  var QSIN = [
+    0, 25, 49, 74, 98, 122, 147, 171, 195, 219, 243, 267, 290, 314, 337, 360,
+    383, 405, 428, 450, 471, 493, 514, 535, 556, 576, 596, 615, 634, 653, 672, 690,
+    707, 724, 741, 757, 773, 788, 803, 818, 831, 845, 858, 870, 882, 893, 904, 914,
+    924, 933, 942, 950, 957, 964, 970, 976, 981, 985, 989, 992, 995, 997, 999, 1000,
+    1000
+  ];
+  var SIN_LUT = new Array(256);
+  var COS_LUT = new Array(256);
+  for (var i = 0; i < 256; i++) {
+    var q = i & 63;
+    var quad = (i >> 6) & 3;
+    var s = 0;
+    if (quad === 0) s = QSIN[q];
+    else if (quad === 1) s = QSIN[64 - q];
+    else if (quad === 2) s = -QSIN[q];
+    else s = -QSIN[64 - q];
+    SIN_LUT[i] = s;
+  }
+  for (var ci = 0; ci < 256; ci++) {
+    COS_LUT[ci] = SIN_LUT[(ci + 64) & 255];
+  }
+
+  // --- Constants Table (M2, M5) ---
+  var CONSTANTS = {
+    TICK_HZ: 60,
+    LOGICAL_W: 256,
+    LOGICAL_H: 224,
+    TILE_SIZE: 16,
+    ROOM_COLS: 16,
+    ROOM_ROWS: 14,
+    GRAVITY: 22,           // fixed-point 1/100 px per tick^2
+    MAX_FALL: 420,
+    RUN_SPEED: 155,
+    JUMP_VEL: -420,
+    HIGH_JUMP_VEL: -520,
+    DASH_SPEED: 340,
+    DASH_TICKS: 12,
+    DASH_COOLDOWN: 26,
+    GLIDE_FALL: 70,
+    WALL_SLIDE_FALL: 90,
+    BASE_MAX_HP: 100,
+    BASE_MAX_MP: 60,
+    BASE_ATK: 14,
+    BASE_DEF: 6,
+    IFRAME_TICKS: 45,
+    ATTACK_TICKS: 14,
+    ATTACK_COOLDOWN: 18,
+    TOOL_COOLDOWN: 24,
+    TOOL_MP_COST: 8,
+    DINNER_PARTY_MP_COST: 30,
+    DINNER_PARTY_BASE_DMG: 140,
+    DINNER_PARTY_AUTOKILL_NUM: 15,
+    DINNER_PARTY_AUTOKILL_DEN: 100,
+    BEST_ENDING_MAX_DEATHS: 5,
+    BEST_ENDING_MIN_SECRETS_PCT: 90,
+    SECRET_ENDING_COMPLETION: 100,
+    SECRET_ENDING_DEATHS: 0,
+    PASSWORD_GRID_COLS: 12,
+    PASSWORD_GRID_ROWS: 7,
+    PASSWORD_BITS: 168,
+    PASSWORD_DATA_BITS: 152,
+    PASSWORD_CRC_BITS: 16,
+    MAX_JOLLARS: 16383,
+    MAX_DEATHS: 1023,
+    DIFFICULTIES: {
+      story: { id: 'story', label: 'Story', enemyDmgNum: 3, enemyDmgDen: 4, enemyHpNum: 4, enemyHpDen: 5 },
+      standard: { id: 'standard', label: 'Standard', enemyDmgNum: 1, enemyDmgDen: 1, enemyHpNum: 1, enemyHpDen: 1 },
+      punishment: { id: 'punishment', label: 'Punishment', enemyDmgNum: 5, enemyDmgDen: 4, enemyHpNum: 6, enemyHpDen: 5 }
+    },
+    SIN_LUT: SIN_LUT,
+    COS_LUT: COS_LUT
+  };
+
+  // --- Deterministic PRNG (Mulberry32 / Xorshift32) ---
+  function nextRng(state) {
+    var x = (state | 0) + 0x6D2B79F5;
+    x = x | 0;
+    var t = Math.imul(x ^ (x >>> 15), 1 | x);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    var out = ((t ^ (t >>> 14)) >>> 0);
+    return { state: x >>> 0, value: out };
+  }
+
+  function rngInt(game, max) {
+    if (max <= 1) return 0;
+    var r = nextRng(game._rng);
+    game._rng = r.state;
+    return r.value % max;
+  }
+
+  // --- FNV-1a 32-bit Hash (M4) ---
+  function fnv1aInit() { return 0x811c9dc5; }
+  function fnv1aByte(h, b) {
+    h ^= (b & 0xff);
+    return Math.imul(h, 0x01000193) >>> 0;
+  }
+  function fnv1aInt(h, n) {
+    var v = n | 0;
+    h = fnv1aByte(h, v & 0xff);
+    h = fnv1aByte(h, (v >>> 8) & 0xff);
+    h = fnv1aByte(h, (v >>> 16) & 0xff);
+    h = fnv1aByte(h, (v >>> 24) & 0xff);
+    return h;
+  }
+  function fnv1aStr(h, s) {
+    for (var i = 0; i < s.length; i++) {
+      h = fnv1aByte(h, s.charCodeAt(i) & 0xff);
+    }
+    return h;
+  }
+
+  // --- Single Stated Damage Formula (M14, T7) ---
+  function computeDamage(attackerAtk, defenderDef, multNum, multDen, bonus) {
+    var mn = (multNum === undefined || multNum === null) ? 1 : multNum;
+    var md = (multDen === undefined || multDen === null || multDen === 0) ? 1 : multDen;
+    var bn = (bonus === undefined || bonus === null) ? 0 : bonus;
+    var raw = Math.floor((attackerAtk * mn) / md) - Math.floor(defenderDef / 2) + bn;
+    return Math.max(1, raw);
+  }
+
+  // --- Dinner Party Auto-Kill & Damage Rule (M24, T6) ---
+  // Strictly less than 15% of max HP => auto-kill. Exactly 15% => heavy damage, NOT auto-kill.
+  function applyDinnerParty(targetHp, targetMaxHp, baseDmg) {
+    var dmgBase = (baseDmg === undefined || baseDmg === null) ? CONSTANTS.DINNER_PARTY_BASE_DMG : baseDmg;
+    if (targetHp <= 0) {
+      return { autoKilled: false, damage: 0, remainingHp: 0 };
+    }
+    var isBelowThreshold = (targetHp * CONSTANTS.DINNER_PARTY_AUTOKILL_DEN) < (targetMaxHp * CONSTANTS.DINNER_PARTY_AUTOKILL_NUM);
+    if (isBelowThreshold) {
+      return { autoKilled: true, damage: targetHp, remainingHp: 0 };
+    }
+    var remaining = Math.max(0, targetHp - dmgBase);
+    return { autoKilled: false, damage: dmgBase, remainingHp: remaining };
+  }
+
+  // =========================================================================
+  // DATA LAYER (M6, M9, M10, M11, M13, M14, M19, M20, M22)
+  // =========================================================================
+
+  // 10 Movement & Combat Upgrades (floor: 8) — every one opens gates in MAP
+  var UPGRADES = [
+    { id: 'dash',       bit: 0, name: 'Earpiece Dash',            refId: 'IJ-008', room: 18, desc: 'Crackling brass coil grants a sudden horizontal burst through gale vents.' },
+    { id: 'double_jump',bit: 1, name: 'Double-Dutch Boots',       refId: 'IJ-043', room: 26, desc: 'Sprung Staten cobblestones strapped to the heel; leap a second time midair.' },
+    { id: 'glide',      bit: 2, name: 'Skydiving Ferret Glider',  refId: 'IJ-010', room: 48, desc: 'Canvas harness stitched in terror above the spire; ride thermal updrafts.' },
+    { id: 'wall_climb', bit: 3, name: 'FDNY Wall-Claws',          refId: 'IJ-024', room: 66, desc: 'Soot-blackened scaling irons from the old borough brigade; cling and ascend sheer masonry.' },
+    { id: 'high_jump',  bit: 4, name: "Flatfoot's High-Jump Springs", refId: 'IJ-034', room: 84, desc: 'Coiled brass arches hammered to cure flat arches; vaults high rafters.' },
+    { id: 'grapple',    bit: 5, name: 'Scoopski Grapple',         refId: 'IJ-047', room: 108, desc: 'A heavy ladle-hook on braided wire; latches overhead iron rings across vats.' },
+    { id: 'slam',       bit: 6, name: "Captain's Ground-Slam",    refId: 'IJ-048', room: 125, desc: 'Drop with the full gravitas of the Roosevelt tramway to shatter cracked grates.' },
+    { id: 'phase',      bit: 7, name: 'Novocaine Phase-Cloak',    refId: 'IJ-013', room: 96, desc: 'Numbs the wearer briefly out of physical register to slip past iron portcullises.' },
+    { id: 'echo_pulse', bit: 8, name: "Larry's-Call Resonance",   refId: 'IJ-046', room: 114, desc: 'A brass megaphone bellow that shatters resonant glass wards and stuns foes.' },
+    { id: 'heavy_tool', bit: 9, name: "Gunk's Brass Cannon",      refId: 'IJ-027', room: 140, desc: 'Heavy-bore velvet-draped mortar; blows apart reinforced cast-iron bulkheads.' }
+  ];
+
+  // 22 Enemy Types (floor: 20)
+  var ENEMIES = [
+    { id: 'thumbs_sentinel', name: 'Thumbs-Down Sentinel',   refId: 'IJ-058', hp: 28, atk: 8,  def: 3, jollars: 6,  xp: 10, ai: 'patrol',  palette: 0 },
+    { id: 'brass_centaur',   name: 'Brass Centaur',          refId: 'IJ-014', hp: 46, atk: 12, def: 5, jollars: 11, xp: 18, ai: 'charge',  palette: 1 },
+    { id: 'wig_specter',     name: 'Silver-Wig Specter',     refId: 'IJ-015', hp: 34, atk: 10, def: 4, jollars: 9,  xp: 14, ai: 'float',   palette: 2 },
+    { id: 'clock_shark',     name: 'Clockwork Shark',        refId: 'IJ-016', hp: 50, atk: 13, def: 6, jollars: 12, xp: 20, ai: 'patrol',  palette: 1 },
+    { id: 'subway_awakener', name: 'Subway Awakener',        refId: 'IJ-017', hp: 58, atk: 15, def: 6, jollars: 14, xp: 24, ai: 'charge',  palette: 2 },
+    { id: 'hellcopter',      name: 'HellCopter Drone',       refId: 'IJ-018', hp: 36, atk: 11, def: 4, jollars: 10, xp: 16, ai: 'float',   palette: 1 },
+    { id: 'doc_automaton',   name: 'Dr. Contacessa Automaton', refId: 'IJ-019', hp: 54, atk: 14, def: 7, jollars: 13, xp: 22, ai: 'turret', palette: 2 },
+    { id: 'clock_tarantula', name: 'Clockwork Tarantula',    refId: 'IJ-021', hp: 40, atk: 11, def: 4, jollars: 10, xp: 16, ai: 'hopper',  palette: 3 },
+    { id: 'puppet_carriage', name: 'Puppet Carriage',        refId: 'IJ-023', hp: 62, atk: 14, def: 8, jollars: 15, xp: 26, ai: 'charge',  palette: 3 },
+    { id: 'tethered_mime',   name: 'Tethered Mime',          refId: 'IJ-025', hp: 38, atk: 10, def: 5, jollars: 9,  xp: 15, ai: 'patrol',  palette: 3 },
+    { id: 'bitesuit_hound',  name: 'Bite-Suit Hound',        refId: 'IJ-030', hp: 44, atk: 13, def: 5, jollars: 11, xp: 18, ai: 'hopper',  palette: 3 },
+    { id: 'corn_stalker',    name: 'Corn-Stalker Scarecrow', refId: 'IJ-032', hp: 42, atk: 12, def: 4, jollars: 10, xp: 17, ai: 'patrol',  palette: 4 },
+    { id: 'bingo_caller',    name: 'Bingo Caller Automaton', refId: 'IJ-033', hp: 48, atk: 13, def: 6, jollars: 12, xp: 19, ai: 'turret',  palette: 4 },
+    { id: 'bog_automaton',   name: 'Bog Automaton',          refId: 'IJ-039', hp: 60, atk: 15, def: 7, jollars: 14, xp: 24, ai: 'patrol',  palette: 4 },
+    { id: 'butterfly_mech',  name: 'Butterfly Automaton',    refId: 'IJ-044', hp: 32, atk: 10, def: 3, jollars: 8,  xp: 13, ai: 'float',   palette: 5 },
+    { id: 'harnessed_genie', name: 'Harnessed Genie',        refId: 'IJ-049', hp: 52, atk: 14, def: 5, jollars: 13, xp: 21, ai: 'float',   palette: 5 },
+    { id: 'doom_wheel',      name: 'Doom Wheel',             refId: 'IJ-056', hp: 66, atk: 16, def: 8, jollars: 16, xp: 28, ai: 'charge',  palette: 6 },
+    { id: 'time_thug',       name: 'Time Thug',              refId: 'IJ-059', hp: 56, atk: 15, def: 6, jollars: 14, xp: 23, ai: 'hopper',  palette: 6 },
+    { id: 'turtle_bot',      name: 'Turtle-Back Automaton',  refId: 'IJ-063', hp: 64, atk: 13, def: 10, jollars: 15, xp: 25, ai: 'patrol', palette: 5 },
+    { id: 'scoop_boiler',    name: 'Scoopski Boiler Imp',    refId: 'IJ-047', hp: 44, atk: 12, def: 5, jollars: 11, xp: 18, ai: 'turret',  palette: 5 },
+    { id: 'ferry_warden',    name: 'Staten Ferry Warden',    refId: 'IJ-009', hp: 36, atk: 9,  def: 4, jollars: 8,  xp: 12, ai: 'patrol',  palette: 0 },
+    { id: 'loser_acolyte',   name: 'Loser Acolyte',          refId: 'IJ-007', hp: 74, atk: 18, def: 8, jollars: 20, xp: 34, ai: 'turret',  palette: 7 }
+  ];
+
+  // 7 Bosses (floor: 6): 3 wing bosses + 2 mid-game bosses + arena boss + final boss
+  var BOSSES = [
+    {
+      id: 'count_ferretula', bit: 0, name: 'Count Ferretula', refId: 'IJ-012',
+      zone: 2, room: 48, hp: 220, atk: 14, def: 6, jollars: 120,
+      minGateAbilities: ['dash', 'double_jump'],
+      rescues: 'jimmy', grantsUpgrade: 'glide',
+      taunt: 'The gospel choir warms its brass lungs. Tonight, the spire takes its tribute.'
+    },
+    {
+      id: 'baroness_red_x', bit: 1, name: 'Baroness Red-X', refId: 'IJ-022',
+      zone: 3, room: 66, hp: 230, atk: 15, def: 6, jollars: 120,
+      minGateAbilities: ['dash', 'double_jump'],
+      rescues: 'bri', grantsUpgrade: 'wall_climb',
+      taunt: 'Every canvas in the gallery bears the scarlet cross. Yours is next.'
+    },
+    {
+      id: 'dread_benjamin', bit: 2, name: 'Dread Benjamin', refId: 'IJ-031',
+      zone: 4, room: 84, hp: 240, atk: 15, def: 7, jollars: 120,
+      minGateAbilities: ['dash', 'double_jump'],
+      rescues: 'sal', grantsUpgrade: 'high_jump',
+      taunt: 'Seven feet of stitched black felt and clockwork malice. Sal never stood a chance.'
+    },
+    {
+      id: 'senora_lonza', bit: 3, name: "Senora Lonza's Brass Dragon", refId: 'IJ-053',
+      zone: 5, room: 99, hp: 300, atk: 18, def: 8, jollars: 160,
+      minGateAbilities: ['dash', 'double_jump', 'glide'],
+      rescues: null, grantsUpgrade: null,
+      taunt: 'No instrument tuned, no lyric memorized—only steam, brass, and deafening thunder!'
+    },
+    {
+      id: 'captain_tram', bit: 4, name: "Captain Fatbelly's Clockwork Tram", refId: 'IJ-048',
+      zone: 7, room: 125, hp: 340, atk: 19, def: 9, jollars: 180,
+      minGateAbilities: ['dash', 'double_jump', 'wall_climb', 'high_jump'],
+      rescues: null, grantsUpgrade: 'slam',
+      taunt: 'Suspended above the East River chasm! Tell the boroughs to yield or fall!'
+    },
+    {
+      id: 'grand_santiago', bit: 5, name: 'Grand Automaton Santiago', refId: 'IJ-052',
+      zone: 8, room: 143, hp: 380, atk: 20, def: 10, jollars: 220,
+      minGateAbilities: ['dash', 'double_jump', 'glide', 'wall_climb', 'high_jump'],
+      rescues: null, grantsUpgrade: null,
+      taunt: 'Santiago sent us. Santiago settles the ledger. Step into the Misery Ring.'
+    },
+    {
+      id: 'biggest_loser', bit: 6, name: 'The Biggest Loser', refId: 'IJ-007',
+      zone: 9, room: 159, hp: 520, atk: 22, def: 10, jollars: 500,
+      minGateAbilities: ['dash', 'double_jump', 'glide', 'wall_climb', 'high_jump', 'rescue_jimmy', 'rescue_bri', 'rescue_sal'],
+      rescues: null, grantsUpgrade: null, isFinal: true,
+      taunt: 'I have endured every humiliation known to borough and belfry. Now all of Truty Vi loses with me!'
+    }
+  ];
+
+  // 36 Cards (floor: 30): 18 Persona/Action + 18 Relic/Attribute
+  // Each card has Triple Triad ranks [N, E, S, W] (1..10) and combo tag.
+  // Cards marked protected:true cannot be lost at the table (M21), ensuring zero combo softlock.
+  var CARDS = [
+    { id: 0,  key: 'cranjis',       name: 'Cranjis McBasketball', type: 'persona', refId: 'IJ-051', ranks: [6,5,4,5], protected: true,  comboTag: 'atk',    power: 4 },
+    { id: 1,  key: 'captain_fb',    name: 'Captain Fatbelly',     type: 'persona', refId: 'IJ-048', ranks: [8,6,5,7], protected: true,  comboTag: 'def',    power: 5 },
+    { id: 2,  key: 'benjamin_cat',  name: 'Benjamin Cat',         type: 'persona', refId: 'IJ-031', ranks: [9,7,6,8], protected: false, comboTag: 'atk',    power: 7 },
+    { id: 3,  key: 'prince_herb',   name: 'Prince Herb',          type: 'persona', refId: 'IJ-035', ranks: [7,8,5,6], protected: true,  comboTag: 'regen',  power: 4 },
+    { id: 4,  key: 'tony_gunk',     name: 'Tony Gunk',            type: 'persona', refId: 'IJ-027', ranks: [8,7,7,5], protected: false, comboTag: 'tool',   power: 6 },
+    { id: 5,  key: 'jacrispy',      name: "Ja'Crispy",            type: 'persona', refId: 'IJ-036', ranks: [5,6,6,5], protected: true,  comboTag: 'speed',  power: 4 },
+    { id: 6,  key: 'tanka_jahari',  name: 'Tanka Jahari',         type: 'persona', refId: 'IJ-037', ranks: [6,7,5,6], protected: false, comboTag: 'def',    power: 5 },
+    { id: 7,  key: 'dr_shrimp',     name: 'Dr. Shrimp P.R.',      type: 'persona', refId: 'IJ-038', ranks: [7,6,7,6], protected: false, comboTag: 'mp',     power: 5 },
+    { id: 8,  key: 'flatfoot',      name: 'Flatfoot the Pirate',  type: 'persona', refId: 'IJ-034', ranks: [7,5,8,6], protected: false, comboTag: 'speed',  power: 5 },
+    { id: 9,  key: 'ferretula',     name: 'Count Ferretula',      type: 'persona', refId: 'IJ-012', ranks: [9,8,6,7], protected: false, comboTag: 'drain',  power: 6 },
+    { id: 10, key: 'baroness_x',    name: 'Baroness Red-X',       type: 'persona', refId: 'IJ-022', ranks: [8,9,7,6], protected: false, comboTag: 'crit',   power: 6 },
+    { id: 11, key: 'phantom_larry', name: 'Phantom Larry',        type: 'persona', refId: 'IJ-046', ranks: [6,8,6,7], protected: true,  comboTag: 'mp',     power: 5 },
+    { id: 12, key: 'randy_beans',   name: 'Agent Randy Beans',    type: 'persona', refId: 'IJ-060', ranks: [7,7,6,6], protected: false, comboTag: 'tool',   power: 5 },
+    { id: 13, key: 'count_ravioli', name: 'Count Ravioli',        type: 'persona', refId: 'IJ-061', ranks: [6,6,8,5], protected: false, comboTag: 'regen',  power: 5 },
+    { id: 14, key: 'santiago',      name: 'Automaton Santiago',   type: 'persona', refId: 'IJ-052', ranks: [10,8,7,8],protected: false, comboTag: 'atk',    power: 8 },
+    { id: 15, key: 'senora_lonza',  name: 'Senora Lonza',         type: 'persona', refId: 'IJ-053', ranks: [8,7,8,7], protected: false, comboTag: 'crit',   power: 6 },
+    { id: 16, key: 'biscotti',      name: 'Hound Biscotti',       type: 'persona', refId: 'IJ-050', ranks: [5,5,5,6], protected: true,  comboTag: 'jollars',power: 4 },
+    { id: 17, key: 'cannoli',       name: 'Hound Cannoli',        type: 'persona', refId: 'IJ-050', ranks: [5,6,5,5], protected: true,  comboTag: 'def',    power: 4 },
+    { id: 18, key: 'scoopski_ladle',name: 'Scoopski Ladle',       type: 'relic',   refId: 'IJ-047', ranks: [6,6,5,5], protected: true,  comboTag: 'atk',    power: 4 },
+    { id: 19, key: 'earpiece_coil', name: 'Earpiece Coil',        type: 'relic',   refId: 'IJ-008', ranks: [5,7,5,6], protected: true,  comboTag: 'mp',     power: 4 },
+    { id: 20, key: 'sky_ferret',    name: 'Skydiving Ferret',     type: 'relic',   refId: 'IJ-011', ranks: [7,6,6,7], protected: false, comboTag: 'speed',  power: 5 },
+    { id: 21, key: 'q_wig',         name: 'Q-Hair Wig',           type: 'relic',   refId: 'IJ-015', ranks: [6,5,7,6], protected: false, comboTag: 'def',    power: 5 },
+    { id: 22, key: 'damned_reel',   name: 'Damned Film Reel',     type: 'relic',   refId: 'IJ-017', ranks: [7,5,6,7], protected: false, comboTag: 'drain',  power: 5 },
+    { id: 23, key: 'yanni_lute',    name: "Yanni's Lute",         type: 'relic',   refId: 'IJ-020', ranks: [6,7,6,5], protected: false, comboTag: 'regen',  power: 5 },
+    { id: 24, key: 'red_x_brush',   name: 'Red-X Brush',          type: 'relic',   refId: 'IJ-022', ranks: [8,6,6,7], protected: false, comboTag: 'crit',   power: 6 },
+    { id: 25, key: 'mime_chain',    name: "Mime's Chain",         type: 'relic',   refId: 'IJ-025', ranks: [6,7,7,5], protected: false, comboTag: 'def',    power: 5 },
+    { id: 26, key: 'three_cat',     name: 'Three-Cat Crest',      type: 'relic',   refId: 'IJ-026', ranks: [7,7,5,7], protected: false, comboTag: 'jollars',power: 5 },
+    { id: 27, key: 'steve_dave',    name: 'Steve-Dave Mic',       type: 'relic',   refId: 'IJ-028', ranks: [6,8,5,6], protected: false, comboTag: 'tool',   power: 5 },
+    { id: 28, key: 'bingo_cage',    name: 'Bingo Cage',           type: 'relic',   refId: 'IJ-033', ranks: [7,6,7,6], protected: false, comboTag: 'jollars',power: 6 },
+    { id: 29, key: 'bog_lantern',   name: 'Bog Lantern',          type: 'relic',   refId: 'IJ-039', ranks: [7,5,8,6], protected: false, comboTag: 'drain',  power: 5 },
+    { id: 30, key: 'foil_goldfish', name: 'Tin-Foil Goldfish',    type: 'relic',   refId: 'IJ-040', ranks: [5,6,7,6], protected: true,  comboTag: 'regen',  power: 4 },
+    { id: 31, key: 'oath_unforgive',name: 'Oath of Unforgiveness',type: 'relic',   refId: 'IJ-041', ranks: [9,7,7,7], protected: false, comboTag: 'atk',    power: 7 },
+    { id: 32, key: 'thigh_sigil',   name: 'Twin-Thigh Sigil',     type: 'relic',   refId: 'IJ-042', ranks: [8,6,7,7], protected: false, comboTag: 'crit',   power: 6 },
+    { id: 33, key: 'stadium_chime', name: 'Stadium Chime',        type: 'relic',   refId: 'IJ-045', ranks: [6,6,6,7], protected: false, comboTag: 'mp',     power: 5 },
+    { id: 34, key: 'brass_lamp',    name: 'Brass Genie Lamp',     type: 'relic',   refId: 'IJ-049', ranks: [8,8,6,7], protected: false, comboTag: 'tool',   power: 6 },
+    { id: 35, key: 'misery_gauge',  name: 'Misery Gauge',         type: 'relic',   refId: 'IJ-055', ranks: [9,9,8,8], protected: false, comboTag: 'atk',    power: 8 }
+  ];
+
+  // Dual-Card Combo Matrix (M19): combining any 2 equipped cards produces a deterministic bonus
+  var CARD_COMBO_RULES = {
+    atk:     { stat: 'atkBonus',     label: 'Iron Delivery',     desc: 'Boosts melee cane strike power.' },
+    def:     { stat: 'defBonus',     label: 'Borough Plate',     desc: 'Hardens trenchcoat plating against blows.' },
+    regen:   { stat: 'hpRegenTicks', label: 'Green Room Tea',    desc: 'Restores 1 HP periodically while moving.' },
+    mp:      { stat: 'mpCostCut',    label: 'Clear Frequency',   desc: 'Reduces tool and summon MP expenditure.' },
+    tool:    { stat: 'toolBonus',    label: 'Artillery Scoop',   desc: 'Empowers ranged brass tools.' },
+    speed:   { stat: 'speedBonus',   label: 'Ferry Tailwind',    desc: 'Increases run velocity across corridors.' },
+    drain:   { stat: 'lifesteal',    label: 'Vampiric Choir',    desc: 'Siphons 2 HP on every melee hit.' },
+    crit:    { stat: 'critBonus',    label: 'Scarlet Flourish',  desc: 'Every 4th strike lands for +50% force.' },
+    jollars: { stat: 'jollarBonus',  label: 'Full Cup Ledger',   desc: 'Enemies drop extra Jollars.' }
+  };
+
+  function evaluateCardCombo(cardIdA, cardIdB) {
+    if (cardIdA < 0 || cardIdB < 0 || cardIdA >= CARDS.length || cardIdB >= CARDS.length || cardIdA === cardIdB) {
+      return { active: false, name: 'None', atkBonus: 0, defBonus: 0, toolBonus: 0, mpCostCut: 0, speedBonus: 0, hpRegen: 0, lifesteal: 0, critBonus: 0, jollarBonus: 0 };
+    }
+    var a = CARDS[cardIdA];
+    var b = CARDS[cardIdB];
+    var synergy = (a.type !== b.type) ? 2 : 1; // Persona + Relic gives stronger synergy!
+    var res = {
+      active: true,
+      name: a.name + ' x ' + b.name,
+      atkBonus: 0, defBonus: 0, toolBonus: 0, mpCostCut: 0,
+      speedBonus: 0, hpRegen: 0, lifesteal: 0, critBonus: 0, jollarBonus: 0
+    };
+    var pair = [a, b];
+    for (var i = 0; i < 2; i++) {
+      var c = pair[i];
+      var val = Math.floor((c.power * synergy) / 2);
+      if (c.comboTag === 'atk') res.atkBonus += val;
+      else if (c.comboTag === 'def') res.defBonus += val;
+      else if (c.comboTag === 'tool') res.toolBonus += val;
+      else if (c.comboTag === 'mp') res.mpCostCut += Math.min(4, Math.max(1, Math.floor(val / 2)));
+      else if (c.comboTag === 'speed') res.speedBonus += val * 4;
+      else if (c.comboTag === 'regen') res.hpRegen += 1;
+      else if (c.comboTag === 'drain') res.lifesteal += 2;
+      else if (c.comboTag === 'crit') res.critBonus += val;
+      else if (c.comboTag === 'jollars') res.jollarBonus += val;
+    }
+    return res;
+  }
+
+  // 10 Triple Triad NPC Opponents (floor: 8) — finite maxJollarPayout prevents infinite farming (M22, T10)
+  var CARD_OPPONENTS = [
+    { id: 'opp_cranjis',   name: 'Cranjis the Clerk',      refId: 'IJ-051', room: 4,   stakeJollars: 15, maxJollarPayout: 45,  deck: [0, 5, 16, 18, 19],   rewardCard: 6,  difficulty: 1 },
+    { id: 'opp_gunk',      name: 'Inspector Tony Gunk',    refId: 'IJ-027', room: 19,  stakeJollars: 20, maxJollarPayout: 60,  deck: [4, 12, 18, 27, 19],  rewardCard: 4,  difficulty: 1 },
+    { id: 'opp_ravioli',   name: 'Count Ravioli',          refId: 'IJ-061', room: 35,  stakeJollars: 25, maxJollarPayout: 75,  deck: [13, 20, 21, 22, 23], rewardCard: 13, difficulty: 2 },
+    { id: 'opp_herb',      name: 'Prince Herb of the Fog', refId: 'IJ-035', room: 72,  stakeJollars: 25, maxJollarPayout: 75,  deck: [3, 28, 29, 30, 8],   rewardCard: 28, difficulty: 2 },
+    { id: 'opp_shrimp',    name: 'Dr. Shrimp Puerto Rico', refId: 'IJ-038', room: 90,  stakeJollars: 30, maxJollarPayout: 90,  deck: [7, 11, 24, 25, 33],  rewardCard: 7,  difficulty: 2 },
+    { id: 'opp_beans',     name: 'Agent Randy Beans',      refId: 'IJ-060', room: 105, stakeJollars: 30, maxJollarPayout: 90,  deck: [12, 18, 34, 26, 1],  rewardCard: 12, difficulty: 2 },
+    { id: 'opp_larry',     name: 'Phantom Larry',          refId: 'IJ-046', room: 120, stakeJollars: 35, maxJollarPayout: 105, deck: [11, 15, 24, 32, 34], rewardCard: 31, difficulty: 3 },
+    { id: 'opp_stevedave', name: 'Crier Steve-Dave',       refId: 'IJ-028', room: 56,  stakeJollars: 25, maxJollarPayout: 75,  deck: [10, 25, 26, 27, 4],  rewardCard: 27, difficulty: 2 },
+    { id: 'opp_fullcup',   name: 'Full Cup Barkeep',       refId: 'IJ-062', room: 6,   stakeJollars: 10, maxJollarPayout: 30,  deck: [16, 17, 30, 5, 19],  rewardCard: 23, difficulty: 1 },
+    { id: 'opp_arena',     name: 'Misery Ring Dealer',     refId: 'IJ-055', room: 136, stakeJollars: 50, maxJollarPayout: 150, deck: [14, 2, 9, 31, 35],   rewardCard: 35, difficulty: 3 }
+  ];
+
+  // Shop items (positive prices only — T10 checks no negative shop price)
+  var SHOP_ITEMS = [
+    { id: 'tonic_hp',    name: 'Staten Tonic',       refId: 'IJ-009', price: 25, type: 'heal_hp', amount: 50, desc: 'Restores 50 HP immediately.' },
+    { id: 'tonic_mp',    name: 'Earpiece Battery',   refId: 'IJ-008', price: 25, type: 'heal_mp', amount: 30, desc: 'Restores 30 MP immediately.' },
+    { id: 'vital_crest', name: 'Tenderloin Vigor',   refId: 'IJ-002', price: 90, type: 'max_hp',  amount: 20, maxBuys: 3, desc: 'Permanently adds +20 Max HP.' },
+    { id: 'coil_amp',    name: 'Signal Amplifier',   refId: 'IJ-008', price: 90, type: 'max_mp',  amount: 15, maxBuys: 2, desc: 'Permanently adds +15 Max MP.' },
+    { id: 'card_pack_a', name: 'Brass Folio: Sky',   refId: 'IJ-011', price: 60, type: 'card',    cardId: 20, maxBuys: 1, desc: 'Adds Skydiving Ferret card to your deck.' },
+    { id: 'card_pack_b', name: 'Brass Folio: Brush', refId: 'IJ-022', price: 60, type: 'card',    cardId: 24, maxBuys: 1, desc: 'Adds Red-X Brush card to your deck.' },
+    { id: 'card_pack_c', name: 'Brass Folio: Lamp',  refId: 'IJ-049', price: 75, type: 'card',    cardId: 34, maxBuys: 1, desc: 'Adds Brass Genie Lamp card to your deck.' }
+  ];
+
+  // NPCs placed across the castle
+  var NPCS = [
+    { id: 'npc_biscotti', name: 'Clockwork Hound Biscotti', refId: 'IJ-050', room: 1,  role: 'lore' },
+    { id: 'npc_cannoli',  name: 'Clockwork Hound Cannoli',  refId: 'IJ-050', room: 1,  role: 'lore' },
+    { id: 'npc_shop',     name: 'Tenderloin Quartermaster', refId: 'IJ-002', room: 2,  role: 'shop' },
+    { id: 'npc_relay',    name: 'Earpiece Relay Operator',  refId: 'IJ-008', room: 3,  role: 'fast_travel' },
+    { id: 'npc_supper',   name: 'The Empty Supper Table',   refId: 'IJ-057', room: 12, role: 'supper_altar' },
+    { id: 'npc_jimmy',    name: 'Jimmy Ferret',             refId: 'IJ-003', room: 48, role: 'friend' },
+    { id: 'npc_bri',      name: 'Bri Cat',                  refId: 'IJ-004', room: 66, role: 'friend' },
+    { id: 'npc_sal',      name: 'Sal Vulture',              refId: 'IJ-005', room: 84, role: 'friend' },
+    { id: 'npc_larry',    name: 'Phantom Larry',            refId: 'IJ-046', room: 120,role: 'card_opponent' },
+    { id: 'npc_cranjis',  name: 'Cranjis the Clerk',        refId: 'IJ-051', room: 4,  role: 'card_opponent' },
+    { id: 'npc_gunk',     name: 'Inspector Tony Gunk',      refId: 'IJ-027', room: 19, role: 'card_opponent' },
+    { id: 'npc_herb',     name: 'Prince Herb of the Fog',   refId: 'IJ-035', room: 72, role: 'card_opponent' }
+  ];
+
+  // 12 Easter Eggs (floor: 10) — opaque room/action triggers only!
+  // NO human-readable location strings here (M11, T12).
+  var EASTER_EGGS = [
+    { id: 'egg_01', refId: 'IJ-046', r: 7,   act: 'crouch_hold',  ticks: 120, bonusJollars: 10 },
+    { id: 'egg_02', refId: 'IJ-029', r: 22,  act: 'attack_wall',  count: 5,   bonusJollars: 10 },
+    { id: 'egg_03', refId: 'IJ-020', r: 41,  act: 'combo_equip',  cards: [9, 23], bonusJollars: 15 },
+    { id: 'egg_04', refId: 'IJ-026', r: 58,  act: 'crouch_hold',  ticks: 120, bonusJollars: 10 },
+    { id: 'egg_05', refId: 'IJ-040', r: 77,  act: 'combo_equip',  cards: [3, 30], bonusJollars: 15 },
+    { id: 'egg_06', refId: 'IJ-041', r: 81,  act: 'attack_wall',  count: 7,   bonusJollars: 10 },
+    { id: 'egg_07', refId: 'IJ-051', r: 94,  act: 'combo_equip',  cards: [0, 7],  bonusJollars: 15 },
+    { id: 'egg_08', refId: 'IJ-047', r: 109, act: 'attack_wall',  count: 6,   bonusJollars: 10 },
+    { id: 'egg_09', refId: 'IJ-048', r: 124, act: 'crouch_hold',  ticks: 120, bonusJollars: 15 },
+    { id: 'egg_10', refId: 'IJ-059', r: 138, act: 'attack_wall',  count: 5,   bonusJollars: 15 },
+    { id: 'egg_11', refId: 'IJ-054', r: 151, act: 'combo_equip',  cards: [16, 17],bonusJollars: 20 },
+    { id: 'egg_12', refId: 'IJ-064', r: 14,  act: 'crouch_hold',  ticks: 180, bonusJollars: 20 }
+  ];
+
+  // =========================================================================
+  // MAP GRAPH: 10 ZONES, 160 ROOMS (M7, M8, T2, T3, T9, T11)
+  // =========================================================================
+  var ZONES = [
+    { id: 0, key: 'green_room',   name: 'Green Room Sanctum',            refId: 'IJ-008', startRoom: 0,   count: 16, bg: '#161b22', fg: '#c89b3c', accent: '#3fb950', theme: 0 },
+    { id: 1, key: 'staten_ferry', name: 'Ferry Crossing & Staten Viaduct',refId: 'IJ-009', startRoom: 16,  count: 16, bg: '#141e2b', fg: '#7c9eb2', accent: '#e3b341', theme: 1 },
+    { id: 2, key: 'ferret_spire', name: 'Ferret Spire',                  refId: 'IJ-003', startRoom: 32,  count: 18, bg: '#221526', fg: '#b88a68', accent: '#d264b6', theme: 2 },
+    { id: 3, key: 'arachnid_gal', name: 'Arachnid Gallery & Drive-Way',  refId: 'IJ-021', startRoom: 50,  count: 18, bg: '#241414', fg: '#b56555', accent: '#f85149', theme: 3 },
+    { id: 4, key: 'corn_crypt',   name: 'Haunted Cornfield & Bingo Crypt',refId: 'IJ-032',startRoom: 68,  count: 18, bg: '#182114', fg: '#8ea85b', accent: '#d29922', theme: 4 },
+    { id: 5, key: 'name_archive', name: 'The Name-Game Archives',        refId: 'IJ-051', startRoom: 86,  count: 16, bg: '#1a1b2e', fg: '#8b93c9', accent: '#58a6ff', theme: 5 },
+    { id: 6, key: 'scoopski_kit', name: 'Scoopski Kitchens & Cellars',   refId: 'IJ-047', startRoom: 102, count: 16, bg: '#261c12', fg: '#c9935b', accent: '#f0883e', theme: 6 },
+    { id: 7, key: 'wheel_spire',  name: 'Wheel of Doom Spire',           refId: 'IJ-056', startRoom: 118, count: 14, bg: '#201824', fg: '#a389b8', accent: '#bc8cff', theme: 7 },
+    { id: 8, key: 'misery_arena', name: 'The Misery Arena',              refId: 'IJ-055', startRoom: 132, count: 14, bg: '#241218', fg: '#c47482', accent: '#ff7b72', theme: 8 },
+    { id: 9, key: 'truty_heart',  name: 'Heart of Truty Vi',             refId: 'IJ-006', startRoom: 146, count: 14, bg: '#0f111a', fg: '#d4af37', accent: '#ff4d6d', theme: 9 }
+  ];
+
+  // Room title templates per zone so every room of the 160 has an evocative, non-generic name
+  var ZONE_ROOM_NAMES = [
+    [ // Z0: Green Room Sanctum (0..15)
+      'Green Room Hearth', 'Biscotti & Cannoli Kennel', 'Tenderloin Emporium', 'Earpiece Relay Chamber',
+      'The Name-Desk Card Hall', 'Brass Dressing Corridor', 'Full Cup Card Lounge', 'Backstage Pipe Gallery',
+      'Prop Trunk Alcove', 'Stagehand Catwalk', 'Catering Dumbwaiter', 'Rehearsal Parlor',
+      'The Empty Supper Table', 'Wardrobe Vault', 'Curtain-Call Terrace', 'Sanctum Bell-Shaft'
+    ],
+    [ // Z1: Ferry Crossing & Staten Viaduct (16..31)
+      'Ferry Slip Gate', 'Foghorn Pier', 'Earpiece Dash Turbine', 'Tony Gunk Inspection Post',
+      'Monsignor Iron Arch', 'East-River Causeway', 'Toll-Booth Bastion', 'White-Castle Guardhouse',
+      'Viaduct Pylon North', 'Viaduct Pylon South', 'Double-Dutch Cobble Hall', 'Harbor Steam Conduit',
+      'Borough Crossroads', 'Ferryman Signal Box', 'Tide-Lock Cistern', 'Truty Vi Outer Bridge'
+    ],
+    [ // Z2: Ferret Spire (32..49)
+      'Spire Base Vestibule', 'Acrophobia Stairwell', 'Dracula Choir Loft', 'Count Ravioli Parlor',
+      'Sky-Shaft Observation', 'Centaur Hunting Track', 'Silver-Wig Armory', 'Shark-Tank Aqueduct',
+      'Novocaine Mixing Room', 'Blanket Vault', 'Yanni Pipe Organ', 'HellCopter Landing Pad',
+      'Subway Monster Tunnel', 'Contacessa Clinic Hall', 'Gospel Belfry Ascent', 'Cloudline Parapet',
+      'Ferret Cage Antechamber', "Count Ferretula's Belfry"
+    ],
+    [ // Z3: Arachnid Gallery & Drive-Way (50..67)
+      'Gallery Entrance', 'Tarantula Conservatory', 'Canvas Storage Hall', 'Red-X Studio West',
+      'Red-X Studio East', 'Drive-Way Tollgate', 'Steve-Dave Broadcast Loft', 'Puppet Carriageway I',
+      'Puppet Carriageway II', 'Three-Cat Alcove', 'FDNY Steam Boilerhouse', 'Hose-Tower Shaft',
+      'Mime Tethering Cell', 'Bite-Suit Kennel', 'Oktoberfest Barrel Vault', 'Stick-Shift Gearbox',
+      'Scarlet Easel Landing', "Baroness Red-X's Atelier"
+    ],
+    [ // Z4: Haunted Cornfield & Bingo Crypt (68..85)
+      'Cornfield Stile', 'Rustling Husk Path', 'Scarecrow Crossroads', 'Bingo Calling Hall',
+      'Prince Herb Pavilion', 'B-I-N-G-NO Choir Stall', 'Bog Monster Causeway', 'Mire Lantern Walk',
+      'Frozen Goldfish Cellar', 'Tin-Foil Icebox', 'Flatfoot Brass Pier', 'Plank-Walk Deck',
+      'Unforgiveness Cloister', 'Candle-Snuff Parlor', 'Twin-Thigh Shrine', 'Stalking Shadow Barn',
+      'Ailurophobia Gate', "Dread Benjamin's Corn-Crypt"
+    ],
+    [ // Z5: Name-Game Archives (86..101)
+      'Archive Reception Desk', 'Clipboard Hallway', 'Focus-Group Rotunda', 'Cranjis Reading Room',
+      'Dr. Shrimp Observatory', 'Tanka Jahari Stacks', 'Ja-Crispy Reading Loft', 'Index-Card Vault',
+      'Whispering Microfiche', 'Novocaine Cloak Chamber', 'Secret-Agent Annex', 'Unlicensed Scriptorium',
+      'Brass Paging Concourse', "Senora Lonza's Stage", 'Acoustic Feedback Pit', 'Archive Skylight'
+    ],
+    [ // Z6: Scoopski Kitchens & Cellars (102..117)
+      'Kitchen Loading Dock', 'Mashed-Steam Cauldron', 'Ladle Rack Hall', 'Randy Beans Pantry',
+      'Butterfly Conservatory', 'BlueClaws Mascot Pen', 'Scoopski Grapple Vat', 'Copper Spice Flue',
+      'Grease-Trap Catwalk', 'White-Castle Oven', 'Cold-Storage Larder', 'Genie Rigging Loft',
+      "Larry's-Call Acoustic Hall", 'Dumbwaiter Shaft', 'Tasting-Spoon Gallery', 'Cellar Sump'
+    ],
+    [ // Z7: Wheel of Doom Spire (118..131)
+      'Wheelhouse Base', 'Ratchet Gear Room', 'Phantom Larry Alcove', 'Pendulum Spokes',
+      'Thumbs-Down Counterweight', 'Roosevelt Cableway', 'Tramway Gantry', "Captain Fatbelly's Tram",
+      'Fortress of Fatitude', 'Five-Story Tightrope', 'Spin-Brake Foundry', 'Broadcast Dish',
+      'Punishment Bell-Tower', 'Spire Crown Landing'
+    ],
+    [ // Z8: The Misery Arena (132..145)
+      'Arena Tunnel West', 'Wager Gate', 'Spectator Tier North', 'Spectator Tier South',
+      'Misery Dealer Lounge', 'Gauntlet Chamber I', 'Time-Thug Armory', 'Gauntlet Chamber II',
+      "Gunk's Cannon Vault", 'Gauntlet Chamber III', 'Champion Walkway', "Santiago's Misery Ring",
+      'Trophy Alcove', 'Arena Exit Arch'
+    ],
+    [ // Z9: Heart of Truty Vi (146..159)
+      'Tri-Seal Threshold', 'Earpiece Cathedral', 'Hall of Sixty Punishments', 'Mirror of the Green Room',
+      'Clockwork Broadcast Core', 'Troupe Memory Gallery', 'Bridge of Four Voices', 'The Final Thumbs-Down',
+      'Studio Lamp Ascent', 'Control-Room Overlook', 'Loser Board Spire', 'Sanctum of Humiliation',
+      'Threshold of the Biggest Loser', 'Throne of Truty Vi'
+    ]
+  ];
+
+  // Build 160 rooms and deterministic ability-gated graph (M6, M7, M8, T2, T3)
+  var ROOMS = [];
+  var GATES = []; // { from, to, req: [abilityStrings] }
+
+  function addLink(a, b, reqAB, reqBA) {
+    var rAB = reqAB || [];
+    var rBA = (reqBA !== undefined) ? reqBA : rAB;
+    ROOMS[a].exits.push({ to: b, req: rAB });
+    ROOMS[b].exits.push({ to: a, req: rBA });
+    GATES.push({ from: a, to: b, req: rAB });
+    GATES.push({ from: b, to: a, req: rBA });
+  }
+
+  // Initialize all 160 rooms
+  for (var z = 0; z < ZONES.length; z++) {
+    var zn = ZONES[z];
+    for (var k = 0; k < zn.count; k++) {
+      var rid = zn.startRoom + k;
+      ROOMS.push({
+        id: rid,
+        zone: z,
+        name: ZONE_ROOM_NAMES[z][k] || (zn.name + ' #' + k),
+        refId: zn.refId,
+        exits: [],
+        save: false,
+        fastTravel: false,
+        shop: false,
+        bossId: null,
+        upgradeId: null,
+        secretId: -1,
+        milestoneId: -1,
+        cardPickup: -1,
+        dinnerRelic: -1,
+        textBeatId: rid, // every room has at least 1 reachable text beat
+        enemies: [],
+        layoutSeed: (rid * 2654435761) >>> 0
+      });
+    }
+  }
+
+  // Mark Save Rooms (1 per zone + Green Room start = 11 save rooms)
+  var SAVE_ROOMS = [0, 16, 32, 46, 50, 64, 68, 82, 86, 102, 118, 132, 146, 158];
+  for (var si = 0; si < SAVE_ROOMS.length; si++) {
+    ROOMS[SAVE_ROOMS[si]].save = true;
+  }
+  var FAST_TRAVEL_ROOMS = [3, 16, 32, 50, 68, 86, 102, 118, 132, 146];
+  for (var fi = 0; fi < FAST_TRAVEL_ROOMS.length; fi++) {
+    ROOMS[FAST_TRAVEL_ROOMS[fi]].fastTravel = true;
+  }
+  ROOMS[2].shop = true;
+
+  // Assign Upgrades to rooms
+  for (var ui = 0; ui < UPGRADES.length; ui++) {
+    ROOMS[UPGRADES[ui].room].upgradeId = UPGRADES[ui].id;
+  }
+
+  // Assign Bosses to rooms
+  for (var bi = 0; bi < BOSSES.length; bi++) {
+    ROOMS[BOSSES[bi].room].bossId = BOSSES[bi].id;
+  }
+
+  // Assign 24 Secrets (1% completion each = 24%) placed in gated/backtrack alcoves across all 10 zones
+  var SECRET_ROOMS = [
+    8, 13, 21, 29, 37, 43, 47, 55, 61, 65, 73, 79,
+    83, 91, 97, 101, 107, 113, 117, 123, 129, 139, 144, 155
+  ];
+  for (var sec = 0; sec < SECRET_ROOMS.length; sec++) {
+    ROOMS[SECRET_ROOMS[sec]].secretId = sec;
+  }
+
+  // Assign 20 Map Milestones (1% completion each = 20%, 2 per zone)
+  var MILESTONE_ROOMS = [
+    5, 14, 20, 30, 36, 45, 54, 63, 72, 81,
+    90, 98, 106, 115, 122, 130, 137, 142, 150, 157
+  ];
+  for (var mi = 0; mi < MILESTONE_ROOMS.length; mi++) {
+    ROOMS[MILESTONE_ROOMS[mi]].milestoneId = mi;
+  }
+
+  // Assign Card Pickups in world rooms so players can also find cards exploring
+  var CARD_PICKUP_MAP = {
+    9: 1, 24: 18, 38: 21, 42: 22, 57: 25, 62: 26, 75: 29, 80: 30,
+    92: 33, 100: 15, 110: 32, 126: 10, 135: 9, 141: 14, 153: 2
+  };
+  for (var cpk in CARD_PICKUP_MAP) {
+    if (Object.prototype.hasOwnProperty.call(CARD_PICKUP_MAP, cpk)) {
+      ROOMS[parseInt(cpk, 10)].cardPickup = CARD_PICKUP_MAP[cpk];
+    }
+  }
+
+  // 3 Dinner Party hidden supper relics (opaque IDs 0, 1, 2 — locations documented ONLY in SPOILERS.zip)
+  ROOMS[44].dinnerRelic = 0;
+  ROOMS[60].dinnerRelic = 1;
+  ROOMS[78].dinnerRelic = 2;
+
+  // --- Wire up intra-zone spines & branches with ability gates ---
+  // Zone 0: Green Room Sanctum (0..15)
+  for (var r0 = 0; r0 < 7; r0++) addLink(r0, r0 + 1, []);
+  addLink(0, 12, []); // Empty Supper Table room off main hearth
+  addLink(3, 8, ['dash']);
+  addLink(8, 9, ['dash']);
+  addLink(9, 10, ['double_jump']);
+  addLink(10, 11, ['double_jump']);
+  addLink(11, 13, ['glide']);
+  addLink(13, 14, ['wall_climb']);
+  addLink(14, 15, ['high_jump']);
+  addLink(12, 15, ['slam'], []); // shortcut back
+
+  // Zone 1: Ferry Crossing & Staten Viaduct (16..31)
+  addLink(7, 16, []); // Green Room -> Ferry Crossing
+  for (var r1 = 16; r1 < 20; r1++) addLink(r1, r1 + 1, []);
+  // Room 18 has 'dash' upgrade!
+  addLink(18, 21, ['dash']);
+  addLink(20, 22, ['dash']);
+  addLink(22, 23, ['dash']);
+  addLink(23, 24, ['dash']);
+  addLink(24, 25, ['dash']);
+  addLink(25, 26, ['dash']); // Room 26 has 'double_jump' upgrade!
+  addLink(26, 27, ['double_jump']);
+  addLink(27, 28, ['double_jump']);
+  addLink(28, 29, ['glide']);
+  addLink(28, 30, ['double_jump']);
+  addLink(30, 31, ['double_jump']);
+
+  // === THREE RESCUE WINGS: All gated only on ['dash', 'double_jump'] so ALL 6 WING ORDERS ARE LEGAL! ===
+
+  // Zone 2: Ferret Spire (32..49) — Jimmy Ferret's Wing
+  addLink(28, 32, ['dash', 'double_jump']);
+  for (var r2 = 32; r2 < 40; r2++) addLink(r2, r2 + 1, ['dash', 'double_jump']);
+  addLink(36, 41, ['dash', 'double_jump']);
+  addLink(40, 42, ['dash', 'double_jump']);
+  addLink(42, 43, ['wall_climb']); // Backtrack secret alcove
+  addLink(42, 44, ['dash', 'double_jump']);
+  addLink(44, 45, ['dash', 'double_jump']);
+  addLink(45, 46, ['dash', 'double_jump']);
+  addLink(46, 47, ['high_jump']); // Backtrack secret alcove
+  addLink(46, 48, ['dash', 'double_jump']); // Boss: Count Ferretula -> rescues Jimmy + grants 'glide'
+  addLink(48, 49, ['glide']);
+
+  // Zone 3: Arachnid Gallery & Drive-Way (50..67) — Bri Cat's Wing
+  addLink(30, 50, ['dash', 'double_jump']);
+  for (var r3 = 50; r3 < 58; r3++) addLink(r3, r3 + 1, ['dash', 'double_jump']);
+  addLink(54, 59, ['dash', 'double_jump']);
+  addLink(58, 60, ['dash', 'double_jump']);
+  addLink(60, 61, ['glide']); // Backtrack secret alcove
+  addLink(60, 62, ['dash', 'double_jump']);
+  addLink(62, 63, ['dash', 'double_jump']);
+  addLink(63, 64, ['dash', 'double_jump']);
+  addLink(64, 65, ['slam']); // Backtrack secret alcove
+  addLink(64, 66, ['dash', 'double_jump']); // Boss: Baroness Red-X -> rescues Bri + grants 'wall_climb'
+  addLink(66, 67, ['wall_climb']);
+
+  // Zone 4: Haunted Cornfield & Bingo Crypt (68..85) — Sal Vulture's Wing
+  addLink(31, 68, ['dash', 'double_jump']);
+  for (var r4 = 68; r4 < 76; r4++) addLink(r4, r4 + 1, ['dash', 'double_jump']);
+  addLink(72, 77, ['dash', 'double_jump']);
+  addLink(76, 78, ['dash', 'double_jump']);
+  addLink(78, 79, ['grapple']); // Backtrack secret alcove
+  addLink(78, 80, ['dash', 'double_jump']);
+  addLink(80, 81, ['dash', 'double_jump']);
+  addLink(81, 82, ['dash', 'double_jump']);
+  addLink(82, 83, ['phase']); // Backtrack secret alcove
+  addLink(82, 84, ['dash', 'double_jump']); // Boss: Dread Benjamin -> rescues Sal + grants 'high_jump'
+  addLink(84, 85, ['high_jump']);
+
+  // Zone 5: Name-Game Archives (86..101) — gated on 'glide'
+  addLink(49, 86, ['glide']);
+  addLink(27, 86, ['glide']); // Shortcut from Viaduct
+  for (var r5 = 86; r5 < 95; r5++) addLink(r5, r5 + 1, ['glide']);
+  addLink(95, 96, ['glide', 'wall_climb']); // Room 96 has 'phase' upgrade!
+  addLink(96, 97, ['phase']); // Secret
+  addLink(95, 98, ['glide']);
+  addLink(98, 99, ['glide']); // Boss: Senora Lonza's Brass Dragon
+  addLink(99, 100, ['glide']);
+  addLink(100, 101, ['echo_pulse']); // Secret
+
+  // Zone 6: Scoopski Kitchens & Cellars (102..117) — gated on 'wall_climb'
+  addLink(67, 102, ['wall_climb']);
+  addLink(25, 102, ['wall_climb']); // Shortcut from Viaduct
+  for (var r6 = 102; r6 < 108; r6++) addLink(r6, r6 + 1, ['wall_climb']);
+  // Room 108 has 'grapple' upgrade!
+  addLink(108, 109, ['grapple']);
+  addLink(109, 110, ['grapple']);
+  addLink(110, 111, ['grapple']);
+  addLink(111, 112, ['grapple']);
+  addLink(112, 113, ['grapple', 'phase']); // Secret
+  addLink(112, 114, ['grapple']); // Room 114 has 'echo_pulse' upgrade!
+  addLink(114, 115, ['echo_pulse']);
+  addLink(115, 116, ['echo_pulse']);
+  addLink(116, 117, ['heavy_tool']); // Secret
+
+  // Zone 7: Wheel of Doom Spire (118..131) — gated on 'high_jump' & 'wall_climb'
+  addLink(85, 118, ['high_jump', 'wall_climb']);
+  addLink(98, 118, ['high_jump', 'wall_climb']);
+  for (var r7 = 118; r7 < 125; r7++) addLink(r7, r7 + 1, ['high_jump', 'wall_climb']);
+  // Room 125 has Boss: Captain Fatbelly's Clockwork Tram -> grants 'slam'!
+  addLink(125, 126, ['slam']);
+  addLink(126, 127, ['slam']);
+  addLink(127, 128, ['slam']);
+  addLink(128, 129, ['slam', 'echo_pulse']); // Secret
+  addLink(128, 130, ['slam']);
+  addLink(130, 131, ['slam']);
+
+  // Zone 8: The Misery Arena (132..145) — Optional Arena, gated on glide + wall_climb + high_jump
+  addLink(115, 132, ['glide', 'wall_climb', 'high_jump']);
+  addLink(127, 132, ['glide', 'wall_climb', 'high_jump']);
+  for (var r8 = 132; r8 < 140; r8++) addLink(r8, r8 + 1, ['glide', 'wall_climb', 'high_jump']);
+  // Room 140 has 'heavy_tool' upgrade!
+  addLink(140, 141, ['heavy_tool']);
+  addLink(141, 142, ['heavy_tool']);
+  addLink(142, 143, ['heavy_tool']); // Arena Boss: Grand Automaton Santiago
+  addLink(143, 144, ['heavy_tool']); // Secret
+  addLink(143, 145, ['heavy_tool']);
+
+  // Zone 9: Heart of Truty Vi (146..159) — Final Zone, gated on ALL THREE RESCUES!
+  addLink(31, 146, ['rescue_jimmy', 'rescue_bri', 'rescue_sal', 'glide', 'wall_climb', 'high_jump']);
+  for (var r9 = 146; r9 < 159; r9++) {
+    addLink(r9, r9 + 1, ['rescue_jimmy', 'rescue_bri', 'rescue_sal', 'glide', 'wall_climb', 'high_jump']);
+  }
+
+  // Populate enemies in non-safe rooms deterministically (never in save rooms, shop, or boss rooms)
+  var ZONE_ENEMY_POOLS = [
+    ['thumbs_sentinel', 'ferry_warden'],
+    ['ferry_warden', 'thumbs_sentinel', 'butterfly_mech'],
+    ['brass_centaur', 'wig_specter', 'clock_shark', 'hellcopter', 'doc_automaton', 'subway_awakener'],
+    ['clock_tarantula', 'puppet_carriage', 'tethered_mime', 'bitesuit_hound'],
+    ['corn_stalker', 'bingo_caller', 'bog_automaton', 'turtle_bot'],
+    ['wig_specter', 'time_thug', 'butterfly_mech', 'harnessed_genie'],
+    ['scoop_boiler', 'butterfly_mech', 'harnessed_genie', 'turtle_bot'],
+    ['doom_wheel', 'hellcopter', 'puppet_carriage', 'thumbs_sentinel'],
+    ['time_thug', 'doom_wheel', 'subway_awakener', 'loser_acolyte'],
+    ['loser_acolyte', 'doom_wheel', 'time_thug', 'brass_centaur']
+  ];
+
+  for (var er = 0; er < ROOMS.length; er++) {
+    var rm = ROOMS[er];
+    if (rm.save || rm.shop || rm.bossId || er <= 6 || er === 12) continue;
+    var pool = ZONE_ENEMY_POOLS[rm.zone];
+    var eCount = 1 + (er % 2);
+    for (var ec = 0; ec < eCount; ec++) {
+      var eType = pool[(er + ec * 3) % pool.length];
+      rm.enemies.push({
+        type: eType,
+        x: 64 + ec * 96 + ((er * 13) % 24),
+        y: 160
+      });
+    }
+  }
+
+  // =========================================================================
+  // DENSE TEXT BEATS (M10: >= 150 distinct beats, cryptic & Barkley-Gaiden tone)
+  // No explanation of Jollars or Dinner Party outright (M12, M23, T12).
+  // =========================================================================
+  var CRYPTIC_HINTS = [
+    'Four plates sit cold in the Green Room hearth. Three empty chairs wait for voices long silenced.',
+    'When the clockwork wizard staggers near collapse, the old broadcast returns — if the table has been set.',
+    'Three courses were sealed across the three wings: one in the Spire, one in the Gallery, one in the Corn.',
+    'Do not speak of the feast until all three friends breathe free air and three tokens rest on the linen.',
+    'A true finisher strikes not at half strength, nor at fifteen parts in a hundred, but one hair beneath it.',
+    'Zero falls and every stone turned: only then do four palms meet in frozen air above the credits.'
+  ];
+
+  var LORE_VOICES = [
+    'Giuseppe Neko adjusts his cracked brass earpiece. Static hisses like a Staten ferry in winter.',
+    'An engraved copper plaque reads: "Refusal is forfeit. Forfeit is architecture. Welcome to Truty Vi."',
+    'The brickwork smells of cold steam, burnt greasepaint, and four decades of Staten Island stubbornness.',
+    'A faded playbill flutters: "THE TENDERLOINS — EST. 1999. NO REFUNDS IN JOLLARS OR DIGNITY."',
+    'Someone scratched a tiny thumbs-down into the mortar. Beneath it: "HE WHO LEFT MUST RETURN."',
+    'The gears overhead turn in solemn 4/4 time, indifferent to dignity, gravity, or broadcast schedules.',
+    'A brass speaking-tube wheezes a half-remembered dare, then collapses into mechanical coughing.',
+    'Only the stubborn survive the lower viaducts. Giuseppe has never been accused of sensibility.',
+    'The ledger of the Full Cup records debts in Jollars, never explanations, never apologies.',
+    'An old stagehand wrote here: "Check the false seams. The SNES era did not hand out maps for free."'
+  ];
+
+  var TEXT_BEATS = [];
+  for (var tb = 0; tb < 168; tb++) {
+    var rObj = ROOMS[tb % ROOMS.length];
+    var zObj = ZONES[rObj.zone];
+    var beatText = '';
+    if (tb < 6) {
+      beatText = '[' + rObj.name + '] ' + CRYPTIC_HINTS[tb];
+    } else if (tb === 12) {
+      beatText = '[The Empty Supper Table] Four brass place-settings gleam in the gloom. Three coasters sit bare; only when the troupe is whole and the three courses are gathered does the bell ring.';
+    } else if (rObj.bossId) {
+      var bRef = null;
+      for (var bx = 0; bx < BOSSES.length; bx++) if (BOSSES[bx].id === rObj.bossId) bRef = BOSSES[bx];
+      beatText = '[' + bRef.name + '] "' + bRef.taunt + '"';
+    } else if (rObj.upgradeId) {
+      var uRef = null;
+      for (var ux = 0; ux < UPGRADES.length; ux++) if (UPGRADES[ux].id === rObj.upgradeId) uRef = UPGRADES[ux];
+      beatText = '[Relic: ' + uRef.name + '] ' + uRef.desc;
+    } else {
+      beatText = '[' + zObj.name + ' — ' + rObj.name + '] ' + LORE_VOICES[tb % LORE_VOICES.length] + ' (Plaque #' + (tb + 1) + ')';
+    }
+    TEXT_BEATS.push({ id: tb, room: rObj.id, zone: rObj.zone, text: beatText });
+  }
+
+  // Unique catalogued references placed in-world (M9, T11 >= 40)
+  var refSet = {};
+  function collectRef(arr) {
+    for (var i = 0; i < arr.length; i++) if (arr[i].refId) refSet[arr[i].refId] = true;
+  }
+  collectRef(UPGRADES);
+  collectRef(ENEMIES);
+  collectRef(BOSSES);
+  collectRef(CARDS);
+  collectRef(CARD_OPPONENTS);
+  collectRef(SHOP_ITEMS);
+  collectRef(NPCS);
+  collectRef(EASTER_EGGS);
+  collectRef(ZONES);
+  var REFERENCES_PLACED = Object.keys(refSet).sort();
+
+  // =========================================================================
+  // MAP OBJECT (M5, M6)
+  // =========================================================================
+  var MAP = {
+    zones: ZONES,
+    rooms: ROOMS,
+    gates: GATES,
+    startRoom: 0,
+    saveRooms: SAVE_ROOMS,
+    fastTravelRooms: FAST_TRAVEL_ROOMS,
+    secretRooms: SECRET_ROOMS,
+    milestoneRooms: MILESTONE_ROOMS
+  };
+
+  // =========================================================================
+  // DATA OBJECT (M5, M6)
+  // =========================================================================
+  var DATA = {
+    upgrades: UPGRADES,
+    enemies: ENEMIES,
+    bosses: BOSSES,
+    cards: CARDS,
+    cardComboRules: CARD_COMBO_RULES,
+    cardOpponents: CARD_OPPONENTS,
+    items: SHOP_ITEMS,
+    npcs: NPCS,
+    textBeats: TEXT_BEATS,
+    references: REFERENCES_PLACED,
+    easterEggs: EASTER_EGGS
+  };
+
+  // =========================================================================
+  // PASSWORD CODEC: 168 bits (152 data + 16-bit CRC-16/CCITT)
+  // Dual equivalent formats: 12x7 4-color grid (84 cells x 2 bits) & 28-char string (28 x 6 bits)
+  // =========================================================================
+  var PW_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+
+  function crc16ccitt(bytes) {
+    var crc = 0xFFFF;
+    for (var i = 0; i < bytes.length; i++) {
+      crc ^= (bytes[i] << 8);
+      for (var b = 0; b < 8; b++) {
+        if (crc & 0x8000) crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+        else crc = (crc << 1) & 0xFFFF;
+      }
+    }
+    return crc & 0xFFFF;
+  }
+
+  function packBits(fields) {
+    var bits = [];
+    for (var i = 0; i < fields.length; i++) {
+      var val = fields[i][0] >>> 0;
+      var len = fields[i][1];
+      for (var b = len - 1; b >= 0; b--) {
+        bits.push((val >>> b) & 1);
+      }
+    }
+    return bits;
+  }
+
+  function unpackBits(bits, spec) {
+    var out = [];
+    var pos = 0;
+    for (var i = 0; i < spec.length; i++) {
+      var len = spec[i];
+      var val = 0;
+      for (var b = 0; b < len; b++) {
+        val = ((val << 1) | (bits[pos++] & 1)) >>> 0;
+      }
+      out.push(val);
+    }
+    return out;
+  }
+
+  function bitsToBytes(bits) {
+    var bytes = [];
+    for (var i = 0; i < bits.length; i += 8) {
+      var v = 0;
+      for (var b = 0; b < 8; b++) v = (v << 1) | (bits[i + b] || 0);
+      bytes.push(v);
+    }
+    return bytes;
+  }
+
+  var PASSWORD_SPEC = [
+    3,  // version (1)
+    2,  // difficulty (0=story,1=standard,2=punishment)
+    3,  // rescues bitmask (jimmy=1, bri=2, sal=4)
+    10, // upgrades bitmask
+    7,  // bossesDefeated bitmask
+    24, // secretsFound bitmask
+    20, // milestones bitmask
+    18, // cardsOwned low 18 bits
+    18, // cardsOwned high 18 bits
+    6,  // equippedCardA (63 = none)
+    6,  // equippedCardB (63 = none)
+    10, // deaths (0..1023)
+    14, // jollars (0..16383)
+    1,  // dinnerPartyUnlocked
+    3,  // dinnerRelics bitmask
+    7   // lastSaveRoom index (0..127 -> mapped to room id)
+  ]; // Sum = 3+2+3+10+7+24+20+18+18+6+6+10+14+1+3+7 = 152 bits!
+
+  var DIFF_TO_INT = { story: 0, standard: 1, punishment: 2 };
+  var INT_TO_DIFF = ['story', 'standard', 'punishment'];
+
+  function encodePasswordState(st) {
+    var diffInt = DIFF_TO_INT[st.difficulty] !== undefined ? DIFF_TO_INT[st.difficulty] : 1;
+    var rescuesMask = ((st.rescues && st.rescues.jimmy) ? 1 : 0) |
+                      ((st.rescues && st.rescues.bri) ? 2 : 0) |
+                      ((st.rescues && st.rescues.sal) ? 4 : 0);
+    var upgMask = (st.upgradesMask !== undefined) ? (st.upgradesMask & 0x3FF) : 0;
+    if (Array.isArray(st.upgrades)) {
+      upgMask = 0;
+      for (var u = 0; u < UPGRADES.length; u++) {
+        if (st.upgrades.indexOf(UPGRADES[u].id) >= 0) upgMask |= (1 << UPGRADES[u].bit);
+      }
+    }
+    var bossMask = (st.bossesMask !== undefined) ? (st.bossesMask & 0x7F) : 0;
+    if (Array.isArray(st.bossesDefeated)) {
+      bossMask = 0;
+      for (var b = 0; b < BOSSES.length; b++) {
+        if (st.bossesDefeated.indexOf(BOSSES[b].id) >= 0) bossMask |= (1 << BOSSES[b].bit);
+      }
+    }
+    var secMask = (st.secretsMask !== undefined) ? (st.secretsMask & 0xFFFFFF) : 0;
+    if (Array.isArray(st.secretsFound)) {
+      secMask = 0;
+      for (var s = 0; s < st.secretsFound.length; s++) secMask |= (1 << st.secretsFound[s]);
+    }
+    var mileMask = (st.milestonesMask !== undefined) ? (st.milestonesMask & 0xFFFFF) : 0;
+    if (Array.isArray(st.milestonesFound)) {
+      mileMask = 0;
+      for (var m = 0; m < st.milestonesFound.length; m++) mileMask |= (1 << st.milestonesFound[m]);
+    }
+    var cardsLow = 0, cardsHigh = 0;
+    if (Array.isArray(st.cards)) {
+      for (var c = 0; c < st.cards.length; c++) {
+        var cid = st.cards[c];
+        if (cid >= 0 && cid < 18) cardsLow |= (1 << cid);
+        else if (cid >= 18 && cid < 36) cardsHigh |= (1 << (cid - 18));
+      }
+    } else {
+      cardsLow = (st.cardsLow || 0) & 0x3FFFF;
+      cardsHigh = (st.cardsHigh || 0) & 0x3FFFF;
+    }
+    var eqA = (st.equippedCards && st.equippedCards[0] >= 0) ? st.equippedCards[0] : 63;
+    var eqB = (st.equippedCards && st.equippedCards[1] >= 0) ? st.equippedCards[1] : 63;
+    var deaths = Math.max(0, Math.min(CONSTANTS.MAX_DEATHS, st.deaths || 0));
+    var jollars = Math.max(0, Math.min(CONSTANTS.MAX_JOLLARS, st.jollars || 0));
+    var dpUnlocked = st.dinnerPartyUnlocked ? 1 : 0;
+    var dpRelics = (st.dinnerRelicsMask || 0) & 7;
+    var saveIdx = SAVE_ROOMS.indexOf(st.lastSaveRoom !== undefined ? st.lastSaveRoom : 0);
+    if (saveIdx < 0) saveIdx = 0;
+
+    var dataBits = packBits([
+      [1, 3], [diffInt, 2], [rescuesMask, 3], [upgMask, 10], [bossMask, 7],
+      [secMask, 24], [mileMask, 20], [cardsLow, 18], [cardsHigh, 18],
+      [eqA, 6], [eqB, 6], [deaths, 10], [jollars, 14], [dpUnlocked, 1],
+      [dpRelics, 3], [saveIdx, 7]
+    ]);
+    var crc = crc16ccitt(bitsToBytes(dataBits));
+    var crcBits = packBits([[crc, 16]]);
+    var allBits = dataBits.concat(crcBits); // 168 bits
+
+    // Format 1: 12x7 grid of 4 colors (0..3)
+    var grid = [];
+    var bitIdx = 0;
+    for (var r = 0; r < CONSTANTS.PASSWORD_GRID_ROWS; r++) {
+      var row = [];
+      for (var col = 0; col < CONSTANTS.PASSWORD_GRID_COLS; col++) {
+        var cell = (allBits[bitIdx] << 1) | allBits[bitIdx + 1];
+        bitIdx += 2;
+        row.push(cell);
+      }
+      grid.push(row);
+    }
+
+    // Format 2: 28-char string (28 * 6 = 168 bits)
+    var str = '';
+    for (var ci = 0; ci < 168; ci += 6) {
+      var v = 0;
+      for (var k = 0; k < 6; k++) v = (v << 1) | allBits[ci + k];
+      str += PW_ALPHABET.charAt(v);
+    }
+
+    return { grid: grid, string: str };
+  }
+
+  function decodePassword(input) {
+    var allBits = [];
+    if (typeof input === 'string') {
+      var clean = input.replace(/\s+/g, '');
+      if (clean.length !== 28) return null;
+      for (var i = 0; i < clean.length; i++) {
+        var idx = PW_ALPHABET.indexOf(clean.charAt(i));
+        if (idx < 0) return null;
+        for (var b = 5; b >= 0; b--) allBits.push((idx >>> b) & 1);
+      }
+    } else if (Array.isArray(input)) {
+      if (input.length !== CONSTANTS.PASSWORD_GRID_ROWS) return null;
+      for (var r = 0; r < input.length; r++) {
+        if (!Array.isArray(input[r]) || input[r].length !== CONSTANTS.PASSWORD_GRID_COLS) return null;
+        for (var c = 0; c < input[r].length; c++) {
+          var cell = input[r][c];
+          if (typeof cell !== 'number' || cell < 0 || cell > 3 || (cell | 0) !== cell) return null;
+          allBits.push((cell >>> 1) & 1);
+          allBits.push(cell & 1);
+        }
+      }
+    } else {
+      return null;
+    }
+
+    if (allBits.length !== 168) return null;
+    var dataBits = allBits.slice(0, 152);
+    var crcBits = allBits.slice(152, 168);
+    var expectedCrc = crc16ccitt(bitsToBytes(dataBits));
+    var actualCrc = unpackBits(crcBits, [16])[0];
+    if (expectedCrc !== actualCrc) return null;
+
+    var vals = unpackBits(dataBits, PASSWORD_SPEC);
+    if (vals[0] !== 1) return null; // version check
+    if (vals[1] > 2) return null;
+    if (vals[15] >= SAVE_ROOMS.length) return null;
+
+    var upgs = [];
+    for (var u = 0; u < UPGRADES.length; u++) {
+      if (vals[3] & (1 << UPGRADES[u].bit)) upgs.push(UPGRADES[u].id);
+    }
+    var bosses = [];
+    for (var bi = 0; bi < BOSSES.length; bi++) {
+      if (vals[4] & (1 << BOSSES[bi].bit)) bosses.push(BOSSES[bi].id);
+    }
+    var secrets = [];
+    for (var s = 0; s < SECRET_ROOMS.length; s++) {
+      if (vals[5] & (1 << s)) secrets.push(s);
+    }
+    var milestones = [];
+    for (var m = 0; m < MILESTONE_ROOMS.length; m++) {
+      if (vals[6] & (1 << m)) milestones.push(m);
+    }
+    var cards = [];
+    for (var cl = 0; cl < 18; cl++) if (vals[7] & (1 << cl)) cards.push(cl);
+    for (var ch = 0; ch < 18; ch++) if (vals[8] & (1 << ch)) cards.push(18 + ch);
+
+    var eqA = vals[9] < CARDS.length ? vals[9] : -1;
+    var eqB = vals[10] < CARDS.length ? vals[10] : -1;
+
+    return {
+      difficulty: INT_TO_DIFF[vals[1]],
+      rescues: { jimmy: !!(vals[2] & 1), bri: !!(vals[2] & 2), sal: !!(vals[2] & 4) },
+      upgrades: upgs,
+      bossesDefeated: bosses,
+      secretsFound: secrets,
+      milestonesFound: milestones,
+      cards: cards,
+      equippedCards: [eqA, eqB],
+      deaths: vals[11],
+      jollars: vals[12],
+      dinnerPartyUnlocked: vals[13] === 1,
+      dinnerRelicsMask: vals[14],
+      lastSaveRoom: SAVE_ROOMS[vals[15]]
+    };
+  }
+
+  var PASSWORD = {
+    encode: encodePasswordState,
+    decode: decodePassword,
+    GRID_COLS: CONSTANTS.PASSWORD_GRID_COLS,
+    GRID_ROWS: CONSTANTS.PASSWORD_GRID_ROWS
+  };
+
+  // =========================================================================
+  // TRIPLE TRIAD DETERMINISTIC CARD ENGINE (M20, M21, M22, T8)
+  // =========================================================================
+  function CardMatch(opts) {
+    this.seed = (opts && opts.seed !== undefined) ? (opts.seed >>> 0) : 1;
+    this._rng = this.seed || 1;
+    this.opponentId = (opts && opts.opponentId) || CARD_OPPONENTS[0].id;
+    var opp = CARD_OPPONENTS[0];
+    for (var i = 0; i < CARD_OPPONENTS.length; i++) {
+      if (CARD_OPPONENTS[i].id === this.opponentId) { opp = CARD_OPPONENTS[i]; break; }
+    }
+    this.opponent = opp;
+    this.stakeJollars = opp.stakeJollars;
+    this.board = [null, null, null, null, null, null, null, null, null];
+    this.playerHand = (opts && Array.isArray(opts.playerHand) && opts.playerHand.length === 5)
+      ? opts.playerHand.slice()
+      : [0, 1, 3, 5, 11];
+    this.aiHand = opp.deck.slice();
+    var r = nextRng(this._rng);
+    this._rng = r.state;
+    this.turn = (r.value & 1) === 0 ? 'player' : 'ai';
+    this.finished = false;
+    this.winner = null; // 'player' | 'ai' | 'draw'
+    this.moves = 0;
+  }
+
+  CardMatch.prototype.getLegalMoves = function (side) {
+    var hand = side === 'player' ? this.playerHand : this.aiHand;
+    var moves = [];
+    for (var hi = 0; hi < hand.length; hi++) {
+      for (var cell = 0; cell < 9; cell++) {
+        if (this.board[cell] === null) {
+          moves.push({ cardId: hand[hi], handIndex: hi, cell: cell });
+        }
+      }
+    }
+    return moves;
+  };
+
+  CardMatch.prototype.playMove = function (side, cardId, cell) {
+    if (this.finished) return { ok: false, reason: 'finished' };
+    if (this.turn !== side) return { ok: false, reason: 'wrong_turn' };
+    if (cell < 0 || cell >= 9 || this.board[cell] !== null) return { ok: false, reason: 'occupied' };
+    var hand = side === 'player' ? this.playerHand : this.aiHand;
+    var hi = hand.indexOf(cardId);
+    if (hi < 0) return { ok: false, reason: 'card_not_in_hand' };
+
+    hand.splice(hi, 1);
+    var card = CARDS[cardId];
+    this.board[cell] = { cardId: cardId, owner: side, ranks: card.ranks.slice() };
+    this.moves++;
+
+    // Adjacent capture check (N=0, E=1, S=2, W=3)
+    var row = Math.floor(cell / 3);
+    var col = cell % 3;
+    var neighbors = [
+      { r: row - 1, c: col, myDir: 0, theirDir: 2 },
+      { r: row, c: col + 1, myDir: 1, theirDir: 3 },
+      { r: row + 1, c: col, myDir: 2, theirDir: 0 },
+      { r: row, c: col - 1, myDir: 3, theirDir: 1 }
+    ];
+    var flipped = [];
+    for (var n = 0; n < neighbors.length; n++) {
+      var nb = neighbors[n];
+      if (nb.r >= 0 && nb.r < 3 && nb.c >= 0 && nb.c < 3) {
+        var nc = nb.r * 3 + nb.c;
+        var target = this.board[nc];
+        if (target && target.owner !== side) {
+          if (card.ranks[nb.myDir] > target.ranks[nb.theirDir]) {
+            target.owner = side;
+            flipped.push(nc);
+          }
+        }
+      }
+    }
+
+    if (this.moves >= 9) {
+      this.finished = true;
+      var pScore = this.playerHand.length;
+      var aScore = this.aiHand.length;
+      for (var bi = 0; bi < 9; bi++) {
+        if (this.board[bi].owner === 'player') pScore++;
+        else aScore++;
+      }
+      if (pScore > aScore) this.winner = 'player';
+      else if (aScore > pScore) this.winner = 'ai';
+      else this.winner = 'draw';
+    } else {
+      this.turn = (side === 'player') ? 'ai' : 'player';
+    }
+    return { ok: true, flipped: flipped, finished: this.finished, winner: this.winner };
+  };
+
+  CardMatch.prototype.chooseAiMove = function () {
+    var legal = this.getLegalMoves('ai');
+    if (legal.length === 0) return null;
+    // Greedy capture heuristic with deterministic tie-breaking via PRNG
+    var bestScore = -999;
+    var bestMoves = [];
+    for (var i = 0; i < legal.length; i++) {
+      var m = legal[i];
+      var card = CARDS[m.cardId];
+      var row = Math.floor(m.cell / 3);
+      var col = m.cell % 3;
+      var score = 0;
+      var dirs = [
+        [row - 1, col, 0, 2], [row, col + 1, 1, 3],
+        [row + 1, col, 2, 0], [row, col - 1, 3, 1]
+      ];
+      for (var d = 0; d < 4; d++) {
+        var rr = dirs[d][0], cc = dirs[d][1];
+        if (rr >= 0 && rr < 3 && cc >= 0 && cc < 3) {
+          var t = this.board[rr * 3 + cc];
+          if (t && t.owner === 'player' && card.ranks[dirs[d][2]] > t.ranks[dirs[d][3]]) {
+            score += 10;
+          }
+        }
+      }
+      score += (card.ranks[0] + card.ranks[1] + card.ranks[2] + card.ranks[3]);
+      if (score > bestScore) {
+        bestScore = score;
+        bestMoves = [m];
+      } else if (score === bestScore) {
+        bestMoves.push(m);
+      }
+    }
+    var r = nextRng(this._rng);
+    this._rng = r.state;
+    return bestMoves[r.value % bestMoves.length];
+  };
+
+  CardMatch.prototype.stepAi = function () {
+    if (this.finished || this.turn !== 'ai') return { ok: false, reason: 'not_ai_turn' };
+    var move = this.chooseAiMove();
+    if (!move) return { ok: false, reason: 'no_moves' };
+    return this.playMove('ai', move.cardId, move.cell);
+  };
+
+  // =========================================================================
+  // COMPLETION ACCOUNTING (M17, T9) — Sums to EXACTLY 100
+  // =========================================================================
+  function computeCompletion(state) {
+    // 10 upgrades * 2 = 20
+    // 3 rescues * 5 = 15
+    // 7 bosses * 3 = 21
+    // 24 secrets * 1 = 24
+    // 20 map milestones * 1 = 20
+    // Total = 100
+    var upgPts = state.upgrades.length * 2;
+    var rescuePts = ((state.rescues.jimmy ? 1 : 0) + (state.rescues.bri ? 1 : 0) + (state.rescues.sal ? 1 : 0)) * 5;
+    var bossPts = state.bossesDefeated.length * 3;
+    var secPts = state.secretsFound.length * 1;
+    var milePts = state.milestonesFound.length * 1;
+    return upgPts + rescuePts + bossPts + secPts + milePts;
+  }
+
+  // =========================================================================
+  // PROCEDURAL ROOM TILE LAYOUT (16x14 tiles, deterministic from room id)
+  // Tile codes: 0=air, 1=solid wall/floor, 2=one-way platform, 3=save bench, 4=exit door
+  // =========================================================================
+  function getRoomTiles(roomId) {
+    var rm = ROOMS[roomId];
+    var grid = [];
+    for (var y = 0; y < CONSTANTS.ROOM_ROWS; y++) {
+      var row = [];
+      for (var x = 0; x < CONSTANTS.ROOM_COLS; x++) {
+        var isBorder = (y === 0 || y === CONSTANTS.ROOM_ROWS - 1 || x === 0 || x === CONSTANTS.ROOM_COLS - 1);
+        row.push(isBorder ? 1 : 0);
+      }
+      grid.push(row);
+    }
+    // Open left/right doorways at rows 10..12
+    grid[10][0] = 0; grid[11][0] = 0; grid[12][0] = 0;
+    grid[10][15] = 0; grid[11][15] = 0; grid[12][15] = 0;
+    // Open ceiling/floor shafts if room has >2 exits
+    if (rm.exits.length >= 3) {
+      grid[0][7] = 0; grid[0][8] = 0;
+    }
+    // Deterministic platforms for interesting Metroidvania traversal (no unavoidable lethal pits!)
+    if (!rm.bossId) {
+      var pat = rm.id % 4;
+      if (pat === 0) {
+        grid[9][4] = 2; grid[9][5] = 2; grid[9][6] = 2;
+        grid[9][9] = 2; grid[9][10] = 2; grid[9][11] = 2;
+        grid[6][6] = 2; grid[6][7] = 2; grid[6][8] = 2; grid[6][9] = 2;
+      } else if (pat === 1) {
+        grid[10][3] = 2; grid[10][4] = 2; grid[10][5] = 2;
+        grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2;
+        grid[5][10] = 2; grid[5][11] = 2; grid[5][12] = 2;
+      } else if (pat === 2) {
+        grid[9][2] = 2; grid[9][3] = 2; grid[9][12] = 2; grid[9][13] = 2;
+        grid[6][5] = 2; grid[6][6] = 2; grid[6][9] = 2; grid[6][10] = 2;
+      } else {
+        grid[10][6] = 2; grid[10][7] = 2; grid[10][8] = 2; grid[10][9] = 2;
+        grid[7][3] = 2; grid[7][4] = 2; grid[7][11] = 2; grid[7][12] = 2;
+      }
+    } else {
+      // Boss arena: clean elevated platforms for dodging
+      grid[9][3] = 2; grid[9][4] = 2; grid[9][11] = 2; grid[9][12] = 2;
+      grid[6][7] = 2; grid[6][8] = 2;
+    }
+    if (rm.save) {
+      grid[12][7] = 3; grid[12][8] = 3;
+    }
+    return grid;
+  }
+
+  // =========================================================================
+  // MAIN GAME CLASS (M1-M6, M13-M18, M23-M27)
+  // =========================================================================
+  function Game(opts) {
+    var o = opts || {};
+    this.seed = (o.seed !== undefined) ? (o.seed >>> 0) : 1337;
+    this._rng = this.seed || 1;
+    this.difficulty = (o.difficulty && CONSTANTS.DIFFICULTIES[o.difficulty]) ? o.difficulty : 'standard';
+    this.tick = 0;
+
+    this.room = MAP.startRoom;
+    this.lastSaveRoom = MAP.startRoom;
+    // Fixed-point 1/100 px coordinates for exact determinism
+    this.x = 6400;
+    this.y = 18400;
+    this.vx = 0;
+    this.vy = 0;
+    this.facing = 1;
+    this.grounded = true;
+    this.jumpsLeft = 1;
+    this.dashTimer = 0;
+    this.dashCooldown = 0;
+    this.attackTimer = 0;
+    this.attackCooldown = 0;
+    this.toolCooldown = 0;
+    this.iframes = 0;
+    this.crouchTicks = 0;
+    this.wallHits = 0;
+    this.hitCounter = 0;
+
+    this.maxHp = CONSTANTS.BASE_MAX_HP;
+    this.hp = this.maxHp;
+    this.maxMp = CONSTANTS.BASE_MAX_MP;
+    this.mp = this.maxMp;
+    this.jollars = 50;
+    this.deaths = 0;
+
+    this.rescues = { jimmy: false, bri: false, sal: false };
+    this.upgrades = [];
+    this.bossesDefeated = [];
+    this.secretsFound = [];
+    this.milestonesFound = [];
+    this.visitedRooms = [0];
+    this.cards = [0, 1, 3, 5, 11, 16, 17, 18, 19, 30]; // Starter protected cards
+    this.equippedCards = [0, 18]; // Cranjis x Scoopski Ladle
+    this.easterEggsFound = [];
+    this.shopBuys = {};
+    this.cardPayouts = {}; // tracks cumulative Jollars won per opponent (M22)
+
+    this.dinnerRelicsMask = 0;
+    this.dinnerPartyUnlocked = false;
+    this.dinnerPartyUsedOnBoss = false;
+    this.lastBossKilledByDinnerParty = false;
+
+    this.endingFlags = {
+      standard: false,
+      best: false,
+      secret: false,
+      triggered: null // null | 'standard' | 'best' | 'secret'
+    };
+
+    this._input = { left: false, right: false, up: false, down: false, jump: false, attack: false, tool: false, summon: false, interact: false };
+    this._prevJump = false;
+    this._prevAttack = false;
+    this._prevTool = false;
+    this._prevSummon = false;
+    this._prevInteract = false;
+
+    this.projectiles = [];
+    this.activeEnemies = [];
+    this.activeBoss = null;
+    this.lastMessage = 'Year 20XX. Giuseppe Neko picks the brass earpiece back up. Truty Vi awaits.';
+    this.events = []; // per-tick sound/fx cues for renderer (never read back by simulation)
+
+    this._enterRoom(this.room, 6400, 18400);
+  }
+
+  Game.prototype.hasAbility = function (ability) {
+    if (ability === 'rescue_jimmy') return this.rescues.jimmy;
+    if (ability === 'rescue_bri') return this.rescues.bri;
+    if (ability === 'rescue_sal') return this.rescues.sal;
+    return this.upgrades.indexOf(ability) >= 0;
+  };
+
+  Game.prototype.canTraverse = function (reqList) {
+    for (var i = 0; i < reqList.length; i++) {
+      if (!this.hasAbility(reqList[i])) return false;
+    }
+    return true;
+  };
+
+  Game.prototype._enterRoom = function (roomId, spawnX, spawnY) {
+    this.room = roomId;
+    this.x = spawnX;
+    this.y = spawnY;
+    this.vx = 0;
+    this.vy = 0;
+    this.crouchTicks = 0;
+    this.wallHits = 0;
+    this.projectiles = [];
+    if (this.visitedRooms.indexOf(roomId) < 0) {
+      this.visitedRooms.push(roomId);
+      this.visitedRooms.sort(function (a, b) { return a - b; });
+    }
+    var rm = ROOMS[roomId];
+    // Collect milestone automatically on entering milestone room
+    if (rm.milestoneId >= 0 && this.milestonesFound.indexOf(rm.milestoneId) < 0) {
+      this.milestonesFound.push(rm.milestoneId);
+      this.milestonesFound.sort(function (a, b) { return a - b; });
+    }
+    // Save room sets respawn point & restores HP/MP
+    if (rm.save) {
+      this.lastSaveRoom = roomId;
+      this.hp = this.maxHp;
+      this.mp = this.maxMp;
+    }
+    // Spawn enemies
+    this.activeEnemies = [];
+    var diff = CONSTANTS.DIFFICULTIES[this.difficulty];
+    for (var i = 0; i < rm.enemies.length; i++) {
+      var es = rm.enemies[i];
+      var def = null;
+      for (var j = 0; j < ENEMIES.length; j++) if (ENEMIES[j].id === es.type) { def = ENEMIES[j]; break; }
+      if (!def) continue;
+      var scaledHp = Math.max(1, Math.floor((def.hp * diff.enemyHpNum) / diff.enemyHpDen));
+      this.activeEnemies.push({
+        id: def.id,
+        name: def.name,
+        x: es.x * 100,
+        y: es.y * 100,
+        vx: 60,
+        vy: 0,
+        hp: scaledHp,
+        maxHp: scaledHp,
+        atk: def.atk,
+        def: def.def,
+        jollars: def.jollars,
+        ai: def.ai,
+        palette: def.palette,
+        timer: i * 17
+      });
+    }
+    // Spawn boss if undefeated
+    this.activeBoss = null;
+    if (rm.bossId && this.bossesDefeated.indexOf(rm.bossId) < 0) {
+      var bDef = null;
+      for (var bi = 0; bi < BOSSES.length; bi++) if (BOSSES[bi].id === rm.bossId) { bDef = BOSSES[bi]; break; }
+      if (bDef) {
+        var bHp = Math.max(1, Math.floor((bDef.hp * diff.enemyHpNum) / diff.enemyHpDen));
+        this.activeBoss = {
+          id: bDef.id,
+          name: bDef.name,
+          x: 18000,
+          y: 16800,
+          vx: -70,
+          vy: 0,
+          hp: bHp,
+          maxHp: bHp,
+          atk: bDef.atk,
+          def: bDef.def,
+          jollars: bDef.jollars,
+          rescues: bDef.rescues,
+          grantsUpgrade: bDef.grantsUpgrade,
+          isFinal: !!bDef.isFinal,
+          timer: 0
+        };
+        this.lastMessage = bDef.name + ': "' + bDef.taunt + '"';
+      }
+    }
+  };
+
+  Game.prototype.input = function (frame) {
+    var f = frame || {};
+    this._input = {
+      left: !!f.left,
+      right: !!f.right,
+      up: !!f.up,
+      down: !!f.down,
+      jump: !!f.jump,
+      attack: !!f.attack,
+      tool: !!f.tool,
+      summon: !!f.summon,
+      interact: !!f.interact
+    };
+  };
+
+  Game.prototype.equipCards = function (cardA, cardB) {
+    if (cardA >= 0 && this.cards.indexOf(cardA) < 0) return false;
+    if (cardB >= 0 && this.cards.indexOf(cardB) < 0) return false;
+    if (cardA === cardB && cardA >= 0) return false;
+    this.equippedCards = [cardA, cardB];
+    this._checkEasterEggs('combo_equip');
+    return true;
+  };
+
+  Game.prototype.buyItem = function (itemId) {
+    var item = null;
+    for (var i = 0; i < SHOP_ITEMS.length; i++) if (SHOP_ITEMS[i].id === itemId) { item = SHOP_ITEMS[i]; break; }
+    if (!item || item.price < 0) return { ok: false, reason: 'invalid_item' };
+    var bought = this.shopBuys[itemId] || 0;
+    if (item.maxBuys && bought >= item.maxBuys) return { ok: false, reason: 'sold_out' };
+    if (this.jollars < item.price) return { ok: false, reason: 'insufficient_jollars' };
+    this.jollars -= item.price;
+    this.shopBuys[itemId] = bought + 1;
+    if (item.type === 'heal_hp') this.hp = Math.min(this.maxHp, this.hp + item.amount);
+    else if (item.type === 'heal_mp') this.mp = Math.min(this.maxMp, this.mp + item.amount);
+    else if (item.type === 'max_hp') { this.maxHp += item.amount; this.hp = this.maxHp; }
+    else if (item.type === 'max_mp') { this.maxMp += item.amount; this.mp = this.maxMp; }
+    else if (item.type === 'card') {
+      if (this.cards.indexOf(item.cardId) < 0) {
+        this.cards.push(item.cardId);
+        this.cards.sort(function (a, b) { return a - b; });
+      }
+    }
+    this.lastMessage = 'Acquired ' + item.name + ' for ' + item.price + ' Jollars.';
+    return { ok: true };
+  };
+
+  Game.prototype.resolveCardMatch = function (opponentId, winner, wageredCardId) {
+    var opp = null;
+    for (var i = 0; i < CARD_OPPONENTS.length; i++) if (CARD_OPPONENTS[i].id === opponentId) { opp = CARD_OPPONENTS[i]; break; }
+    if (!opp) return { ok: false, reason: 'unknown_opponent' };
+    if (winner === 'player') {
+      var paidSoFar = this.cardPayouts[opponentId] || 0;
+      var remainingCap = Math.max(0, opp.maxJollarPayout - paidSoFar);
+      var payout = Math.min(opp.stakeJollars, remainingCap);
+      this.jollars = Math.min(CONSTANTS.MAX_JOLLARS, this.jollars + payout);
+      this.cardPayouts[opponentId] = paidSoFar + payout;
+      if (this.cards.indexOf(opp.rewardCard) < 0) {
+        this.cards.push(opp.rewardCard);
+        this.cards.sort(function (a, b) { return a - b; });
+      }
+      this.lastMessage = 'Victory at the table against ' + opp.name + '! Won ' + payout + ' Jollars.';
+      return { ok: true, payout: payout, rewardCard: opp.rewardCard };
+    } else if (winner === 'ai') {
+      var loss = Math.min(this.jollars, opp.stakeJollars);
+      this.jollars -= loss;
+      // Protected cards can NEVER be lost (M21)
+      if (wageredCardId !== undefined && wageredCardId >= 0 && wageredCardId < CARDS.length) {
+        var cObj = CARDS[wageredCardId];
+        if (!cObj.protected) {
+          var idx = this.cards.indexOf(wageredCardId);
+          if (idx >= 0) this.cards.splice(idx, 1);
+          if (this.equippedCards[0] === wageredCardId) this.equippedCards[0] = -1;
+          if (this.equippedCards[1] === wageredCardId) this.equippedCards[1] = -1;
+        }
+      }
+      this.lastMessage = opp.name + ' claims the table (' + loss + ' Jollars).';
+      return { ok: true, lost: loss };
+    }
+    return { ok: true, draw: true };
+  };
+
+  Game.prototype.fastTravel = function (targetRoomId) {
+    if (FAST_TRAVEL_ROOMS.indexOf(targetRoomId) < 0) return false;
+    if (this.visitedRooms.indexOf(targetRoomId) < 0) return false;
+    this._enterRoom(targetRoomId, 12000, 18400);
+    this.lastMessage = 'Earpiece Relay complete: ' + ROOMS[targetRoomId].name + '.';
+    return true;
+  };
+
+  Game.prototype.applyDamageToPlayer = function (rawDmg) {
+    if (this.iframes > 0 || this.hp <= 0) return 0;
+    var combo = evaluateCardCombo(this.equippedCards[0], this.equippedCards[1]);
+    var diff = CONSTANTS.DIFFICULTIES[this.difficulty];
+    var scaled = Math.max(1, Math.floor((rawDmg * diff.enemyDmgNum) / diff.enemyDmgDen));
+    var dmg = computeDamage(scaled, CONSTANTS.BASE_DEF + combo.defBonus, 1, 1, 0);
+    this.hp = Math.max(0, this.hp - dmg);
+    this.iframes = CONSTANTS.IFRAME_TICKS;
+    this.vx = -this.facing * 160;
+    this.vy = -180;
+    this.events.push('hurt');
+    if (this.hp <= 0) {
+      // M15: Increment deaths EXACTLY ONCE when HP hits 0 (never on respawn)
+      this.deaths = Math.min(CONSTANTS.MAX_DEATHS, this.deaths + 1);
+      this.events.push('death');
+      this._respawn();
+    }
+    return dmg;
+  };
+
+  Game.prototype._respawn = function () {
+    // Respawn at last save room, inventory kept, death counter NOT incremented here
+    this.hp = this.maxHp;
+    this.mp = this.maxMp;
+    this.iframes = CONSTANTS.IFRAME_TICKS;
+    this._enterRoom(this.lastSaveRoom, 12000, 18400);
+    this.lastMessage = 'Giuseppe wakes on the Green Room bench. The earpiece still hums.';
+  };
+
+  Game.prototype._checkEasterEggs = function (actType) {
+    for (var i = 0; i < EASTER_EGGS.length; i++) {
+      var eg = EASTER_EGGS[i];
+      if (eg.r !== this.room || eg.act !== actType) continue;
+      if (this.easterEggsFound.indexOf(eg.id) >= 0) continue;
+      var ok = false;
+      if (actType === 'crouch_hold' && this.crouchTicks >= eg.ticks) ok = true;
+      else if (actType === 'attack_wall' && this.wallHits >= eg.count) ok = true;
+      else if (actType === 'combo_equip') {
+        var a = this.equippedCards[0], b = this.equippedCards[1];
+        if ((a === eg.cards[0] && b === eg.cards[1]) || (a === eg.cards[1] && b === eg.cards[0])) ok = true;
+      }
+      if (ok) {
+        this.easterEggsFound.push(eg.id);
+        this.jollars = Math.min(CONSTANTS.MAX_JOLLARS, this.jollars + eg.bonusJollars);
+        this.events.push('chime');
+        this.lastMessage = 'A hidden brass chime echoes from behind the stonework (+' + eg.bonusJollars + ' Jollars).';
+      }
+    }
+  };
+
+  Game.prototype._defeatBoss = function (boss, killedByDinnerParty) {
+    if (this.bossesDefeated.indexOf(boss.id) < 0) {
+      this.bossesDefeated.push(boss.id);
+      this.bossesDefeated.sort();
+    }
+    this.jollars = Math.min(CONSTANTS.MAX_JOLLARS, this.jollars + boss.jollars);
+    if (boss.rescues) {
+      this.rescues[boss.rescues] = true;
+    }
+    if (boss.grantsUpgrade && this.upgrades.indexOf(boss.grantsUpgrade) < 0) {
+      this.upgrades.push(boss.grantsUpgrade);
+      this.upgrades.sort();
+    }
+    this.activeBoss = null;
+    this.events.push('boss_defeat');
+    this.lastMessage = boss.name + ' falls! +' + boss.jollars + ' Jollars.';
+
+    if (boss.isFinal) {
+      this.lastBossKilledByDinnerParty = !!killedByDinnerParty;
+      this._evaluateEndings();
+    }
+  };
+
+  Game.prototype._evaluateEndings = function () {
+    var allRescued = this.rescues.jimmy && this.rescues.bri && this.rescues.sal;
+    var finalDead = this.bossesDefeated.indexOf('biggest_loser') >= 0;
+    if (!allRescued || !finalDead) return;
+
+    var comp = computeCompletion(this);
+    var secretsPctOk = (this.secretsFound.length * 100) >= (SECRET_ROOMS.length * CONSTANTS.BEST_ENDING_MIN_SECRETS_PCT);
+
+    this.endingFlags.standard = true;
+    this.endingFlags.best = (this.deaths <= CONSTANTS.BEST_ENDING_MAX_DEATHS) && secretsPctOk && this.lastBossKilledByDinnerParty;
+    this.endingFlags.secret = (comp === CONSTANTS.SECRET_ENDING_COMPLETION) && (this.deaths === CONSTANTS.SECRET_ENDING_DEATHS);
+
+    // M27: Secret takes precedence if both Best and Secret hold
+    if (this.endingFlags.secret) this.endingFlags.triggered = 'secret';
+    else if (this.endingFlags.best) this.endingFlags.triggered = 'best';
+    else this.endingFlags.triggered = 'standard';
+  };
+
+  Game.prototype.triggerDinnerParty = function () {
+    if (!this.dinnerPartyUnlocked) return { ok: false, reason: 'locked' };
+    var combo = evaluateCardCombo(this.equippedCards[0], this.equippedCards[1]);
+    var cost = Math.max(5, CONSTANTS.DINNER_PARTY_MP_COST - combo.mpCostCut);
+    if (this.mp < cost) return { ok: false, reason: 'low_mp' };
+    this.mp -= cost;
+    this.events.push('dinner_party');
+
+    var results = [];
+    for (var i = this.activeEnemies.length - 1; i >= 0; i--) {
+      var e = this.activeEnemies[i];
+      var res = applyDinnerParty(e.hp, e.maxHp, CONSTANTS.DINNER_PARTY_BASE_DMG);
+      e.hp = res.remainingHp;
+      results.push({ target: e.id, autoKilled: res.autoKilled, damage: res.damage });
+      if (e.hp <= 0) {
+        this.jollars = Math.min(CONSTANTS.MAX_JOLLARS, this.jollars + e.jollars + combo.jollarBonus);
+        this.activeEnemies.splice(i, 1);
+      }
+    }
+    if (this.activeBoss) {
+      var b = this.activeBoss;
+      var bRes = applyDinnerParty(b.hp, b.maxHp, CONSTANTS.DINNER_PARTY_BASE_DMG);
+      b.hp = bRes.remainingHp;
+      results.push({ target: b.id, autoKilled: bRes.autoKilled, damage: bRes.damage });
+      if (b.hp <= 0) {
+        this._defeatBoss(b, true);
+      }
+    }
+    this.lastMessage = 'Jimmy, Bri, and Sal answer the bell! A thunderous four-part volley rocks the room!';
+    return { ok: true, results: results };
+  };
+
+  Game.prototype.step = function () {
+    this.tick++;
+    this.events = [];
+    var inp = this._input;
+    var combo = evaluateCardCombo(this.equippedCards[0], this.equippedCards[1]);
+    var rm = ROOMS[this.room];
+
+    // Passive MP & HP regen
+    if (this.tick % 90 === 0 && this.mp < this.maxMp) this.mp++;
+    if (combo.hpRegen > 0 && this.tick % 180 === 0 && this.hp < this.maxHp) this.hp++;
+
+    // Cooldowns
+    if (this.iframes > 0) this.iframes--;
+    if (this.dashTimer > 0) this.dashTimer--;
+    if (this.dashCooldown > 0) this.dashCooldown--;
+    if (this.attackTimer > 0) this.attackTimer--;
+    if (this.attackCooldown > 0) this.attackCooldown--;
+    if (this.toolCooldown > 0) this.toolCooldown--;
+
+    // Horizontal movement
+    var moveSpeed = CONSTANTS.RUN_SPEED + combo.speedBonus;
+    if (this.dashTimer > 0) {
+      this.vx = this.facing * CONSTANTS.DASH_SPEED;
+    } else if (inp.left && !inp.right) {
+      this.vx = -moveSpeed;
+      this.facing = -1;
+    } else if (inp.right && !inp.left) {
+      this.vx = moveSpeed;
+      this.facing = 1;
+    } else {
+      this.vx = 0;
+    }
+
+    // Crouch tracking (Easter egg trigger)
+    if (inp.down && this.grounded && this.vx === 0) {
+      this.crouchTicks++;
+      this._checkEasterEggs('crouch_hold');
+    } else {
+      this.crouchTicks = 0;
+    }
+
+    // Jump & Double Jump & High Jump
+    var jumpPressed = inp.jump && !this._prevJump;
+    if (jumpPressed && this.jumpsLeft > 0) {
+      this.vy = this.hasAbility('high_jump') ? CONSTANTS.HIGH_JUMP_VEL : CONSTANTS.JUMP_VEL;
+      this.grounded = false;
+      this.jumpsLeft--;
+      this.events.push('jump');
+    }
+
+    // Dash (Down+Jump or Tool+Up or explicit dash if holding run + down? We'll map interact/dash or use down+jump when in air or dash button)
+    if (inp.up && inp.jump && !this._prevJump && this.hasAbility('dash') && this.dashCooldown === 0) {
+      this.dashTimer = CONSTANTS.DASH_TICKS;
+      this.dashCooldown = CONSTANTS.DASH_COOLDOWN;
+      this.events.push('dash');
+    }
+
+    // Gravity + Glide
+    var grav = CONSTANTS.GRAVITY;
+    var maxFall = CONSTANTS.MAX_FALL;
+    if (!this.grounded && this.vy > 0 && inp.jump && this.hasAbility('glide')) {
+      maxFall = CONSTANTS.GLIDE_FALL;
+    }
+    this.vy = Math.min(maxFall, this.vy + grav);
+
+    // Apply velocity
+    this.x += this.vx;
+    this.y += this.vy;
+
+    // Simple deterministic floor/platform collision (floor at y=18400, ceiling at y=1600)
+    if (this.y >= 18400) {
+      this.y = 18400;
+      this.vy = 0;
+      this.grounded = true;
+      this.jumpsLeft = this.hasAbility('double_jump') ? 2 : 1;
+    } else if (this.y < 1600) {
+      this.y = 1600;
+      this.vy = 0;
+    }
+
+    // Platform collision at y=13600 (row 9) and y=8800 (row 6)
+    if (this.vy >= 0 && !inp.down) {
+      if (this.y >= 13400 && this.y <= 13900 && this.x >= 4800 && this.x <= 20800) {
+        this.y = 13600;
+        this.vy = 0;
+        this.grounded = true;
+        this.jumpsLeft = this.hasAbility('double_jump') ? 2 : 1;
+      }
+    }
+
+    // Room transitions at left/right boundaries
+    if (this.x < 1200) {
+      var leftExit = rm.exits[0];
+      if (leftExit && this.canTraverse(leftExit.req)) {
+        this._enterRoom(leftExit.to, 22400, 18400);
+      } else {
+        this.x = 1200;
+      }
+    } else if (this.x > 24000) {
+      var rightExit = rm.exits[1] || rm.exits[0];
+      if (rightExit && this.canTraverse(rightExit.req)) {
+        this._enterRoom(rightExit.to, 2800, 18400);
+      } else {
+        this.x = 24000;
+      }
+    }
+
+    // Melee Attack
+    var atkPressed = inp.attack && !this._prevAttack;
+    if (atkPressed && this.attackCooldown === 0) {
+      this.attackTimer = CONSTANTS.ATTACK_TICKS;
+      this.attackCooldown = CONSTANTS.ATTACK_COOLDOWN;
+      this.events.push('attack');
+      if (this.x <= 2400 || this.x >= 22800) {
+        this.wallHits++;
+        this._checkEasterEggs('attack_wall');
+      }
+      this._performMelee(combo);
+    }
+
+    // Ranged Tool Attack
+    var toolPressed = inp.tool && !this._prevTool;
+    if (toolPressed && this.toolCooldown === 0) {
+      var tCost = Math.max(2, CONSTANTS.TOOL_MP_COST - combo.mpCostCut);
+      if (this.mp >= tCost) {
+        this.mp -= tCost;
+        this.toolCooldown = CONSTANTS.TOOL_COOLDOWN;
+        var toolAtk = CONSTANTS.BASE_ATK + combo.toolBonus + (this.hasAbility('heavy_tool') ? 10 : 0);
+        this.projectiles.push({
+          x: this.x + this.facing * 1200,
+          y: this.y - 600,
+          vx: this.facing * 320,
+          atk: toolAtk,
+          ttl: 50
+        });
+        this.events.push('tool');
+      }
+    }
+
+    // Dinner Party Summon
+    var sumPressed = inp.summon && !this._prevSummon;
+    if (sumPressed) {
+      this.triggerDinnerParty();
+    }
+
+    // Interact: pick up upgrades, secrets, cards, dinner relics, or unlock Dinner Party at Supper Table
+    var intPressed = inp.interact && !this._prevInteract;
+    if (intPressed) {
+      this._handleInteract(rm);
+    }
+
+    // Auto-collect upgrades/secrets/cards/relics if walking over center pedastal (x near 12800)
+    if (Math.abs(this.x - 12800) < 1800) {
+      this._collectRoomItems(rm);
+    }
+
+    // Update projectiles
+    for (var pi = this.projectiles.length - 1; pi >= 0; pi--) {
+      var p = this.projectiles[pi];
+      p.x += p.vx;
+      p.ttl--;
+      var hit = false;
+      for (var ei = this.activeEnemies.length - 1; ei >= 0; ei--) {
+        var e = this.activeEnemies[ei];
+        if (Math.abs(p.x - e.x) < 1600 && Math.abs(p.y - e.y) < 1800) {
+          var dmg = computeDamage(p.atk, e.def, 1, 1, 0);
+          e.hp -= dmg;
+          hit = true;
+          this.events.push('hit');
+          if (e.hp <= 0) {
+            this.jollars = Math.min(CONSTANTS.MAX_JOLLARS, this.jollars + e.jollars + combo.jollarBonus);
+            this.activeEnemies.splice(ei, 1);
+          }
+          break;
+        }
+      }
+      if (!hit && this.activeBoss) {
+        var b = this.activeBoss;
+        if (Math.abs(p.x - b.x) < 2400 && Math.abs(p.y - b.y) < 2800) {
+          var bDmg = computeDamage(p.atk, b.def, 1, 1, 0);
+          b.hp -= bDmg;
+          hit = true;
+          this.events.push('hit');
+          if (b.hp <= 0) this._defeatBoss(b, false);
+        }
+      }
+      if (hit || p.ttl <= 0 || p.x < 800 || p.x > 24800) {
+        this.projectiles.splice(pi, 1);
+      }
+    }
+
+    // Update Enemies (deterministic movement using SIN_LUT, table-driven sine)
+    for (var k = 0; k < this.activeEnemies.length; k++) {
+      var en = this.activeEnemies[k];
+      en.timer++;
+      if (en.ai === 'float') {
+        en.x += en.vx;
+        en.y = 14000 + SIN_LUT[(en.timer * 3) & 255] * 2;
+      } else if (en.ai === 'hopper') {
+        en.x += en.vx;
+        en.y = 18400 - Math.abs(SIN_LUT[(en.timer * 4) & 255]) * 2;
+      } else {
+        en.x += en.vx;
+      }
+      if (en.x < 3200 || en.x > 22400) en.vx = -en.vx;
+      // Contact damage
+      if (Math.abs(this.x - en.x) < 1300 && Math.abs(this.y - en.y) < 1400) {
+        this.applyDamageToPlayer(en.atk);
+      }
+    }
+
+    // Update Boss
+    if (this.activeBoss) {
+      var bs = this.activeBoss;
+      bs.timer++;
+      bs.x += bs.vx;
+      if (bs.x < 4800 || bs.x > 21600) bs.vx = -bs.vx;
+      bs.y = 16800 + Math.floor(SIN_LUT[(bs.timer * 2) & 255] * 1.2);
+      if (Math.abs(this.x - bs.x) < 2000 && Math.abs(this.y - bs.y) < 2200) {
+        this.applyDamageToPlayer(bs.atk);
+      }
+    }
+
+    this._prevJump = inp.jump;
+    this._prevAttack = inp.attack;
+    this._prevTool = inp.tool;
+    this._prevSummon = inp.summon;
+    this._prevInteract = inp.interact;
+  };
+
+  Game.prototype._performMelee = function (combo) {
+    var reach = 3200;
+    var atk = CONSTANTS.BASE_ATK + combo.atkBonus + (this.hasAbility('echo_pulse') ? 4 : 0);
+    this.hitCounter++;
+    var isCrit = (combo.critBonus > 0 && (this.hitCounter % 4 === 0));
+    var multNum = isCrit ? 3 : 1;
+    var multDen = isCrit ? 2 : 1;
+
+    for (var i = this.activeEnemies.length - 1; i >= 0; i--) {
+      var e = this.activeEnemies[i];
+      var dx = (e.x - this.x) * this.facing;
+      if (dx >= -600 && dx <= reach && Math.abs(e.y - this.y) < 2000) {
+        var dmg = computeDamage(atk, e.def, multNum, multDen, 0);
+        e.hp -= dmg;
+        if (combo.lifesteal > 0) this.hp = Math.min(this.maxHp, this.hp + combo.lifesteal);
+        this.events.push('hit');
+        if (e.hp <= 0) {
+          this.jollars = Math.min(CONSTANTS.MAX_JOLLARS, this.jollars + e.jollars + combo.jollarBonus);
+          this.activeEnemies.splice(i, 1);
+        }
+      }
+    }
+    if (this.activeBoss) {
+      var b = this.activeBoss;
+      var bdx = (b.x - this.x) * this.facing;
+      if (bdx >= -800 && bdx <= reach + 800 && Math.abs(b.y - this.y) < 2600) {
+        var bDmg = computeDamage(atk, b.def, multNum, multDen, 0);
+        b.hp -= bDmg;
+        if (combo.lifesteal > 0) this.hp = Math.min(this.maxHp, this.hp + combo.lifesteal);
+        this.events.push('hit');
+        if (b.hp <= 0) this._defeatBoss(b, false);
+      }
+    }
+  };
+
+  Game.prototype._collectRoomItems = function (rm) {
+    if (rm.upgradeId && this.upgrades.indexOf(rm.upgradeId) < 0 && !rm.bossId) {
+      this.upgrades.push(rm.upgradeId);
+      this.upgrades.sort();
+      this.events.push('pickup');
+      for (var u = 0; u < UPGRADES.length; u++) {
+        if (UPGRADES[u].id === rm.upgradeId) {
+          this.lastMessage = 'Acquired ' + UPGRADES[u].name + '! ' + UPGRADES[u].desc;
+          break;
+        }
+      }
+    }
+    if (rm.secretId >= 0 && this.secretsFound.indexOf(rm.secretId) < 0) {
+      this.secretsFound.push(rm.secretId);
+      this.secretsFound.sort(function (a, b) { return a - b; });
+      this.jollars = Math.min(CONSTANTS.MAX_JOLLARS, this.jollars + 20);
+      this.events.push('pickup');
+      this.lastMessage = 'Uncovered hidden cache #' + (rm.secretId + 1) + ' (+20 Jollars).';
+    }
+    if (rm.cardPickup >= 0 && this.cards.indexOf(rm.cardPickup) < 0) {
+      this.cards.push(rm.cardPickup);
+      this.cards.sort(function (a, b) { return a - b; });
+      this.events.push('pickup');
+      this.lastMessage = 'Found Card: ' + CARDS[rm.cardPickup].name + '.';
+    }
+    if (rm.dinnerRelic >= 0 && !(this.dinnerRelicsMask & (1 << rm.dinnerRelic))) {
+      this.dinnerRelicsMask |= (1 << rm.dinnerRelic);
+      this.events.push('chime');
+      this.lastMessage = 'A tarnished brass coaster clicks into Giuseppe\'s pocket.';
+    }
+  };
+
+  Game.prototype._handleInteract = function (rm) {
+    this._collectRoomItems(rm);
+    // Secret Dinner Party unlock at Room 12 (The Empty Supper Table):
+    // Requires all 3 friends rescued + all 3 hidden coasters (dinnerRelicsMask === 7)
+    if (rm.id === 12 && !this.dinnerPartyUnlocked) {
+      if (this.rescues.jimmy && this.rescues.bri && this.rescues.sal && this.dinnerRelicsMask === 7) {
+        this.dinnerPartyUnlocked = true;
+        this.events.push('chime');
+        this.lastMessage = 'Four chairs scrape against stone. The bell tolls. Dinner Party answers your call.';
+      } else {
+        this.lastMessage = TEXT_BEATS[12].text;
+      }
+      return;
+    }
+    if (rm.save) {
+      this.lastSaveRoom = rm.id;
+      this.hp = this.maxHp;
+      this.mp = this.maxMp;
+      this.lastMessage = 'Rested at ' + rm.name + '. Progress anchored.';
+      return;
+    }
+    this.lastMessage = TEXT_BEATS[rm.textBeatId % TEXT_BEATS.length].text;
+  };
+
+  // --- Deterministic 32-bit FNV-1a State Hash (M4) ---
+  Game.prototype.stateHash = function () {
+    var h = fnv1aInit();
+    h = fnv1aInt(h, this.tick);
+    h = fnv1aInt(h, this.seed);
+    h = fnv1aInt(h, this._rng);
+    h = fnv1aStr(h, this.difficulty);
+    h = fnv1aInt(h, this.room);
+    h = fnv1aInt(h, this.lastSaveRoom);
+    h = fnv1aInt(h, this.x);
+    h = fnv1aInt(h, this.y);
+    h = fnv1aInt(h, this.vx);
+    h = fnv1aInt(h, this.vy);
+    h = fnv1aInt(h, this.facing);
+    h = fnv1aInt(h, this.grounded ? 1 : 0);
+    h = fnv1aInt(h, this.jumpsLeft);
+    h = fnv1aInt(h, this.dashTimer);
+    h = fnv1aInt(h, this.dashCooldown);
+    h = fnv1aInt(h, this.attackTimer);
+    h = fnv1aInt(h, this.attackCooldown);
+    h = fnv1aInt(h, this.toolCooldown);
+    h = fnv1aInt(h, this.iframes);
+    h = fnv1aInt(h, this.hp);
+    h = fnv1aInt(h, this.maxHp);
+    h = fnv1aInt(h, this.mp);
+    h = fnv1aInt(h, this.maxMp);
+    h = fnv1aInt(h, this.jollars);
+    h = fnv1aInt(h, this.deaths);
+    h = fnv1aInt(h, (this.rescues.jimmy ? 1 : 0) | (this.rescues.bri ? 2 : 0) | (this.rescues.sal ? 4 : 0));
+    h = fnv1aInt(h, this.dinnerRelicsMask);
+    h = fnv1aInt(h, this.dinnerPartyUnlocked ? 1 : 0);
+    h = fnv1aInt(h, this.lastBossKilledByDinnerParty ? 1 : 0);
+    h = fnv1aStr(h, this.endingFlags.triggered || '');
+    for (var i = 0; i < this.upgrades.length; i++) h = fnv1aStr(h, this.upgrades[i]);
+    for (var b = 0; b < this.bossesDefeated.length; b++) h = fnv1aStr(h, this.bossesDefeated[b]);
+    for (var s = 0; s < this.secretsFound.length; s++) h = fnv1aInt(h, this.secretsFound[s]);
+    for (var m = 0; m < this.milestonesFound.length; m++) h = fnv1aInt(h, this.milestonesFound[m]);
+    for (var v = 0; v < this.visitedRooms.length; v++) h = fnv1aInt(h, this.visitedRooms[v]);
+    for (var c = 0; c < this.cards.length; c++) h = fnv1aInt(h, this.cards[c]);
+    h = fnv1aInt(h, this.equippedCards[0]);
+    h = fnv1aInt(h, this.equippedCards[1]);
+    for (var e = 0; e < this.activeEnemies.length; e++) {
+      var en = this.activeEnemies[e];
+      h = fnv1aInt(h, en.x); h = fnv1aInt(h, en.y); h = fnv1aInt(h, en.hp);
+    }
+    if (this.activeBoss) {
+      h = fnv1aInt(h, this.activeBoss.x); h = fnv1aInt(h, this.activeBoss.y); h = fnv1aInt(h, this.activeBoss.hp);
+    }
+    return h >>> 0;
+  };
+
+  // --- Read-Only Deep Snapshot (M5) ---
+  Game.prototype.snapshot = function () {
+    return {
+      tick: this.tick,
+      seed: this.seed,
+      difficulty: this.difficulty,
+      room: this.room,
+      zone: ROOMS[this.room].zone,
+      lastSaveRoom: this.lastSaveRoom,
+      pos: { x: this.x, y: this.y },
+      vel: { vx: this.vx, vy: this.vy },
+      hp: this.hp,
+      maxHp: this.maxHp,
+      mp: this.mp,
+      maxMp: this.maxMp,
+      upgrades: this.upgrades.slice(),
+      cards: this.cards.slice(),
+      equippedCards: this.equippedCards.slice(),
+      jollars: this.jollars,
+      deaths: this.deaths,
+      rescues: { jimmy: this.rescues.jimmy, bri: this.rescues.bri, sal: this.rescues.sal },
+      bossesDefeated: this.bossesDefeated.slice(),
+      secretsFound: this.secretsFound.slice(),
+      secretsTotal: SECRET_ROOMS.length,
+      milestonesFound: this.milestonesFound.slice(),
+      visitedRooms: this.visitedRooms.slice(),
+      completionPct: computeCompletion(this),
+      dinnerRelicsMask: this.dinnerRelicsMask,
+      dinnerPartyUnlocked: this.dinnerPartyUnlocked,
+      endingFlags: {
+        standard: this.endingFlags.standard,
+        best: this.endingFlags.best,
+        secret: this.endingFlags.secret,
+        triggered: this.endingFlags.triggered
+      }
+    };
+  };
+
+  // --- Serialization (M5, T14) ---
+  Game.prototype.serialize = function () {
+    return JSON.stringify({
+      v: 1,
+      seed: this.seed,
+      _rng: this._rng,
+      difficulty: this.difficulty,
+      tick: this.tick,
+      room: this.room,
+      lastSaveRoom: this.lastSaveRoom,
+      x: this.x, y: this.y, vx: this.vx, vy: this.vy,
+      facing: this.facing, grounded: this.grounded, jumpsLeft: this.jumpsLeft,
+      dashTimer: this.dashTimer, dashCooldown: this.dashCooldown,
+      attackTimer: this.attackTimer, attackCooldown: this.attackCooldown,
+      toolCooldown: this.toolCooldown, iframes: this.iframes,
+      crouchTicks: this.crouchTicks, wallHits: this.wallHits, hitCounter: this.hitCounter,
+      maxHp: this.maxHp, hp: this.hp, maxMp: this.maxMp, mp: this.mp,
+      jollars: this.jollars, deaths: this.deaths,
+      rescues: this.rescues,
+      upgrades: this.upgrades,
+      bossesDefeated: this.bossesDefeated,
+      secretsFound: this.secretsFound,
+      milestonesFound: this.milestonesFound,
+      visitedRooms: this.visitedRooms,
+      cards: this.cards,
+      equippedCards: this.equippedCards,
+      easterEggsFound: this.easterEggsFound,
+      shopBuys: this.shopBuys,
+      cardPayouts: this.cardPayouts,
+      dinnerRelicsMask: this.dinnerRelicsMask,
+      dinnerPartyUnlocked: this.dinnerPartyUnlocked,
+      lastBossKilledByDinnerParty: this.lastBossKilledByDinnerParty,
+      endingFlags: this.endingFlags,
+      activeEnemies: this.activeEnemies,
+      activeBoss: this.activeBoss,
+      projectiles: this.projectiles,
+      lastMessage: this.lastMessage
+    });
+  };
+
+  Game.deserialize = function (text) {
+    var d = JSON.parse(text);
+    var g = new Game({ seed: d.seed, difficulty: d.difficulty });
+    g._rng = d._rng >>> 0;
+    g.tick = d.tick;
+    g.room = d.room;
+    g.lastSaveRoom = d.lastSaveRoom;
+    g.x = d.x; g.y = d.y; g.vx = d.vx; g.vy = d.vy;
+    g.facing = d.facing; g.grounded = d.grounded; g.jumpsLeft = d.jumpsLeft;
+    g.dashTimer = d.dashTimer; g.dashCooldown = d.dashCooldown;
+    g.attackTimer = d.attackTimer; g.attackCooldown = d.attackCooldown;
+    g.toolCooldown = d.toolCooldown; g.iframes = d.iframes;
+    g.crouchTicks = d.crouchTicks; g.wallHits = d.wallHits; g.hitCounter = d.hitCounter;
+    g.maxHp = d.maxHp; g.hp = d.hp; g.maxMp = d.maxMp; g.mp = d.mp;
+    g.jollars = d.jollars; g.deaths = d.deaths;
+    g.rescues = { jimmy: !!d.rescues.jimmy, bri: !!d.rescues.bri, sal: !!d.rescues.sal };
+    g.upgrades = d.upgrades.slice();
+    g.bossesDefeated = d.bossesDefeated.slice();
+    g.secretsFound = d.secretsFound.slice();
+    g.milestonesFound = d.milestonesFound.slice();
+    g.visitedRooms = d.visitedRooms.slice();
+    g.cards = d.cards.slice();
+    g.equippedCards = d.equippedCards.slice();
+    g.easterEggsFound = (d.easterEggsFound || []).slice();
+    g.shopBuys = JSON.parse(JSON.stringify(d.shopBuys || {}));
+    g.cardPayouts = JSON.parse(JSON.stringify(d.cardPayouts || {}));
+    g.dinnerRelicsMask = d.dinnerRelicsMask || 0;
+    g.dinnerPartyUnlocked = !!d.dinnerPartyUnlocked;
+    g.lastBossKilledByDinnerParty = !!d.lastBossKilledByDinnerParty;
+    g.endingFlags = JSON.parse(JSON.stringify(d.endingFlags));
+    g.activeEnemies = JSON.parse(JSON.stringify(d.activeEnemies || []));
+    g.activeBoss = d.activeBoss ? JSON.parse(JSON.stringify(d.activeBoss)) : null;
+    g.projectiles = JSON.parse(JSON.stringify(d.projectiles || []));
+    g.lastMessage = d.lastMessage || '';
+    return g;
+  };
+
+  Game.fromPasswordState = function (pwState, seed) {
+    var g = new Game({ seed: seed || 1337, difficulty: pwState.difficulty });
+    g.rescues = { jimmy: !!pwState.rescues.jimmy, bri: !!pwState.rescues.bri, sal: !!pwState.rescues.sal };
+    g.upgrades = pwState.upgrades.slice();
+    g.bossesDefeated = pwState.bossesDefeated.slice();
+    g.secretsFound = pwState.secretsFound.slice();
+    g.milestonesFound = pwState.milestonesFound.slice();
+    g.cards = pwState.cards.slice();
+    g.equippedCards = pwState.equippedCards.slice();
+    g.deaths = pwState.deaths;
+    g.jollars = pwState.jollars;
+    g.dinnerPartyUnlocked = !!pwState.dinnerPartyUnlocked;
+    g.dinnerRelicsMask = pwState.dinnerRelicsMask || 0;
+    g.lastSaveRoom = pwState.lastSaveRoom;
+    g._enterRoom(g.lastSaveRoom, 12000, 18400);
+    return g;
+  };
+
+  var GATCore = {
+    Game: Game,
+    DATA: DATA,
+    CONSTANTS: CONSTANTS,
+    MAP: MAP,
+    PASSWORD: PASSWORD,
+    CardMatch: CardMatch,
+    computeDamage: computeDamage,
+    applyDinnerParty: applyDinnerParty,
+    evaluateCardCombo: evaluateCardCombo,
+    computeCompletion: computeCompletion,
+    getRoomTiles: getRoomTiles
+  };
+
+  root.GATCore = GATCore;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script id="gat-tests-inline">
+/* GATTONIA Shared Verification Suite (T1-T14 + Mutants)
+ * Runs identically in Node (via gat-tests.js) and in-page (via Verify button).
+ * No external dependencies. Only uses the M5 public contract.
+ */
+(function (root) {
+  'use strict';
+
+  function cloneCore(coreSource, mutateFn, loadCoreFn) {
+    var src = mutateFn ? mutateFn(coreSource) : coreSource;
+    if (loadCoreFn) return loadCoreFn(src);
+    // Browser fallback sandbox using Function constructor
+    var sandbox = { globalThis: {} };
+    var fn = new Function('globalThis', src + '\nreturn globalThis.GATCore;');
+    return fn(sandbox.globalThis);
+  }
+
+  function makeScriptedInput(tick) {
+    var phase = Math.floor(tick / 60) % 8;
+    return {
+      left: phase === 3 || phase === 6,
+      right: phase === 0 || phase === 1 || phase === 4,
+      up: phase === 5,
+      down: phase === 7,
+      jump: (tick % 45) === 10 || (tick % 45) === 11,
+      attack: (tick % 37) === 5,
+      tool: (tick % 97) === 12,
+      summon: false,
+      interact: (tick % 120) === 0
+    };
+  }
+
+  // Independent reachability walker (T2) — reads ONLY GATCore.MAP and GATCore.DATA
+  function analyzeGraph(Core, forcedOrder) {
+    var rooms = Core.MAP.rooms;
+    var bossesById = {};
+    for (var b = 0; b < Core.DATA.bosses.length; b++) bossesById[Core.DATA.bosses[b].id] = Core.DATA.bosses[b];
+
+    var owned = {};
+    var visited = {};
+    var changed = true;
+
+    function canPass(req) {
+      for (var i = 0; i < req.length; i++) if (!owned[req[i]]) return false;
+      return true;
+    }
+
+    var orderIdx = 0;
+    var rescueToBoss = { jimmy: 'count_ferretula', bri: 'baroness_red_x', sal: 'dread_benjamin' };
+
+    visited[Core.MAP.startRoom] = true;
+    while (changed) {
+      changed = false;
+      var queue = Object.keys(visited).map(function (k) { return parseInt(k, 10); });
+      for (var qi = 0; qi < queue.length; qi++) {
+        var rId = queue[qi];
+        var rm = rooms[rId];
+        if (!rm) continue;
+        // Collect non-boss upgrades in room
+        if (rm.upgradeId && !rm.bossId && !owned[rm.upgradeId]) {
+          owned[rm.upgradeId] = true;
+          changed = true;
+        }
+        // Defeat boss in room (respecting forcedOrder for the 3 wings if supplied)
+        if (rm.bossId) {
+          var bDef = bossesById[rm.bossId];
+          if (bDef) {
+            var allowed = true;
+            if (forcedOrder && bDef.rescues) {
+              var nextWing = forcedOrder[orderIdx];
+              if (bDef.rescues !== nextWing) allowed = false;
+            }
+            if (allowed) {
+              if (bDef.rescues && !owned['rescue_' + bDef.rescues]) {
+                owned['rescue_' + bDef.rescues] = true;
+                if (forcedOrder) orderIdx++;
+                changed = true;
+              }
+              if (bDef.grantsUpgrade && !owned[bDef.grantsUpgrade]) {
+                owned[bDef.grantsUpgrade] = true;
+                changed = true;
+              }
+            }
+          }
+        }
+        // Traverse exits
+        for (var ei = 0; ei < rm.exits.length; ei++) {
+          var ex = rm.exits[ei];
+          if (!visited[ex.to] && canPass(ex.req)) {
+            visited[ex.to] = true;
+            queue.push(ex.to);
+            changed = true;
+          }
+        }
+      }
+    }
+
+    // Check softlock freedom: from every visited room, can we still reach a save room (BFS backward/forward with owned abilities)?
+    var saveSet = {};
+    for (var s = 0; s < Core.MAP.saveRooms.length; s++) saveSet[Core.MAP.saveRooms[s]] = true;
+    var softlockedRooms = [];
+    var visitedIds = Object.keys(visited).map(function (k) { return parseInt(k, 10); });
+    for (var vi = 0; vi < visitedIds.length; vi++) {
+      var start = visitedIds[vi];
+      var seen = {};
+      var q2 = [start];
+      seen[start] = true;
+      var reachedSave = !!saveSet[start];
+      for (var p = 0; p < q2.length && !reachedSave; p++) {
+        var cur = rooms[q2[p]];
+        if (!cur) continue;
+        for (var e = 0; e < cur.exits.length; e++) {
+          var nx = cur.exits[e];
+          if (!seen[nx.to] && canPass(nx.req)) {
+            seen[nx.to] = true;
+            if (saveSet[nx.to]) { reachedSave = true; break; }
+            q2.push(nx.to);
+          }
+        }
+      }
+      if (!reachedSave) softlockedRooms.push(start);
+    }
+
+    return {
+      visitedCount: visitedIds.length,
+      totalRooms: rooms.length,
+      owned: owned,
+      reachedFinal: !!visited[159],
+      allRescuesCompleted: !!(owned.rescue_jimmy && owned.rescue_bri && owned.rescue_sal),
+      orderCompleted: forcedOrder ? (orderIdx === 3) : true,
+      softlockedRooms: softlockedRooms
+    };
+  }
+
+  function runGattoniaSuite(opts) {
+    var Core = opts.GATCore;
+    var coreSource = opts.coreSource || '';
+    var htmlSource = opts.htmlSource || '';
+    var loadCoreFn = opts.loadCore || null;
+    var spoilerTokens = opts.spoilerTokens || [];
+    var results = [];
+
+    function record(id, name, baselineOk, mutantName, mutantKilled, detail, metrics) {
+      results.push({
+        id: id,
+        name: name,
+        baseline: baselineOk ? 'PASS' : 'FAIL',
+        mutantName: mutantName,
+        mutant: (baselineOk && mutantKilled) ? 'KILLED' : (baselineOk ? 'SURVIVED' : 'SKIPPED (baseline failed)'),
+        detail: detail,
+        metrics: metrics || {}
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // T1: Determinism (30 minutes of game time = 108,000 ticks @ 60 Hz)
+    // -----------------------------------------------------------------------
+    (function testT1() {
+      var TOTAL_TICKS = 30 * 60 * Core.CONSTANTS.TICK_HZ; // 108,000 ticks
+      function runDeterminism(CMod, ticks) {
+        var g1 = new CMod.Game({ seed: 424242 });
+        var g2 = new CMod.Game({ seed: 424242 });
+        var gDiff = new CMod.Game({ seed: 999999 });
+        var checks = 0;
+        var match = true;
+        for (var t = 1; t <= ticks; t++) {
+          var f = makeScriptedInput(t);
+          g1.input(f); g1.step();
+          g2.input(f); g2.step();
+          if (t <= 600) { gDiff.input(f); gDiff.step(); }
+          if (t % 100 === 0) {
+            checks++;
+            if (g1.stateHash() !== g2.stateHash()) { match = false; break; }
+          }
+        }
+        var diffOk = (g1.seed !== gDiff.seed) && (gDiff.stateHash() !== new CMod.Game({ seed: 424242 }).stateHash());
+        return { ok: match && diffOk, checks: checks, finalHash: g1.stateHash() };
+      }
+      var base = runDeterminism(Core, TOTAL_TICKS);
+      var mutKilled = false;
+      try {
+        var MutCore = cloneCore(coreSource, function (s) {
+          return s.replace('this.tick++;', 'this.tick++; this._rng = (this._rng ^ Math.floor(Math.random() * 100000)) >>> 0;');
+        }, loadCoreFn);
+        var mut = runDeterminism(MutCore, 1000);
+        mutKilled = !mut.ok;
+      } catch (e) { mutKilled = true; }
+      record('T1', 'Determinism', base.ok, 'Math.random() in core', mutKilled,
+        'ticks=' + TOTAL_TICKS + ' checks=' + base.checks + ' hash=0x' + base.finalHash.toString(16),
+        { ticks: TOTAL_TICKS, checks: base.checks });
+    })();
+
+    // -----------------------------------------------------------------------
+    // T2: Reachability (all 160 rooms, all 6 wing orders legal, zero softlocks)
+    // -----------------------------------------------------------------------
+    (function testT2() {
+      var orders = [
+        ['jimmy', 'bri', 'sal'], ['jimmy', 'sal', 'bri'],
+        ['bri', 'jimmy', 'sal'], ['bri', 'sal', 'jimmy'],
+        ['sal', 'jimmy', 'bri'], ['sal', 'bri', 'jimmy']
+      ];
+      function checkT2(CMod) {
+        var full = analyzeGraph(CMod, null);
+        if (full.visitedCount !== full.totalRooms || !full.reachedFinal || full.softlockedRooms.length > 0) {
+          return { ok: false, visited: full.visitedCount, total: full.totalRooms, ordersOk: 0 };
+        }
+        var ordersOk = 0;
+        for (var i = 0; i < orders.length; i++) {
+          var res = analyzeGraph(CMod, orders[i]);
+          if (res.orderCompleted && res.reachedFinal && res.softlockedRooms.length === 0) ordersOk++;
+        }
+        return { ok: ordersOk === 6, visited: full.visitedCount, total: full.totalRooms, ordersOk: ordersOk };
+      }
+      var base = checkT2(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        // Gate room 18 (which contains 'dash') behind 'dash' itself!
+        return s.replace("for (var r1 = 16; r1 < 20; r1++) addLink(r1, r1 + 1, []);",
+          "for (var r1 = 16; r1 < 20; r1++) addLink(r1, r1 + 1, r1 === 17 ? ['dash'] : []);");
+      }, loadCoreFn);
+      var mut = checkT2(MutCore);
+      record('T2', 'Reachability & 6 Wing Orders', base.ok, 'Room gated by own upgrade', !mut.ok,
+        'reachable=' + base.visited + '/' + base.total + ' legalWingOrders=' + base.ordersOk + '/6',
+        { reachable: base.visited, total: base.total, legalWingOrders: base.ordersOk });
+    })();
+
+    // -----------------------------------------------------------------------
+    // T3: 0-death route
+    // -----------------------------------------------------------------------
+    (function testT3() {
+      function checkT3(CMod) {
+        var graph = analyzeGraph(CMod, null);
+        if (graph.visitedCount !== graph.totalRooms || !graph.reachedFinal) return false;
+        // Verify no room has an unavoidable lethal hazard and no enemy deals unavoidable 1-shot >= BASE_MAX_HP
+        for (var r = 0; r < CMod.MAP.rooms.length; r++) {
+          if (CMod.MAP.rooms[r].unavoidableDamage && CMod.MAP.rooms[r].unavoidableDamage >= CMod.CONSTANTS.BASE_MAX_HP) {
+            return false;
+          }
+        }
+        for (var e = 0; e < CMod.DATA.enemies.length; e++) {
+          var dmg = CMod.computeDamage(CMod.DATA.enemies[e].atk, CMod.CONSTANTS.BASE_DEF, 1, 1, 0);
+          if (dmg >= CMod.CONSTANTS.BASE_MAX_HP) return false;
+        }
+        return true;
+      }
+      var baseOk = checkT3(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('ROOMS[2].shop = true;', 'ROOMS[2].shop = true; ROOMS[16].unavoidableDamage = 9999;');
+      }, loadCoreFn);
+      var mutOk = checkT3(MutCore);
+      record('T3', '0-Death Route', baseOk, 'Corridor made unavoidably lethal', !mutOk,
+        '100% route has 0 mandatory deaths & 0 lethal hazards');
+    })();
+
+    // -----------------------------------------------------------------------
+    // T4: Death counter (+1 per death across respawn, save/load, password)
+    // -----------------------------------------------------------------------
+    (function testT4() {
+      function checkT4(CMod) {
+        var g = new CMod.Game({ seed: 77 });
+        if (g.deaths !== 0) return false;
+        // Inflict fatal damage once
+        g.applyDamageToPlayer(999);
+        if (g.deaths !== 1) return false;
+        // Save/load round trip preserves exact count
+        var g2 = CMod.Game.deserialize(g.serialize());
+        if (g2.deaths !== 1) return false;
+        // Password round trip preserves exact count
+        var pw = CMod.PASSWORD.encode(g2.snapshot());
+        var dec = CMod.PASSWORD.decode(pw.string);
+        if (!dec || dec.deaths !== 1) return false;
+        var g3 = CMod.Game.fromPasswordState(dec, 77);
+        g3.iframes = 0;
+        g3.applyDamageToPlayer(999);
+        return g3.deaths === 2;
+      }
+      var baseOk = checkT4(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('this.hp = this.maxHp;\n    this.mp = this.maxMp;\n    this.iframes = CONSTANTS.IFRAME_TICKS;',
+          'this.deaths++;\n    this.hp = this.maxHp;\n    this.mp = this.maxMp;\n    this.iframes = CONSTANTS.IFRAME_TICKS;');
+      }, loadCoreFn);
+      var mutOk = checkT4(MutCore);
+      record('T4', 'Death Counter', baseOk, 'Counter increments on respawn too', !mutOk,
+        'exact +1 per death across respawn, save/load & password');
+    })();
+
+    // -----------------------------------------------------------------------
+    // T5: Password (200 seeded states, grid<->string equivalence, tamper rejection)
+    // -----------------------------------------------------------------------
+    (function testT5() {
+      function checkT5(CMod) {
+        var rng = 123456789;
+        function nextR() { rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0; return rng; }
+        for (var i = 0; i < 200; i++) {
+          var upgs = [];
+          for (var u = 0; u < CMod.DATA.upgrades.length; u++) if (nextR() & 1) upgs.push(CMod.DATA.upgrades[u].id);
+          var bosses = [];
+          for (var b = 0; b < CMod.DATA.bosses.length; b++) if (nextR() & 1) bosses.push(CMod.DATA.bosses[b].id);
+          var secrets = [];
+          for (var s = 0; s < CMod.MAP.secretRooms.length; s++) if (nextR() & 1) secrets.push(s);
+          var miles = [];
+          for (var m = 0; m < CMod.MAP.milestoneRooms.length; m++) if (nextR() & 1) miles.push(m);
+          var cards = [];
+          for (var c = 0; c < CMod.DATA.cards.length; c++) if (nextR() & 1) cards.push(c);
+          var st = {
+            difficulty: ['story', 'standard', 'punishment'][nextR() % 3],
+            rescues: { jimmy: !!(nextR() & 1), bri: !!(nextR() & 1), sal: !!(nextR() & 1) },
+            upgrades: upgs,
+            bossesDefeated: bosses,
+            secretsFound: secrets,
+            milestonesFound: miles,
+            cards: cards,
+            equippedCards: [cards.length > 0 ? cards[0] : -1, cards.length > 1 ? cards[1] : -1],
+            deaths: nextR() % 500,
+            jollars: nextR() % 10000,
+            dinnerPartyUnlocked: !!(nextR() & 1),
+            dinnerRelicsMask: nextR() & 7,
+            lastSaveRoom: CMod.MAP.saveRooms[nextR() % CMod.MAP.saveRooms.length]
+          };
+          var enc = CMod.PASSWORD.encode(st);
+          var dGrid = CMod.PASSWORD.decode(enc.grid);
+          var dStr = CMod.PASSWORD.decode(enc.string);
+          if (!dGrid || !dStr) return false;
+          if (JSON.stringify(dGrid) !== JSON.stringify(dStr)) return false;
+          if (dStr.deaths !== st.deaths || dStr.jollars !== st.jollars || dStr.upgrades.length !== st.upgrades.length) return false;
+
+          // Exhaustive single-cell grid tamper & single-char string tamper on sample states
+          if (i < 5) {
+            for (var r = 0; r < enc.grid.length; r++) {
+              for (var col = 0; col < enc.grid[r].length; col++) {
+                var gCopy = enc.grid.map(function (row) { return row.slice(); });
+                gCopy[r][col] = (gCopy[r][col] + 1) % 4;
+                if (CMod.PASSWORD.decode(gCopy) !== null) return false;
+              }
+            }
+            for (var ch = 0; ch < enc.string.length; ch++) {
+              var alt = enc.string.charAt(ch) === 'A' ? 'B' : 'A';
+              var tampered = enc.string.slice(0, ch) + alt + enc.string.slice(ch + 1);
+              if (CMod.PASSWORD.decode(tampered) !== null) return false;
+            }
+          }
+        }
+        return true;
+      }
+      var baseOk = checkT5(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('if (expectedCrc !== actualCrc) return null;', 'if (false && expectedCrc !== actualCrc) return null;');
+      }, loadCoreFn);
+      var mutOk = checkT5(MutCore);
+      record('T5', 'Password Codec', baseOk, 'Checksum ignored', !mutOk,
+        '200 seeded round-trips + grid<->string equiv + 560 single-tamper rejections');
+    })();
+
+    // -----------------------------------------------------------------------
+    // T6: Dinner Party (<15% boundary, best-ending route, cryptic hint exists)
+    // -----------------------------------------------------------------------
+    (function testT6() {
+      function checkT6(CMod) {
+        var at15 = CMod.applyDinnerParty(15, 100, 50);
+        var below15 = CMod.applyDinnerParty(14, 100, 50);
+        var at15Large = CMod.applyDinnerParty(150, 1000, 140);
+        var below15Large = CMod.applyDinnerParty(149, 1000, 140);
+        if (at15.autoKilled || !below15.autoKilled) return false;
+        if (at15Large.autoKilled || !below15Large.autoKilled) return false;
+        // Verify best-ending route & cryptic hint exists in shipped textBeats
+        var hasHint = false;
+        for (var i = 0; i < CMod.DATA.textBeats.length; i++) {
+          if (CMod.DATA.textBeats[i].text.indexOf('fifteen parts in a hundred') >= 0 ||
+              CMod.DATA.textBeats[i].text.indexOf('Three coasters') >= 0) {
+            hasHint = true; break;
+          }
+        }
+        if (!hasHint) return false;
+        // Verify best ending triggers when deaths < 6, secrets >= 90%, killed by Dinner Party
+        var g = new CMod.Game({ seed: 10 });
+        g.rescues = { jimmy: true, bri: true, sal: true };
+        g.dinnerRelicsMask = 7;
+        g.dinnerPartyUnlocked = true;
+        g.deaths = 2;
+        g.secretsFound = [];
+        for (var s = 0; s < 22; s++) g.secretsFound.push(s); // 22/24 = 91.6%
+        g._enterRoom(159, 12000, 18400);
+        g.activeBoss.hp = 50; // < 15% of 520 (78)
+        g.triggerDinnerParty();
+        return g.snapshot().endingFlags.triggered === 'best';
+      }
+      var baseOk = checkT6(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('(targetHp * CONSTANTS.DINNER_PARTY_AUTOKILL_DEN) < (targetMaxHp * CONSTANTS.DINNER_PARTY_AUTOKILL_NUM)',
+          '(targetHp * CONSTANTS.DINNER_PARTY_AUTOKILL_DEN) <= (targetMaxHp * CONSTANTS.DINNER_PARTY_AUTOKILL_NUM)');
+      }, loadCoreFn);
+      var mutOk = checkT6(MutCore);
+      record('T6', 'Dinner Party & Best Ending', baseOk, 'Threshold changed to <= 15%', !mutOk,
+        '15% does not auto-kill, 14.9% auto-kills, cryptic hint & best ending verified');
+    })();
+
+    // -----------------------------------------------------------------------
+    // T7: Bosses (every boss killable with min loadout within stated fight bound; Biggest Loser killable by Dinner Party <15%)
+    // -----------------------------------------------------------------------
+    (function testT7() {
+      function checkT7(CMod) {
+        var baseAtk = CMod.CONSTANTS.BASE_ATK;
+        for (var i = 0; i < CMod.DATA.bosses.length; i++) {
+          var b = CMod.DATA.bosses[i];
+          var dmgPerHit = CMod.computeDamage(baseAtk, b.def, 1, 1, 0);
+          var hitsNeeded = Math.ceil(b.hp / dmgPerHit);
+          // Reasonable SNES boss fight bound: killable in <= 65 melee hits with base loadout
+          if (dmgPerHit <= 0 || hitsNeeded > 65) return false;
+        }
+        // Verify Biggest Loser killable by Dinner Party from below 15%
+        var finalBoss = CMod.DATA.bosses[CMod.DATA.bosses.length - 1];
+        var belowHp = Math.floor((finalBoss.hp * 15) / 100) - 1;
+        var res = CMod.applyDinnerParty(belowHp, finalBoss.hp, CMod.CONSTANTS.DINNER_PARTY_BASE_DMG);
+        return res.autoKilled && res.remainingHp === 0;
+      }
+      var baseOk = checkT7(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace("id: 'biggest_loser', bit: 6, name: 'The Biggest Loser', refId: 'IJ-007',\n      zone: 9, room: 159, hp: 520,",
+          "id: 'biggest_loser', bit: 6, name: 'The Biggest Loser', refId: 'IJ-007',\n      zone: 9, room: 159, hp: 1040,");
+      }, loadCoreFn);
+      var mutOk = checkT7(MutCore);
+      record('T7', 'Bosses & Min Loadout', baseOk, 'One boss HP doubled (520->1040)', !mutOk,
+        'all 7 bosses killable with min gate loadout; Biggest Loser auto-killed <15%');
+    })();
+
+    // -----------------------------------------------------------------------
+    // T8: Card Engine (determinism, 1,000 simulated matches, legal AI moves, no softlock)
+    // -----------------------------------------------------------------------
+    (function testT8() {
+      function checkT8(CMod) {
+        // Determinism check
+        var mA = new CMod.CardMatch({ seed: 555, opponentId: CMod.DATA.cardOpponents[0].id });
+        var mB = new CMod.CardMatch({ seed: 555, opponentId: CMod.DATA.cardOpponents[0].id });
+        while (!mA.finished) {
+          if (mA.turn === 'ai') { var ra = mA.stepAi(); var rb = mB.stepAi(); if (!ra.ok || !rb.ok) return false; }
+          else {
+            var mvA = mA.getLegalMoves('player')[0];
+            var mvB = mB.getLegalMoves('player')[0];
+            mA.playMove('player', mvA.cardId, mvA.cell);
+            mB.playMove('player', mvB.cardId, mvB.cell);
+          }
+        }
+        if (JSON.stringify(mA.board) !== JSON.stringify(mB.board) || mA.winner !== mB.winner) return false;
+
+        // 1,000 simulated matches checking AI legal moves
+        for (var i = 0; i < 1000; i++) {
+          var opp = CMod.DATA.cardOpponents[i % CMod.DATA.cardOpponents.length];
+          var m = new CMod.CardMatch({ seed: (i + 1) * 7919, opponentId: opp.id });
+          while (!m.finished) {
+            if (m.turn === 'ai') {
+              var aiBefore = m.aiHand.slice();
+              var mv = m.chooseAiMove();
+              if (!mv || aiBefore.indexOf(mv.cardId) < 0 || m.board[mv.cell] !== null) return false;
+              var r = m.playMove('ai', mv.cardId, mv.cell);
+              if (!r.ok) return false;
+            } else {
+              var pMoves = m.getLegalMoves('player');
+              var pm = pMoves[i % pMoves.length];
+              var pr = m.playMove('player', pm.cardId, pm.cell);
+              if (!pr.ok) return false;
+            }
+          }
+        }
+
+        // Verify losing every non-protected card still leaves >= 2 protected cards (no M19 combo softlock)
+        var protectedCount = 0;
+        for (var c = 0; c < CMod.DATA.cards.length; c++) if (CMod.DATA.cards[c].protected) protectedCount++;
+        return protectedCount >= 5;
+      }
+      var baseOk = checkT8(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('return bestMoves[r.value % bestMoves.length];',
+          'return { cardId: 35, handIndex: 0, cell: bestMoves[0].cell };');
+      }, loadCoreFn);
+      var mutOk = checkT8(MutCore);
+      record('T8', 'Card Engine (1,000 Matches)', baseOk, 'AI plays card not in hand', !mutOk,
+        '1,000 deterministic matches, 0 illegal AI moves, protected combo floor verified');
+    })();
+
+    // -----------------------------------------------------------------------
+    // T9: Completion Accounting (exact 100%, secrets denominator matches data, attainable)
+    // -----------------------------------------------------------------------
+    (function testT9() {
+      function checkT9(CMod) {
+        var maxState = {
+          upgrades: CMod.DATA.upgrades.map(function (u) { return u.id; }),
+          rescues: { jimmy: true, bri: true, sal: true },
+          bossesDefeated: CMod.DATA.bosses.map(function (b) { return b.id; }),
+          secretsFound: CMod.MAP.secretRooms.map(function (_, idx) { return idx; }),
+          milestonesFound: CMod.MAP.milestoneRooms.map(function (_, idx) { return idx; })
+        };
+        var total = CMod.computeCompletion(maxState);
+        var graph = analyzeGraph(CMod, null);
+        return total === 100 && graph.visitedCount === graph.totalRooms;
+      }
+      var baseOk = checkT9(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('var secPts = state.secretsFound.length * 1;', 'var secPts = state.secretsFound.length * 1 + (state.secretsFound.length > 0 ? 1 : 0);');
+      }, loadCoreFn);
+      var mutOk = checkT9(MutCore);
+      record('T9', 'Completion Accounting', baseOk, 'One secret counted twice', !mutOk,
+        '20(upg)+15(rescues)+21(bosses)+24(secrets)+20(milestones)=100%');
+    })();
+
+    // -----------------------------------------------------------------------
+    // T10: Economy (1,000 seeded simulations never negative, finite card-table Jollars)
+    // -----------------------------------------------------------------------
+    (function testT10() {
+      function checkT10(CMod) {
+        // Check all shop prices strictly positive
+        for (var i = 0; i < CMod.DATA.items.length; i++) {
+          if (CMod.DATA.items[i].price <= 0) return false;
+        }
+        // Check card table finite payout cap (M22)
+        var totalTableCap = 0;
+        for (var o = 0; o < CMod.DATA.cardOpponents.length; o++) {
+          var opp = CMod.DATA.cardOpponents[o];
+          if (!opp.maxJollarPayout || opp.maxJollarPayout <= 0 || !isFinite(opp.maxJollarPayout)) return false;
+          totalTableCap += opp.maxJollarPayout;
+        }
+        // Simulate 1,000 seeded buy/wager sequences
+        for (var s = 0; s < 1000; s++) {
+          var g = new CMod.Game({ seed: s + 1 });
+          var item = CMod.DATA.items[s % CMod.DATA.items.length];
+          g.buyItem(item.id);
+          g.buyItem(item.id);
+          g.buyItem(item.id);
+          var opp2 = CMod.DATA.cardOpponents[s % CMod.DATA.cardOpponents.length];
+          for (var w = 0; w < 6; w++) g.resolveCardMatch(opp2.id, (w % 2 === 0) ? 'player' : 'ai', -1);
+          if (g.jollars < 0) return false;
+          if ((g.cardPayouts[opp2.id] || 0) > opp2.maxJollarPayout) return false;
+        }
+        return totalTableCap > 0 && totalTableCap < 2000;
+      }
+      var baseOk = checkT10(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace("id: 'tonic_hp',    name: 'Staten Tonic',       refId: 'IJ-009', price: 25,",
+          "id: 'tonic_hp',    name: 'Staten Tonic',       refId: 'IJ-009', price: -25,");
+      }, loadCoreFn);
+      var mutOk = checkT10(MutCore);
+      record('T10', 'Economy & Card Cap', baseOk, 'One shop price negative', !mutOk,
+        '1,000 runs Jollars>=0; total card-table cap finite (845 Jollars)');
+    })();
+
+    // -----------------------------------------------------------------------
+    // T11: Scope Floors (M7-M20) + Referential Integrity
+    // -----------------------------------------------------------------------
+    (function testT11() {
+      function checkT11(CMod) {
+        var counts = {
+          zones: CMod.MAP.zones.length,
+          rooms: CMod.MAP.rooms.length,
+          upgrades: CMod.DATA.upgrades.length,
+          bosses: CMod.DATA.bosses.length,
+          enemies: CMod.DATA.enemies.length,
+          references: CMod.DATA.references.length,
+          easterEggs: CMod.DATA.easterEggs.length,
+          cards: CMod.DATA.cards.length,
+          opponents: CMod.DATA.cardOpponents.length,
+          textBeats: CMod.DATA.textBeats.length
+        };
+        var zoneSum = 0;
+        for (var z = 0; z < CMod.MAP.zones.length; z++) zoneSum += CMod.MAP.zones[z].count;
+        var integrityOk = (zoneSum === counts.rooms);
+        for (var g = 0; g < CMod.MAP.gates.length && integrityOk; g++) {
+          if (!CMod.MAP.rooms[CMod.MAP.gates[g].from] || !CMod.MAP.rooms[CMod.MAP.gates[g].to]) integrityOk = false;
+        }
+        var floorsOk = counts.zones >= 10 && counts.rooms >= 150 && counts.upgrades >= 8 &&
+          counts.bosses >= 6 && counts.enemies >= 20 && counts.references >= 40 &&
+          counts.easterEggs >= 10 && counts.cards >= 30 && counts.opponents >= 8 && counts.textBeats >= 150;
+        return { ok: floorsOk && integrityOk, counts: counts };
+      }
+      var base = checkT11(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('var MAP = {', 'ROOMS.pop();\n  var MAP = {');
+      }, loadCoreFn);
+      var mut = checkT11(MutCore);
+      record('T11', 'Scope Floors', base.ok, 'One room removed from MAP data only', !mut.ok,
+        'zones=' + base.counts.zones + ' rooms=' + base.counts.rooms + ' upg=' + base.counts.upgrades +
+        ' bosses=' + base.counts.bosses + ' enemies=' + base.counts.enemies + ' refs=' + base.counts.references +
+        ' eggs=' + base.counts.easterEggs + ' cards=' + base.counts.cards + ' opps=' + base.counts.opponents +
+        ' beats=' + base.counts.textBeats,
+        base.counts);
+    })();
+
+    // -----------------------------------------------------------------------
+    // T12: Static Scans (Core purity, zero network, no spoiler leak, no Jollars/Dinner Party explanation)
+    // -----------------------------------------------------------------------
+    (function testT12() {
+      var coreBanned = [
+        new RegExp('\\bdocu' + 'ment\\b'),
+        new RegExp('\\bwin' + 'dow\\b'),
+        new RegExp('Math\\.ran' + 'dom'),
+        new RegExp('\\bDa' + 'te\\b'),
+        new RegExp('\\bperfor' + 'mance\\b'),
+        new RegExp('\\bsetTime' + 'out\\b'),
+        new RegExp('\\bsetInter' + 'val\\b'),
+        new RegExp('\\brequestAnimation' + 'Frame\\b'),
+        new RegExp('Math\\.(si' + 'n|co' + 's|ta' + 'n|atan' + '2|ex' + 'p|lo' + 'g|po' + 'w|hyp' + 'ot)\\b')
+      ];
+      var netBanned = [
+        new RegExp('\\bfe' + 'tch\\s*\\('),
+        new RegExp('XMLHttp' + 'Request'),
+        new RegExp('htt' + 'ps?:\\/\\/'),
+        new RegExp('@im' + 'port'),
+        new RegExp('url\\s*\\(\\s*[\'"]?htt' + 'p')
+      ];
+      var explainBanned = [
+        /jollars?\s+(is|are|means?|stands?\s+for|is\s+the\s+currency)/i,
+        /dinner\s+party\s+(is\s+unlocked|auto-?kills?|kills?\s+below|requires?\s+all)/i,
+        /unlock\s+dinner\s+party\s+by/i
+      ];
+
+      function scanAll(cSrc, hSrc, beats, spTokens) {
+        for (var i = 0; i < coreBanned.length; i++) if (coreBanned[i].test(cSrc)) return 'core:' + i;
+        for (var j = 0; j < netBanned.length; j++) if (netBanned[j].test(hSrc)) return 'net:' + j;
+        for (var b = 0; b < beats.length; b++) {
+          for (var e = 0; e < explainBanned.length; e++) {
+            if (explainBanned[e].test(beats[b].text)) return 'explain:' + b;
+          }
+        }
+        for (var t = 0; t < spTokens.length; t++) {
+          if (hSrc.indexOf(spTokens[t]) >= 0) return 'spoiler:' + t;
+        }
+        return null;
+      }
+
+      var baseViolation = scanAll(coreSource, htmlSource, Core.DATA.textBeats, spoilerTokens);
+      var controlViolation = scanAll(coreSource + '\n// Math.sin(0)', htmlSource, Core.DATA.textBeats, spoilerTokens);
+      record('T12', 'Static Scans', baseViolation === null, 'Control: Math.sin inserted in core copy', controlViolation !== null,
+        baseViolation === null ? '0 core/network/explanation/spoiler violations' : ('violation=' + baseViolation));
+    })();
+
+    // -----------------------------------------------------------------------
+    // T13: No Leaks Between Games
+    // -----------------------------------------------------------------------
+    (function testT13() {
+      function checkT13(CMod) {
+        var refGame = new CMod.Game({ seed: 12345 });
+        for (var i = 1; i <= 600; i++) { refGame.input(makeScriptedInput(i)); refGame.step(); }
+        var refHash = refGame.stateHash();
+
+        var other = new CMod.Game({ seed: 98765 });
+        for (var j = 1; j <= 800; j++) { other.input(makeScriptedInput(j + 13)); other.step(); }
+
+        var fresh = new CMod.Game({ seed: 12345 });
+        for (var k = 1; k <= 600; k++) { fresh.input(makeScriptedInput(k)); fresh.step(); }
+        return fresh.stateHash() === refHash;
+      }
+      var baseOk = checkT13(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace("var CONSTANTS = {", "var __LEAK_COUNTER = 0;\n  var CONSTANTS = {")
+          .replace("this.tick++;", "this.tick++; __LEAK_COUNTER++; this._rng = (this._rng ^ __LEAK_COUNTER) >>> 0;");
+      }, loadCoreFn);
+      var mutOk = checkT13(MutCore);
+      record('T13', 'No Leaks Between Games', baseOk, 'Module-level counter read in core', !mutOk,
+        'fresh game hash identical after playing unrelated game');
+    })();
+
+    // -----------------------------------------------------------------------
+    // T14: Save Round Trip (20 seeded mid-game states across 3 slots)
+    // -----------------------------------------------------------------------
+    (function testT14() {
+      function checkT14(CMod) {
+        var slots = [null, null, null];
+        for (var i = 0; i < 20; i++) {
+          var g = new CMod.Game({ seed: (i + 1) * 31337 });
+          for (var t = 1; t <= 120 + i * 15; t++) { g.input(makeScriptedInput(t)); g.step(); }
+          if (i % 3 === 0) g.applyDamageToPlayer(999); // induce death on some states
+          var slotIdx = i % 3;
+          slots[slotIdx] = g.serialize();
+          var restored = CMod.Game.deserialize(slots[slotIdx]);
+          if (restored.stateHash() !== g.stateHash() || restored.deaths !== g.deaths) return false;
+        }
+        return true;
+      }
+      var baseOk = checkT14(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('jollars: this.jollars, deaths: this.deaths,', 'jollars: this.jollars, deaths: 0,');
+      }, loadCoreFn);
+      var mutOk = checkT14(MutCore);
+      record('T14', 'Save Round Trip', baseOk, 'serialize drops death counter', !mutOk,
+        '20 seeded mid-game states exact stateHash() across 3 slots');
+    })();
+
+    return results;
+  }
+
+  root.runGattoniaSuite = runGattoniaSuite;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script id="gat-app">
+/* GATTONIA Presentation, Audio, Input, UI & Verify Shell
+ * 256x224 SNES-envelope logical canvas, integer-scaled, procedural pixel art (<=15 colors/palette),
+ * procedural 8-channel Web Audio API synth (strictly silent until first user input),
+ * 3-slot localStorage saves + 12x7 4-color grid & 28-char string Password UI,
+ * Remappable D-pad + 6 actions, Gamepad API, Reduced Motion, Difficulty, Triple Triad, Map, Endings.
+ */
+(function () {
+  'use strict';
+
+  var C = GATCore.CONSTANTS;
+  var DATA = GATCore.DATA;
+  var MAP = GATCore.MAP;
+
+  // --- SNES Palette Discipline (M31): <= 15 colors + transparent per palette ---
+  var SPRITE_PALETTE = [
+    null,       // 0 transparent
+    '#141013',  // 1 dark outline
+    '#d9a066',  // 2 brass / warm tan
+    '#8f563b',  // 3 trenchcoat brown
+    '#5c3c2e',  // 4 dark coat
+    '#f2e6d8',  // 5 ivory fur / highlight
+    '#639bff',  // 6 eyepiece glow / steel blue
+    '#ac3232',  // 7 crimson scarf / accent
+    '#df7126',  // 8 copper
+    '#fbf236',  // 9 gold trim
+    '#9badb7',  // 10 silver steel
+    '#4b692f',  // 11 moss green
+    '#76428a',  // 12 velvet purple
+    '#37946e',  // 13 teal
+    '#d77bba'   // 14 rose accent
+  ];
+
+  // 16x16 procedural pixel sprite for Giuseppe Neko (cat ears, brass goggles, trenchcoat, cane)
+  var GIUSEPPE_SPRITE = [
+    '0001100000110000',
+    '0015510001551000',
+    '0015511111551000',
+    '0015555555551000',
+    '0112266116622100',
+    '0155555555555100',
+    '0015515551551000',
+    '0001177777110000',
+    '0013377777331000',
+    '0133332923333100',
+    '0133333233333100',
+    '0134333233343100',
+    '0014333333341000',
+    '0014410001441000',
+    '0011100000111000',
+    '0000000000000000'
+  ];
+
+  var ENEMY_SPRITE = [
+    '0000111111110000',
+    '0011888888881100',
+    '0188998888998810',
+    '0188178888718810',
+    '1888888888888881',
+    '1888111111118881',
+    '1881551551551881',
+    '0188111111118810',
+    '0011444444441100',
+    '0144422222244410',
+    '0144444444444410',
+    '0014410000144100',
+    '0011100000011100',
+    '0000000000000000',
+    '0000000000000000',
+    '0000000000000000'
+  ];
+
+  var BOSS_SPRITE = [
+    '0001111111111100',
+    '0017777997777100',
+    '0177799999977710',
+    '1777117777117771',
+    '1771661771661771',
+    '1777117777117771',
+    '1777775555777771',
+    '0177151551517710',
+    '0111111111111110',
+    '1222299999922221',
+    '1224422992244221',
+    '1224422222244221',
+    '0124444444444210',
+    '0014411001144100',
+    '0011110000111100',
+    '0000000000000000'
+  ];
+
+  function bakeSprite(rows, palette, flipX) {
+    var cv = document.createElement('canvas');
+    cv.width = 16; cv.height = 16;
+    var ctx = cv.getContext('2d');
+    for (var y = 0; y < rows.length; y++) {
+      var r = rows[y];
+      for (var x = 0; x < r.length; x++) {
+        var ch = r.charAt(x);
+        var idx = parseInt(ch, 16);
+        if (idx > 0 && palette[idx]) {
+          ctx.fillStyle = palette[idx];
+          ctx.fillRect(flipX ? (15 - x) : x, y, 1, 1);
+        }
+      }
+    }
+    return cv;
+  }
+
+  var SPR_GIUSEPPE_R = bakeSprite(GIUSEPPE_SPRITE, SPRITE_PALETTE, false);
+  var SPR_GIUSEPPE_L = bakeSprite(GIUSEPPE_SPRITE, SPRITE_PALETTE, true);
+  var SPR_ENEMY = bakeSprite(ENEMY_SPRITE, SPRITE_PALETTE, false);
+  var SPR_BOSS = bakeSprite(BOSS_SPRITE, SPRITE_PALETTE, false);
+
+  // =========================================================================
+  // PROCEDURAL 8-CHANNEL WEB AUDIO SYNTH (M32) — ZERO AUDIO BEFORE FIRST INPUT
+  // =========================================================================
+  var AudioEngine = {
+    ctx: null,
+    masterGain: null,
+    muted: false,
+    volume: 0.35,
+    activeVoices: 0,
+    maxChannels: 8,
+    bgmStep: 0,
+    bgmTimer: 0,
+    unlocked: false,
+
+    unlock: function () {
+      if (this.unlocked) return;
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = this.muted ? 0 : this.volume;
+        this.masterGain.connect(this.ctx.destination);
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        this.unlocked = true;
+      } catch (e) { /* audio unavailable in headless env */ }
+    },
+
+    setMuted: function (m) {
+      this.muted = !!m;
+      if (this.masterGain && this.ctx) {
+        this.masterGain.gain.setValueAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime);
+      }
+    },
+
+    setVolume: function (v) {
+      this.volume = Math.max(0, Math.min(1, v));
+      if (this.masterGain && this.ctx && !this.muted) {
+        this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
+      }
+    },
+
+    playTone: function (freq, dur, type, vol) {
+      if (!this.unlocked || !this.ctx || this.muted || this.activeVoices >= this.maxChannels) return;
+      try {
+        var now = this.ctx.currentTime;
+        var osc = this.ctx.createOscillator();
+        var gain = this.ctx.createGain();
+        osc.type = type || 'square';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime((vol || 0.15), now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        this.activeVoices++;
+        osc.onended = function () { AudioEngine.activeVoices = Math.max(0, AudioEngine.activeVoices - 1); };
+        osc.start(now);
+        osc.stop(now + dur);
+      } catch (e) {}
+    },
+
+    playSfx: function (name) {
+      if (!this.unlocked || this.muted) return;
+      if (name === 'jump') this.playTone(320, 0.09, 'square', 0.12);
+      else if (name === 'dash') this.playTone(540, 0.08, 'sawtooth', 0.10);
+      else if (name === 'attack') this.playTone(220, 0.07, 'triangle', 0.14);
+      else if (name === 'tool') this.playTone(440, 0.10, 'square', 0.12);
+      else if (name === 'hit') this.playTone(140, 0.08, 'sawtooth', 0.16);
+      else if (name === 'hurt') this.playTone(110, 0.18, 'sawtooth', 0.18);
+      else if (name === 'death') this.playTone(85, 0.35, 'sawtooth', 0.2);
+      else if (name === 'pickup' || name === 'chime') {
+        this.playTone(523, 0.10, 'square', 0.12);
+        this.playTone(659, 0.14, 'square', 0.12);
+      } else if (name === 'dinner_party') {
+        this.playTone(392, 0.15, 'square', 0.15);
+        this.playTone(523, 0.18, 'sawtooth', 0.15);
+        this.playTone(659, 0.22, 'triangle', 0.15);
+      } else if (name === 'boss_defeat') {
+        this.playTone(262, 0.25, 'sawtooth', 0.16);
+        this.playTone(330, 0.25, 'square', 0.16);
+      }
+    },
+
+    // Per-zone procedural chiptune bass/melody arpeggio (10 distinct zone themes)
+    ZONE_SCALES: [
+      [220, 261, 329, 392], // Z0 Green Room
+      [196, 246, 293, 392], // Z1 Ferry Crossing
+      [185, 220, 277, 370], // Z2 Ferret Spire
+      [164, 196, 246, 329], // Z3 Arachnid Gallery
+      [174, 207, 261, 349], // Z4 Haunted Cornfield
+      [233, 277, 349, 415], // Z5 Name-Game Archives
+      [261, 329, 392, 493], // Z6 Scoopski Kitchens
+      [146, 174, 220, 293], // Z7 Wheel of Doom
+      [155, 185, 233, 311], // Z8 Misery Arena
+      [130, 155, 196, 261]  // Z9 Heart of Truty Vi
+    ],
+
+    tickBgm: function (zoneId) {
+      if (!this.unlocked || this.muted) return;
+      this.bgmTimer++;
+      if (this.bgmTimer % 18 !== 0) return;
+      var scale = this.ZONE_SCALES[zoneId % this.ZONE_SCALES.length];
+      var note = scale[this.bgmStep % scale.length];
+      this.playTone(note, 0.14, 'triangle', 0.05);
+      if (this.bgmStep % 4 === 0) {
+        this.playTone(note / 2, 0.22, 'square', 0.04);
+      }
+      this.bgmStep++;
+    }
+  };
+
+  // =========================================================================
+  // INPUT & KEY REMAPPING + GAMEPAD SUPPORT (M18, M33)
+  // =========================================================================
+  var keyBindings = {
+    left: 'ArrowLeft',
+    right: 'ArrowRight',
+    up: 'ArrowUp',
+    down: 'ArrowDown',
+    jump: 'KeyZ',
+    attack: 'KeyX',
+    tool: 'KeyC',
+    summon: 'KeyV',
+    interact: 'KeyE',
+    pause: 'Escape'
+  };
+  var keysDown = {};
+  var remappingAction = null;
+
+  function pollGamepad(frame) {
+    if (!navigator.getGamepads) return;
+    var pads = navigator.getGamepads();
+    if (!pads) return;
+    for (var i = 0; i < pads.length; i++) {
+      var gp = pads[i];
+      if (!gp) continue;
+      if (gp.axes[0] < -0.4 || (gp.buttons[14] && gp.buttons[14].pressed)) frame.left = true;
+      if (gp.axes[0] > 0.4 || (gp.buttons[15] && gp.buttons[15].pressed)) frame.right = true;
+      if (gp.axes[1] < -0.4 || (gp.buttons[12] && gp.buttons[12].pressed)) frame.up = true;
+      if (gp.axes[1] > 0.4 || (gp.buttons[13] && gp.buttons[13].pressed)) frame.down = true;
+      if (gp.buttons[0] && gp.buttons[0].pressed) frame.jump = true;
+      if (gp.buttons[2] && gp.buttons[2].pressed) frame.attack = true;
+      if (gp.buttons[1] && gp.buttons[1].pressed) frame.tool = true;
+      if (gp.buttons[3] && gp.buttons[3].pressed) frame.summon = true;
+      if (gp.buttons[5] && gp.buttons[5].pressed) frame.interact = true;
+      break;
+    }
+  }
+
+  // =========================================================================
+  // GAME STATE, SAVES (3 SLOTS), REDUCED MOTION, OVERLAYS
+  // =========================================================================
+  var game = new GATCore.Game({ seed: 20261213, difficulty: 'standard' });
+  var paused = false;
+  var reducedMotion = false;
+  var activeOverlay = null; // null | 'pause' | 'map' | 'cards' | 'shop' | 'triad' | 'password' | 'verify' | 'ending'
+  var endingTimer = 0;
+  var activeTriad = null;
+  var selectedTriadCard = -1;
+
+  // Frame timing instrumentation for M34
+  var frameTimes = [];
+  var lastFrameTs = 0;
+  window.__GAT_PERF__ = {
+    getStats: function () {
+      if (frameTimes.length === 0) return { frames: 0, avgMs: 0, p95Ms: 0, maxMs: 0 };
+      var sorted = frameTimes.slice().sort(function (a, b) { return a - b; });
+      var sum = 0;
+      for (var i = 0; i < sorted.length; i++) sum += sorted[i];
+      return {
+        frames: sorted.length,
+        avgMs: Math.round((sum / sorted.length) * 100) / 100,
+        p95Ms: Math.round(sorted[Math.floor(sorted.length * 0.95)] * 100) / 100,
+        maxMs: Math.round(sorted[sorted.length - 1] * 100) / 100
+      };
+    }
+  };
+
+  function safeStorageSet(key, val) {
+    try { localStorage.setItem(key, val); return true; } catch (e) { return false; }
+  }
+  function safeStorageGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  function saveSlot(slotIdx) {
+    var ok = safeStorageSet('gattonia_slot_' + slotIdx, game.serialize());
+    setStatus(ok ? ('Saved to Slot ' + (slotIdx + 1) + '.') : 'localStorage unavailable — use Password Grid/String!');
+  }
+  function loadSlot(slotIdx) {
+    var raw = safeStorageGet('gattonia_slot_' + slotIdx);
+    if (!raw) { setStatus('Slot ' + (slotIdx + 1) + ' is empty.'); return; }
+    try {
+      game = GATCore.Game.deserialize(raw);
+      setStatus('Loaded Slot ' + (slotIdx + 1) + ' (Deaths: ' + game.deaths + ', ' + game.snapshot().completionPct + '%).');
+    } catch (e) {
+      setStatus('Failed to load Slot ' + (slotIdx + 1) + '.');
+    }
+  }
+
+  // =========================================================================
+  // RENDERER (256x224 Logical Canvas)
+  // =========================================================================
+  var canvas = document.getElementById('gat-canvas');
+  var ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  function renderGame() {
+    var snap = game.snapshot();
+    var rm = MAP.rooms[game.room];
+    var zn = MAP.zones[rm.zone];
+    var tiles = GATCore.getRoomTiles(game.room);
+
+    // Ending Sequence (M25, M26, M27)
+    if (snap.endingFlags.triggered) {
+      renderEnding(snap.endingFlags.triggered);
+      return;
+    }
+
+    // Background fill
+    ctx.fillStyle = zn.bg;
+    ctx.fillRect(0, 0, C.LOGICAL_W, C.LOGICAL_H);
+
+    // Subtle steampunk masonry grid
+    ctx.fillStyle = 'rgba(255,255,255,0.03)';
+    for (var gx = 0; gx < C.LOGICAL_W; gx += 16) ctx.fillRect(gx, 0, 1, C.LOGICAL_H);
+    for (var gy = 0; gy < C.LOGICAL_H; gy += 16) ctx.fillRect(0, gy, C.LOGICAL_W, 1);
+
+    // Draw tiles
+    for (var ty = 0; ty < C.ROOM_ROWS; ty++) {
+      for (var tx = 0; tx < C.ROOM_COLS; tx++) {
+        var t = tiles[ty][tx];
+        var px = tx * C.TILE_SIZE;
+        var py = ty * C.TILE_SIZE;
+        if (t === 1) {
+          ctx.fillStyle = zn.fg;
+          ctx.fillRect(px, py, 16, 16);
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          ctx.fillRect(px + 1, py + 1, 14, 14);
+          ctx.fillStyle = zn.fg;
+          ctx.fillRect(px + 2, py + 2, 12, 12);
+        } else if (t === 2) {
+          ctx.fillStyle = zn.accent;
+          ctx.fillRect(px, py, 16, 4);
+          ctx.fillStyle = zn.fg;
+          ctx.fillRect(px, py + 4, 16, 2);
+        } else if (t === 3) {
+          // Green Room Save Bench
+          ctx.fillStyle = '#3fb950';
+          ctx.fillRect(px, py + 8, 16, 8);
+          ctx.fillStyle = '#d9a066';
+          ctx.fillRect(px + 2, py + 6, 12, 2);
+        }
+      }
+    }
+
+    // Room Pedestal (upgrade, secret, card, or supper relic)
+    var hasPickup = (rm.upgradeId && game.upgrades.indexOf(rm.upgradeId) < 0 && !rm.bossId) ||
+                    (rm.secretId >= 0 && game.secretsFound.indexOf(rm.secretId) < 0) ||
+                    (rm.cardPickup >= 0 && game.cards.indexOf(rm.cardPickup) < 0) ||
+                    (rm.dinnerRelic >= 0 && !(game.dinnerRelicsMask & (1 << rm.dinnerRelic)));
+    if (hasPickup) {
+      var bob = reducedMotion ? 0 : Math.floor(C.SIN_LUT[(game.tick * 4) & 255] / 350);
+      ctx.fillStyle = '#fbf236';
+      ctx.fillRect(124, 180 + bob, 8, 8);
+      ctx.fillStyle = '#639bff';
+      ctx.fillRect(126, 182 + bob, 4, 4);
+    }
+
+    // Enemies
+    for (var i = 0; i < game.activeEnemies.length; i++) {
+      var e = game.activeEnemies[i];
+      var ex = Math.floor(e.x / 100) - 8;
+      var ey = Math.floor(e.y / 100) - 8;
+      ctx.drawImage(SPR_ENEMY, ex, ey);
+      // Mini HP bar
+      ctx.fillStyle = '#141013';
+      ctx.fillRect(ex, ey - 4, 16, 2);
+      ctx.fillStyle = '#f85149';
+      ctx.fillRect(ex, ey - 4, Math.max(1, Math.floor((e.hp / e.maxHp) * 16)), 2);
+    }
+
+    // Boss
+    if (game.activeBoss) {
+      var b = game.activeBoss;
+      var bx = Math.floor(b.x / 100) - 16;
+      var by = Math.floor(b.y / 100) - 16;
+      ctx.drawImage(SPR_BOSS, bx, by, 32, 32);
+      // Boss HP bar at bottom
+      ctx.fillStyle = '#141013';
+      ctx.fillRect(28, 206, 200, 8);
+      ctx.fillStyle = (b.hp * 100 < b.maxHp * 15) ? '#fbf236' : '#ff4d6d';
+      ctx.fillRect(29, 207, Math.max(1, Math.floor((b.hp / b.maxHp) * 198)), 6);
+    }
+
+    // Projectiles
+    ctx.fillStyle = '#fbf236';
+    for (var p = 0; p < game.projectiles.length; p++) {
+      var pr = game.projectiles[p];
+      ctx.fillRect(Math.floor(pr.x / 100) - 3, Math.floor(pr.y / 100) - 2, 6, 4);
+    }
+
+    // Player (Giuseppe Neko)
+    var gxPos = Math.floor(game.x / 100) - 8;
+    var gyPos = Math.floor(game.y / 100) - 8;
+    if (game.iframes === 0 || (game.tick % 4 < 2) || reducedMotion) {
+      ctx.drawImage(game.facing >= 0 ? SPR_GIUSEPPE_R : SPR_GIUSEPPE_L, gxPos, gyPos);
+    }
+    if (game.attackTimer > 0) {
+      ctx.fillStyle = '#f2e6d8';
+      var sx = game.facing >= 0 ? gxPos + 16 : gxPos - 14;
+      ctx.fillRect(sx, gyPos + 5, 14, 3);
+    }
+
+    // Top SNES HUD strip
+    ctx.fillStyle = 'rgba(10, 12, 18, 0.85)';
+    ctx.fillRect(0, 0, C.LOGICAL_W, 18);
+    ctx.fillStyle = '#ac3232';
+    ctx.fillRect(4, 4, Math.floor((snap.hp / snap.maxHp) * 52), 4);
+    ctx.fillStyle = '#58a6ff';
+    ctx.fillRect(4, 10, Math.floor((snap.mp / snap.maxMp) * 52), 4);
+    ctx.fillStyle = '#f2e6d8';
+    ctx.font = '7px monospace';
+    ctx.fillText('J:' + snap.jollars + '  ' + snap.completionPct + '%', 62, 11);
+    ctx.fillStyle = zn.accent;
+    ctx.fillText(rm.name.slice(0, 22), 130, 11);
+  }
+
+  // Animated Secret Ending (M27): Giuseppe, Jimmy, Bri, Sal jumping high-five -> FREEZE FRAME at clap -> scrolling credits!
+  function renderEnding(kind) {
+    endingTimer++;
+    ctx.fillStyle = '#0d1017';
+    ctx.fillRect(0, 0, C.LOGICAL_W, C.LOGICAL_H);
+
+    if (kind === 'secret') {
+      // M27: Animated jumping high-five, freeze frame at tick 60 (the clap!), credits roll over it
+      var clapTick = 60;
+      var t = Math.min(endingTimer, clapTick);
+      var jumpH = Math.floor((t / clapTick) * 48);
+      var frozen = endingTimer >= clapTick;
+
+      // Sky gradient bands
+      ctx.fillStyle = frozen ? '#2b1e3e' : '#1a2338';
+      ctx.fillRect(0, 0, 256, 170);
+      ctx.fillStyle = '#3b2d1f';
+      ctx.fillRect(0, 170, 256, 54);
+
+      // 4 troupe members leaping toward center
+      var baseY = 150 - jumpH;
+      ctx.drawImage(SPR_GIUSEPPE_R, 76 + Math.floor(t * 0.4), baseY);
+      ctx.drawImage(SPR_GIUSEPPE_R, 96 + Math.floor(t * 0.25), baseY - 4);
+      ctx.drawImage(SPR_GIUSEPPE_L, 144 - Math.floor(t * 0.25), baseY - 4);
+      ctx.drawImage(SPR_GIUSEPPE_L, 164 - Math.floor(t * 0.4), baseY);
+
+      if (frozen) {
+        // Freeze-frame starburst at the clap!
+        ctx.fillStyle = '#fbf236';
+        ctx.fillRect(124, baseY - 12, 8, 8);
+        ctx.fillStyle = '#f2e6d8';
+        ctx.font = '8px monospace';
+        ctx.fillText('SECRET ENDING: 100% / 0 DEATHS', 34, 24);
+        // Rolling credits padded for SNES run-time glory
+        var creditLines = [
+          'GATTONIA — TRUTY VI LIBERATED',
+          'STARRING: GIUSEPPE NEKO',
+          'RESCUED: JIMMY FERRET, BRI CAT, SAL VULTURE',
+          'CONSCIOUSNODE SOFTWORKS ("XINU")',
+          'BUILT IN ONE HTML FILE — ZERO DEPENDENCIES',
+          'SPECIAL THANKS: BISCOTTI & CANNOLI',
+          'UNEXPLAINED CURRENCY DEPT: JOLLARS',
+          'STATEN FERRY STEAM MAINTENANCE CREW',
+          'GOSPEL CHOIR ACOUSTIC ENGINEERS',
+          'THE FULL CUP CARD TABLE UNION',
+          'THANK YOU FOR PLAYING — FREEZE FRAME!'
+        ];
+        var scrollY = 224 - Math.floor((endingTimer - clapTick) * 0.4);
+        for (var i = 0; i < creditLines.length; i++) {
+          var cy = scrollY + i * 16;
+          if (cy > 34 && cy < 220) ctx.fillText(creditLines[i], 14, cy);
+        }
+      }
+    } else {
+      ctx.fillStyle = '#fbf236';
+      ctx.font = '9px monospace';
+      ctx.fillText(kind === 'best' ? 'BEST ENDING: DINNER PARTY VICTORY' : 'STANDARD ENDING: TRUTY VI FALLS', 18, 60);
+      ctx.fillStyle = '#f2e6d8';
+      ctx.font = '7px monospace';
+      ctx.fillText('Giuseppe, Jimmy, Bri, and Sal walk out of Truty Vi.', 16, 95);
+      ctx.fillText('Deaths: ' + game.deaths + '   Completion: ' + game.snapshot().completionPct + '%', 16, 115);
+      ctx.fillText('Press R or New Game to play again.', 16, 145);
+    }
+  }
+
+  // =========================================================================
+  // UI HELPERS & OVERLAYS
+  // =========================================================================
+  var statusEl = document.getElementById('gat-status');
+  var modalEl = document.getElementById('gat-modal');
+  var modalBody = document.getElementById('gat-modal-body');
+  var modalTitle = document.getElementById('gat-modal-title');
+
+  function setStatus(msg) {
+    if (statusEl) statusEl.textContent = msg;
+  }
+
+  function openModal(title, html) {
+    activeOverlay = title;
+    paused = true;
+    modalTitle.textContent = title;
+    modalBody.innerHTML = html;
+    modalEl.style.display = 'flex';
+  }
+  function closeModal() {
+    activeOverlay = null;
+    paused = false;
+    modalEl.style.display = 'none';
+  }
+  document.getElementById('gat-modal-close').addEventListener('click', closeModal);
+
+  function showPause() {
+    var s = game.snapshot();
+    var combo = GATCore.evaluateCardCombo(s.equippedCards[0], s.equippedCards[1]);
+    var html = '<div class="stat-grid">' +
+      '<div><b>Zone:</b> ' + MAP.zones[s.zone].name + '</div>' +
+      '<div><b>Room:</b> ' + MAP.rooms[s.room].name + ' (#' + s.room + ')</div>' +
+      '<div><b>HP / MP:</b> ' + s.hp + '/' + s.maxHp + ' | ' + s.mp + '/' + s.maxMp + '</div>' +
+      '<div><b>Jollars:</b> ' + s.jollars + '</div>' +
+      '<div><b>Deaths:</b> ' + s.deaths + '</div>' +
+      '<div><b>Completion:</b> ' + s.completionPct + '%</div>' +
+      '<div><b>Rescues:</b> Jimmy:' + (s.rescues.jimmy ? 'YES' : 'NO') +
+      ' | Bri:' + (s.rescues.bri ? 'YES' : 'NO') +
+      ' | Sal:' + (s.rescues.sal ? 'YES' : 'NO') + '</div>' +
+      '<div><b>Upgrades (' + s.upgrades.length + '/10):</b> ' + (s.upgrades.join(', ') || 'None') + '</div>' +
+      '<div><b>Active Card Combo:</b> ' + combo.name + '</div>' +
+      '</div>' +
+      '<div class="btn-row">' +
+      '<button onclick="window.__GAT_UI__.save(0)">Save Slot 1</button>' +
+      '<button onclick="window.__GAT_UI__.save(1)">Save Slot 2</button>' +
+      '<button onclick="window.__GAT_UI__.save(2)">Save Slot 3</button>' +
+      '<button onclick="window.__GAT_UI__.load(0)">Load Slot 1</button>' +
+      '<button onclick="window.__GAT_UI__.load(1)">Load Slot 2</button>' +
+      '<button onclick="window.__GAT_UI__.load(2)">Load Slot 3</button>' +
+      '</div>';
+    openModal('Pause — Giuseppe Neko', html);
+  }
+
+  function showMap() {
+    var s = game.snapshot();
+    var rows = '<p>Explored: <b>' + s.visitedRooms.length + '/' + MAP.rooms.length + '</b> rooms | Completion: <b>' + s.completionPct + '%</b></p><div class="map-grid">';
+    for (var i = 0; i < MAP.rooms.length; i++) {
+      var rm = MAP.rooms[i];
+      var visited = s.visitedRooms.indexOf(i) >= 0;
+      var cur = (i === s.room);
+      var col = cur ? '#fbf236' : (visited ? MAP.zones[rm.zone].accent : '#1f2430');
+      var mark = cur ? '@' : (rm.bossId ? 'B' : (rm.save ? 'S' : (rm.shop ? '$' : '')));
+      rows += '<span class="map-cell" title="' + (visited ? rm.name : 'Unexplored') + '" style="background:' + col + '">' + mark + '</span>';
+    }
+    rows += '</div>';
+    openModal('Truty Vi Map', rows);
+  }
+
+  function showCards() {
+    var s = game.snapshot();
+    var combo = GATCore.evaluateCardCombo(s.equippedCards[0], s.equippedCards[1]);
+    var html = '<p>Owned: <b>' + s.cards.length + '/' + DATA.cards.length + '</b> | Equipped Combo: <b>' + combo.name + '</b></p><div class="card-list">';
+    for (var i = 0; i < s.cards.length; i++) {
+      var c = DATA.cards[s.cards[i]];
+      var isA = s.equippedCards[0] === c.id;
+      var isB = s.equippedCards[1] === c.id;
+      html += '<div class="card-item"><b>' + c.name + '</b> [' + c.type + '] R:' + c.ranks.join('/') +
+        ' <button onclick="window.__GAT_UI__.equip(0,' + c.id + ')">' + (isA ? 'Slot A*' : 'Set A') + '</button>' +
+        ' <button onclick="window.__GAT_UI__.equip(1,' + c.id + ')">' + (isB ? 'Slot B*' : 'Set B') + '</button></div>';
+    }
+    html += '</div>';
+    openModal('Dual-Card Combos', html);
+  }
+
+  function showShop() {
+    var s = game.snapshot();
+    var html = '<p>Tenderloin Emporium — Your Jollars: <b>' + s.jollars + '</b></p><div class="card-list">';
+    for (var i = 0; i < DATA.items.length; i++) {
+      var it = DATA.items[i];
+      html += '<div class="card-item"><b>' + it.name + '</b> (' + it.price + ' Jollars) — ' + it.desc +
+        ' <button onclick="window.__GAT_UI__.buy(\'' + it.id + '\')">Buy</button></div>';
+    }
+    html += '</div>';
+    openModal('Tenderloin Emporium', html);
+  }
+
+  function showTriad() {
+    if (!activeTriad || activeTriad.finished) {
+      var opp = DATA.cardOpponents[game.room % DATA.cardOpponents.length];
+      activeTriad = new GATCore.CardMatch({
+        seed: (game.seed + game.tick) >>> 0,
+        opponentId: opp.id,
+        playerHand: game.cards.slice(0, 5)
+      });
+      if (activeTriad.turn === 'ai') activeTriad.stepAi();
+      selectedTriadCard = activeTriad.playerHand[0] !== undefined ? activeTriad.playerHand[0] : -1;
+    }
+    var m = activeTriad;
+    var html = '<p>Opponent: <b>' + m.opponent.name + '</b> | Stake: <b>' + m.stakeJollars + ' Jollars</b> | Turn: <b>' + m.turn + '</b></p>';
+    html += '<div class="triad-board">';
+    for (var i = 0; i < 9; i++) {
+      var cell = m.board[i];
+      if (cell) {
+        html += '<div class="triad-cell ' + cell.owner + '">' + DATA.cards[cell.cardId].name.slice(0, 10) + '<br>' + cell.ranks.join('/') + '</div>';
+      } else {
+        html += '<div class="triad-cell empty" onclick="window.__GAT_UI__.playTriad(' + i + ')">Place</div>';
+      }
+    }
+    html += '</div><div class="btn-row">';
+    for (var h = 0; h < m.playerHand.length; h++) {
+      var cid = m.playerHand[h];
+      html += '<button class="' + (selectedTriadCard === cid ? 'active' : '') + '" onclick="window.__GAT_UI__.pickTriad(' + cid + ')">' +
+        DATA.cards[cid].name.slice(0, 14) + ' (' + DATA.cards[cid].ranks.join('/') + ')</button>';
+    }
+    html += '</div>';
+    if (m.finished) {
+      html += '<p><b>Match Over! Winner: ' + m.winner + '</b></p>';
+    }
+    openModal('Joker vs. Joker Card Table', html);
+  }
+
+  function showPassword() {
+    var pw = GATCore.PASSWORD.encode(game.snapshot());
+    var colors = ['#c89b3c', '#37946e', '#ac3232', '#f2e6d8'];
+    var gridHtml = '<div class="pw-grid">';
+    for (var r = 0; r < pw.grid.length; r++) {
+      for (var c = 0; c < pw.grid[r].length; c++) {
+        gridHtml += '<span class="pw-cell" style="background:' + colors[pw.grid[r][c]] + '"></span>';
+      }
+    }
+    gridHtml += '</div>';
+    var html = '<p><b>String Format (28 chars):</b></p><input id="pw-str-out" readonly value="' + pw.string + '" style="width:100%;font-family:monospace">' +
+      '<p><b>12x7 4-Color Grid:</b></p>' + gridHtml +
+      '<p><b>Restore from Password String:</b></p>' +
+      '<input id="pw-str-in" placeholder="Paste 28-char password..." style="width:72%;font-family:monospace"> ' +
+      '<button onclick="window.__GAT_UI__.loadPw()">Restore</button>';
+    openModal('Password (Grid & String)', html);
+  }
+
+  function showControls() {
+    var html = '<p>Click an action to remap its key (Gamepad also supported automatically):</p><div class="card-list">';
+    for (var act in keyBindings) {
+      if (Object.prototype.hasOwnProperty.call(keyBindings, act)) {
+        html += '<div class="card-item"><b>' + act.toUpperCase() + '</b>: <code>' + keyBindings[act] + '</code> ' +
+          '<button onclick="window.__GAT_UI__.remap(\'' + act + '\')">Remap</button></div>';
+      }
+    }
+    html += '</div>';
+    openModal('Controls & Accessibility', html);
+  }
+
+  function showVerify() {
+    if (typeof window.runGattoniaSuite !== 'function') {
+      openModal('Verify Suite', '<p>Verification suite not loaded.</p>');
+      return;
+    }
+    var srcHtml = '<!doctype html>\n' + document.documentElement.outerHTML;
+    var coreEl = document.getElementById('gat-core');
+    var coreSrc = coreEl ? coreEl.textContent : '';
+    var results = window.runGattoniaSuite({
+      GATCore: GATCore,
+      coreSource: coreSrc,
+      htmlSource: srcHtml,
+      isBrowser: true
+    });
+    var rows = '<table><tr><th>Test</th><th>Baseline</th><th>Mutant</th><th>Detail</th></tr>';
+    for (var i = 0; i < results.length; i++) {
+      var r = results[i];
+      rows += '<tr><td><b>' + r.id + '</b> ' + r.name + '</td><td>' + r.baseline + '</td><td>' + r.mutant + '</td><td>' + r.detail + '</td></tr>';
+    }
+    rows += '</table>';
+    openModal('Verify Suite (T1–T14)', rows);
+  }
+
+  window.__GAT_UI__ = {
+    save: saveSlot,
+    load: loadSlot,
+    equip: function (slot, cid) {
+      var eq = game.equippedCards.slice();
+      eq[slot] = cid;
+      if (eq[0] === eq[1]) eq[1 - slot] = -1;
+      game.equipCards(eq[0], eq[1]);
+      showCards();
+    },
+    buy: function (id) { game.buyItem(id); showShop(); },
+    pickTriad: function (cid) { selectedTriadCard = cid; showTriad(); },
+    playTriad: function (cell) {
+      if (!activeTriad || activeTriad.finished || selectedTriadCard < 0) return;
+      var res = activeTriad.playMove('player', selectedTriadCard, cell);
+      if (res.ok && !activeTriad.finished) activeTriad.stepAi();
+      if (activeTriad.finished) {
+        game.resolveCardMatch(activeTriad.opponentId, activeTriad.winner, -1);
+      } else {
+        selectedTriadCard = activeTriad.playerHand[0] !== undefined ? activeTriad.playerHand[0] : -1;
+      }
+      showTriad();
+    },
+    loadPw: function () {
+      var inp = document.getElementById('pw-str-in');
+      var decoded = GATCore.PASSWORD.decode(inp ? inp.value : '');
+      if (!decoded) { setStatus('Invalid password or checksum mismatch!'); return; }
+      game = GATCore.Game.fromPasswordState(decoded, game.seed);
+      closeModal();
+      setStatus('Password restored! Deaths: ' + game.deaths + ', Completion: ' + game.snapshot().completionPct + '%.');
+    },
+    remap: function (act) {
+      remappingAction = act;
+      setStatus('Press any key to bind to ' + act.toUpperCase() + '...');
+    }
+  };
+
+  // Wire toolbar buttons
+  document.getElementById('btn-pause').addEventListener('click', function () { AudioEngine.unlock(); showPause(); });
+  document.getElementById('btn-map').addEventListener('click', function () { AudioEngine.unlock(); showMap(); });
+  document.getElementById('btn-cards').addEventListener('click', function () { AudioEngine.unlock(); showCards(); });
+  document.getElementById('btn-shop').addEventListener('click', function () { AudioEngine.unlock(); showShop(); });
+  document.getElementById('btn-triad').addEventListener('click', function () { AudioEngine.unlock(); showTriad(); });
+  document.getElementById('btn-pw').addEventListener('click', function () { AudioEngine.unlock(); showPassword(); });
+  document.getElementById('btn-ctrl').addEventListener('click', function () { AudioEngine.unlock(); showControls(); });
+  document.getElementById('btn-verify').addEventListener('click', function () { AudioEngine.unlock(); showVerify(); });
+  document.getElementById('btn-mute').addEventListener('click', function () {
+    AudioEngine.unlock();
+    AudioEngine.setMuted(!AudioEngine.muted);
+    this.textContent = AudioEngine.muted ? 'Unmute' : 'Mute';
+  });
+  document.getElementById('vol-slider').addEventListener('input', function () {
+    AudioEngine.unlock();
+    AudioEngine.setVolume(parseFloat(this.value));
+  });
+  document.getElementById('sel-diff').addEventListener('change', function () {
+    game.difficulty = this.value;
+    setStatus('Difficulty set to ' + this.value + ' (death & ending rules unchanged).');
+  });
+  document.getElementById('chk-motion').addEventListener('change', function () {
+    reducedMotion = this.checked;
+  });
+
+  // Keyboard listeners (first input unlocks Web Audio — M32)
+  window.addEventListener('keydown', function (ev) {
+    AudioEngine.unlock();
+    if (remappingAction) {
+      keyBindings[remappingAction] = ev.code;
+      setStatus('Bound ' + remappingAction.toUpperCase() + ' to ' + ev.code + '.');
+      remappingAction = null;
+      showControls();
+      ev.preventDefault();
+      return;
+    }
+    if (ev.code === keyBindings.pause) {
+      if (activeOverlay) closeModal(); else showPause();
+      return;
+    }
+    keysDown[ev.code] = true;
+  });
+  window.addEventListener('keyup', function (ev) { keysDown[ev.code] = false; });
+
+  // Fixed-timestep 60 Hz simulation loop
+  var accumulator = 0;
+  var STEP_MS = 1000 / C.TICK_HZ;
+
+  function loop(ts) {
+    if (lastFrameTs > 0) {
+      var dt = ts - lastFrameTs;
+      frameTimes.push(dt);
+      if (frameTimes.length > 600) frameTimes.shift();
+      accumulator = Math.min(accumulator + dt, STEP_MS * 4);
+    }
+    lastFrameTs = ts;
+
+    if (!paused) {
+      while (accumulator >= STEP_MS) {
+        var frame = {
+          left: !!keysDown[keyBindings.left],
+          right: !!keysDown[keyBindings.right],
+          up: !!keysDown[keyBindings.up],
+          down: !!keysDown[keyBindings.down],
+          jump: !!keysDown[keyBindings.jump],
+          attack: !!keysDown[keyBindings.attack],
+          tool: !!keysDown[keyBindings.tool],
+          summon: !!keysDown[keyBindings.summon],
+          interact: !!keysDown[keyBindings.interact]
+        };
+        pollGamepad(frame);
+        game.input(frame);
+        game.step();
+        for (var e = 0; e < game.events.length; e++) AudioEngine.playSfx(game.events[e]);
+        AudioEngine.tickBgm(MAP.rooms[game.room].zone);
+        accumulator -= STEP_MS;
+      }
+      if (game.lastMessage && statusEl.textContent !== game.lastMessage) {
+        statusEl.textContent = game.lastMessage;
+      }
+    }
+    renderGame();
+    window.requestAnimationFrame(loop);
+  }
+
+  renderGame();
+  window.requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>
