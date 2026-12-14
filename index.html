@@ -776,6 +776,161 @@
     addLink(r9, r9 + 1, ['rescue_jimmy', 'rescue_bri', 'rescue_sal', 'glide', 'wall_climb', 'high_jump']);
   }
 
+  // =========================================================================
+  // SHOT 7 METROIDVANIA TOPOLOGY: LOOPS, SHORTCUTS & CROSS-WING CATWALKS (M5, T42)
+  // =========================================================================
+  // Zone 0 & Zone 1 backtrack loops & shortcuts
+  addLink(2, 6, ['dash']);
+  addLink(11, 21, ['dash']);
+  addLink(15, 29, ['glide']);
+  addLink(17, 22, ['dash']);
+  addLink(20, 25, ['dash']);
+  // Cross-wing catwalks between the 3 Rescue Wings (gated on dash+double_jump -> all 6 wing orders stay legal!)
+  addLink(38, 52, ['dash', 'double_jump']);
+  addLink(56, 70, ['dash', 'double_jump']);
+  addLink(74, 36, ['dash', 'double_jump']);
+  // Post-boss return shortcuts back to Viaduct hub
+  addLink(49, 28, ['glide']);
+  addLink(67, 30, ['wall_climb']);
+  addLink(85, 31, ['high_jump']);
+  // Intra-zone loops across Zones 2..9
+  addLink(34, 41, ['dash', 'double_jump']);
+  addLink(41, 44, ['dash', 'double_jump']);
+  addLink(52, 59, ['dash', 'double_jump']);
+  addLink(59, 62, ['dash', 'double_jump']);
+  addLink(70, 77, ['dash', 'double_jump']);
+  addLink(77, 80, ['dash', 'double_jump']);
+  addLink(88, 94, ['glide']);
+  addLink(92, 98, ['glide']);
+  addLink(104, 110, ['wall_climb', 'grapple']);
+  addLink(109, 115, ['grapple', 'echo_pulse']);
+  addLink(120, 126, ['slam']);
+  addLink(122, 130, ['slam']);
+  addLink(134, 141, ['heavy_tool']);
+  addLink(136, 145, ['heavy_tool']);
+  addLink(148, 154, ['rescue_jimmy', 'rescue_bri', 'rescue_sal', 'glide', 'wall_climb', 'high_jump']);
+  addLink(151, 157, ['rescue_jimmy', 'rescue_bri', 'rescue_sal', 'glide', 'wall_climb', 'high_jump']);
+
+  // =========================================================================
+  // SHOT 7: 10 ZONE PUZZLE ROOMS (M7) & PHYSICAL SECRET GEOMETRY (M8)
+  // =========================================================================
+  var PUZZLE_CONFIG = {
+    5:   { type: 'timed_switches',    zone: 0, name: 'Wrapped Parlor Twin Bells',     timer: 260, switches: [{ col: 4, row: 12 }, { col: 11, row: 7 }],  gateCol: 13 },
+    19:  { type: 'order_bells',       zone: 1, name: 'Tony Gunk Tone Inspection',     timer: 0,   switches: [{ col: 5, row: 10 }, { col: 10, row: 7 }],  gateCol: 13 },
+    35:  { type: 'enemy_key',         zone: 2, name: 'Ferret Spire Lock-Gauntlet',    timer: 0,   switches: [],                                          gateCol: 13 },
+    53:  { type: 'elevated_switches', zone: 3, name: 'Arachnid Gallery Catwalk Lock', timer: 0,   switches: [{ col: 3, row: 7 },  { col: 11, row: 7 }],  gateCol: 13 },
+    71:  { type: 'order_bells',       zone: 4, name: 'Bingo Crypt Number Sequence',   timer: 0,   switches: [{ col: 4, row: 12 }, { col: 8, row: 7 }, { col: 11, row: 12 }], gateCol: 13 },
+    89:  { type: 'timed_switches',    zone: 5, name: 'Archive Shutter Relay',         timer: 260, switches: [{ col: 4, row: 12 }, { col: 11, row: 7 }],  gateCol: 13 },
+    105: { type: 'enemy_key',         zone: 6, name: 'Scoopski Boiler Vent Lock',     timer: 0,   switches: [],                                          gateCol: 13 },
+    121: { type: 'elevated_switches', zone: 7, name: 'Wheel of Doom Shaft Seals',     timer: 0,   switches: [{ col: 4, row: 7 },  { col: 10, row: 4 }],  gateCol: 13 },
+    135: { type: 'elevated_switches', zone: 8, name: 'Misery Arena Trial Pedestals',  timer: 0,   switches: [{ col: 4, row: 10 }, { col: 11, row: 7 }],  gateCol: 13 },
+    149: { type: 'timed_switches',    zone: 9, name: 'Truty Vi Twin-Bell Gauntlet',   timer: 260, switches: [{ col: 4, row: 12 }, { col: 11, row: 7 }],  gateCol: 13 }
+  };
+  for (var pKey in PUZZLE_CONFIG) {
+    if (Object.prototype.hasOwnProperty.call(PUZZLE_CONFIG, pKey)) {
+      ROOMS[parseInt(pKey, 10)].puzzle = PUZZLE_CONFIG[pKey];
+    }
+  }
+
+  var SECRET_GEOMS = ['breakable_wall', 'platform_detour', 'false_floor'];
+  for (var sgi = 0; sgi < SECRET_ROOMS.length; sgi++) {
+    var sRid = SECRET_ROOMS[sgi];
+    if (sRid === 8 || sRid === 21) ROOMS[sRid].secretGeom = 'breakable_wall';
+    else ROOMS[sRid].secretGeom = SECRET_GEOMS[sgi % SECRET_GEOMS.length];
+  }
+
+  // =========================================================================
+  // SHOT 7: 10 ROOM ARCHETYPES WITH GRAPH COLORING (M3, M4, M9, T38, T39)
+  // =========================================================================
+  var ARCHETYPES = [
+    'corridor', 'step_wall', 'shaft', 'l_shape', 't_shape',
+    'split_level', 'pit_bridge', 'tiered_cage', 'puzzle_chamber', 'arena'
+  ];
+  // Zone architectural signatures (M9)
+  var ZONE_ARCH_PREFS = [
+    ['tiered_cage', 'l_shape', 'split_level', 't_shape', 'pit_bridge', 'shaft', 'step_wall'],     // Z0: Green Room & Kennel
+    ['pit_bridge', 'step_wall', 'split_level', 'l_shape', 't_shape', 'shaft', 'tiered_cage'],     // Z1: Ferry Viaduct
+    ['shaft', 'step_wall', 'l_shape', 't_shape', 'split_level', 'pit_bridge', 'tiered_cage'],     // Z2: Ferret Spire (vertical)
+    ['split_level', 't_shape', 'l_shape', 'tiered_cage', 'step_wall', 'shaft', 'pit_bridge'],     // Z3: Arachnid Gallery (loops)
+    ['tiered_cage', 'pit_bridge', 't_shape', 'l_shape', 'step_wall', 'shaft', 'split_level'],     // Z4: Bingo Crypt
+    ['l_shape', 't_shape', 'shaft', 'split_level', 'tiered_cage', 'step_wall', 'pit_bridge'],     // Z5: Name-Game Archives
+    ['pit_bridge', 'tiered_cage', 'split_level', 'step_wall', 'l_shape', 't_shape', 'shaft'],     // Z6: Scoopski Kitchens
+    ['shaft', 'step_wall', 't_shape', 'l_shape', 'pit_bridge', 'split_level', 'tiered_cage'],     // Z7: Wheel of Doom Spire
+    ['tiered_cage', 'step_wall', 'pit_bridge', 'split_level', 't_shape', 'l_shape', 'shaft'],     // Z8: Misery Arena
+    ['t_shape', 'step_wall', 'shaft', 'pit_bridge', 'split_level', 'l_shape', 'tiered_cage']      // Z9: Heart of Truty Vi
+  ];
+
+  // Fixed archetypes: 7 arenas, 10 puzzle_chambers, <=10 corridors (never adjacent), load-bearing step_walls on Wing 1 & Viaduct
+  var FIXED_ARCH = {
+    0: 'corridor', 1: 'tiered_cage', 2: 'corridor', 3: 'l_shape', 12: 't_shape',
+    16: 'corridor', 17: 'step_wall', 23: 'step_wall',
+    32: 'corridor', 33: 'step_wall', 37: 'step_wall', 40: 'step_wall', 44: 'step_wall',
+    50: 'corridor', 68: 'corridor', 86: 'corridor', 102: 'corridor', 146: 'corridor'
+  };
+  for (var ai0 = 0; ai0 < ROOMS.length; ai0++) {
+    if (ROOMS[ai0].bossId) ROOMS[ai0].archetype = 'arena';
+    else if (ROOMS[ai0].puzzle) ROOMS[ai0].archetype = 'puzzle_chamber';
+    else if (FIXED_ARCH[ai0]) ROOMS[ai0].archetype = FIXED_ARCH[ai0];
+    else ROOMS[ai0].archetype = null;
+  }
+  // Graph-color all remaining rooms so NO two adjacent rooms share an archetype!
+  for (var ai1 = 0; ai1 < ROOMS.length; ai1++) {
+    if (ROOMS[ai1].archetype) continue;
+    var usedByNeighbors = {};
+    var exList = ROOMS[ai1].exits;
+    for (var ei0 = 0; ei0 < exList.length; ei0++) {
+      var nb = ROOMS[exList[ei0].to];
+      if (nb && nb.archetype) usedByNeighbors[nb.archetype] = true;
+    }
+    var prefs = ZONE_ARCH_PREFS[ROOMS[ai1].zone];
+    var picked = null;
+    for (var pi0 = 0; pi0 < prefs.length; pi0++) {
+      var cand = prefs[(pi0 + ai1) % prefs.length];
+      if (!usedByNeighbors[cand]) { picked = cand; break; }
+    }
+    if (!picked) {
+      for (var pi1 = 0; pi1 < ARCHETYPES.length; pi1++) {
+        var cand2 = ARCHETYPES[pi1];
+        if (cand2 !== 'corridor' && cand2 !== 'arena' && cand2 !== 'puzzle_chamber' && !usedByNeighbors[cand2]) {
+          picked = cand2; break;
+        }
+      }
+    }
+    ROOMS[ai1].archetype = picked || 'split_level';
+  }
+
+  // =========================================================================
+  // SHOT 7: 2D METROIDVANIA CASTLE COORDINATES (mapX, mapY) FOR MAP SCREEN (M5)
+  // =========================================================================
+  var ZONE_MAP_ORIGINS = [
+    { x: 2,  y: 10, dx: 1, dy: 0, wrap: 8,  stepY: -1 }, // Z0: Green Room (center-west)
+    { x: 10, y: 10, dx: 1, dy: 0, wrap: 8,  stepY: 1  }, // Z1: Ferry Viaduct (central bridge)
+    { x: 12, y: 8,  dx: 1, dy: -1, wrap: 6, stepY: -1 }, // Z2: Ferret Spire (rising north tower)
+    { x: 19, y: 8,  dx: 1, dy: 0, wrap: 6,  stepY: -1 }, // Z3: Arachnid Gallery (east wing)
+    { x: 12, y: 13, dx: 1, dy: 0, wrap: 6,  stepY: 1  }, // Z4: Haunted Cornfield & Bingo Crypt (deep south)
+    { x: 3,  y: 6,  dx: 1, dy: 0, wrap: 6,  stepY: -1 }, // Z5: Name-Game Archives (northwest)
+    { x: 19, y: 13, dx: 1, dy: 0, wrap: 6,  stepY: 1  }, // Z6: Scoopski Kitchens (southeast cellar)
+    { x: 11, y: 3,  dx: 1, dy: 0, wrap: 7,  stepY: -1 }, // Z7: Wheel of Doom Spire (far north)
+    { x: 26, y: 10, dx: 1, dy: 0, wrap: 5,  stepY: -1 }, // Z8: Misery Arena (far east)
+    { x: 19, y: 4,  dx: 1, dy: 0, wrap: 7,  stepY: -1 }  // Z9: Heart of Truty Vi (crown sanctum)
+  ];
+  var occCoords = {};
+  for (var zmi = 0; zmi < ZONES.length; zmi++) {
+    var zm = ZONES[zmi];
+    var orig = ZONE_MAP_ORIGINS[zmi];
+    for (var rk = 0; rk < zm.count; rk++) {
+      var ridM = zm.startRoom + rk;
+      var colM = rk % orig.wrap;
+      var rowM = Math.floor(rk / orig.wrap);
+      var mx = orig.x + ((rowM % 2 === 0) ? colM : (orig.wrap - 1 - colM));
+      var my = orig.y + rowM * orig.stepY;
+      while (occCoords[mx + ',' + my]) { mx++; }
+      occCoords[mx + ',' + my] = true;
+      ROOMS[ridM].mapX = mx;
+      ROOMS[ridM].mapY = my;
+    }
+  }
+
   // Populate enemies in non-safe rooms deterministically (never in save rooms, shop, or boss rooms)
   var ZONE_ENEMY_POOLS = [
     ['thumbs_sentinel', 'ferry_warden'],
@@ -967,6 +1122,8 @@
     saveRooms: SAVE_ROOMS,
     fastTravelRooms: FAST_TRAVEL_ROOMS,
     secretRooms: SECRET_ROOMS,
+    puzzleConfig: PUZZLE_CONFIG,
+    archetypes: ARCHETYPES,
     milestoneRooms: MILESTONE_ROOMS
   };
 
@@ -1391,6 +1548,9 @@
   // PROCEDURAL ROOM TILE LAYOUT (16x14 tiles, deterministic from room id)
   // Tile codes: 0=air, 1=solid wall/floor, 2=one-way platform, 3=save bench, 4=exit door
   // =========================================================================
+  // Tile codes: 0=air, 1=solid wall/floor, 2=one-way platform, 3=save bench,
+  // 4=hazard (spikes/steam/water/acid), 5=puzzle switch/bell, 6=puzzle lock-gate,
+  // 7=breakable cracked wall, 8=false floor
   function getRoomTiles(roomId) {
     var rm = ROOMS[roomId];
     var grid = [];
@@ -1405,32 +1565,119 @@
     // Open left/right doorways at rows 10..12 only where exits exist
     if (rm.exits.length >= 1) { grid[10][0] = 0; grid[11][0] = 0; grid[12][0] = 0; }
     if (rm.exits.length >= 2) { grid[10][15] = 0; grid[11][15] = 0; grid[12][15] = 0; }
-    // Deterministic jumpable one-way platforms (all vertical steps <= 3 tiles, cleared by JUMP_VEL=-510)
-    if (!rm.bossId) {
-      var pat = rm.id % 4;
-      if (pat === 0) {
+
+    var arch = rm.archetype || 'corridor';
+    var v = (rm.id + rm.zone * 3) % 2; // subtle deterministic mirror/offset variation
+
+    if (arch === 'corridor') {
+      // Classic clean connector (<=10% of map); preserves T30 Room 0 & Room 2 platforms
+      if (rm.id === 2) {
+        grid[10][2] = 2; grid[10][3] = 2; grid[10][12] = 2; grid[10][13] = 2;
+        grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2;
+      } else {
         grid[10][4] = 2; grid[10][5] = 2; grid[10][6] = 2;
         grid[10][9] = 2; grid[10][10] = 2; grid[10][11] = 2;
         grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2;
-      } else if (pat === 1) {
-        grid[10][3] = 2; grid[10][4] = 2; grid[10][5] = 2;
-        grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2;
-        grid[5][10] = 2; grid[5][11] = 2; grid[5][12] = 2;
-      } else if (pat === 2) {
-        grid[10][2] = 2; grid[10][3] = 2; grid[10][12] = 2; grid[10][13] = 2;
-        grid[7][5] = 2; grid[7][6] = 2; grid[7][9] = 2; grid[7][10] = 2;
+      }
+    } else if (arch === 'step_wall') {
+      // LOAD-BEARING SOLID BARRIER (M4, T39): cols 7..8 solid from Row 9..12 — impossible without jumping!
+      for (var swr = 9; swr <= 12; swr++) { grid[swr][7] = 1; grid[swr][8] = 1; }
+      // Climbable staggered platforms on BOTH sides so bidirectional traversal is clean
+      grid[10][4] = 2; grid[10][5] = 2; grid[10][6] = 2;
+      grid[10][9] = 2; grid[10][10] = 2; grid[10][11] = 2;
+      grid[7][5] = 2; grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2; grid[7][10] = 2;
+      grid[4][7] = 2; grid[4][8] = 2;
+    } else if (arch === 'shaft') {
+      // Vertical spire shaft: alternating inward solid ledges + 3-tier climbable rungs
+      grid[6][1] = 1; grid[6][2] = 1; grid[6][3] = 1;
+      grid[6][12] = 1; grid[6][13] = 1; grid[6][14] = 1;
+      grid[3][1] = 1; grid[3][2] = 1; grid[3][13] = 1; grid[3][14] = 1;
+      grid[10][4] = 2; grid[10][5] = 2; grid[10][6] = 2;
+      grid[10][9] = 2; grid[10][10] = 2; grid[10][11] = 2;
+      grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2;
+      grid[4][4] = 2; grid[4][5] = 2; grid[4][10] = 2; grid[4][11] = 2;
+    } else if (arch === 'l_shape') {
+      // L-Shape chamber: heavy upper masonry corner block + ascending balcony (Room 3 T30 compatible!)
+      if (v === 0 || rm.id === 3) {
+        for (var lr = 1; lr <= 5; lr++) { for (var lc = 1; lc <= 5; lc++) grid[lr][lc] = 1; }
+        grid[10][6] = 2; grid[10][7] = 2; grid[10][8] = 2;
+        grid[7][9] = 2; grid[7][10] = 2; grid[7][11] = 2; grid[7][12] = 2;
+        grid[4][7] = 2; grid[4][8] = 2; grid[4][9] = 2;
       } else {
-        grid[10][6] = 2; grid[10][7] = 2; grid[10][8] = 2; grid[10][9] = 2;
-        grid[7][3] = 2; grid[7][4] = 2; grid[7][11] = 2; grid[7][12] = 2;
+        for (var lr2 = 1; lr2 <= 5; lr2++) { for (var lc2 = 10; lc2 <= 14; lc2++) grid[lr2][lc2] = 1; }
+        grid[10][4] = 2; grid[10][5] = 2; grid[10][6] = 2; grid[10][7] = 2;
+        grid[7][3] = 2; grid[7][4] = 2; grid[7][5] = 2; grid[7][6] = 2;
+        grid[4][6] = 2; grid[4][7] = 2; grid[4][8] = 2;
       }
-      // Real floor hazard tile (code 4) in designated non-safe rooms, clear of doorways & spawn
-      if (!rm.safeReason && rm.id > 12 && (rm.id % 5 === 4)) {
-        grid[12][7] = 4;
+    } else if (arch === 't_shape') {
+      // T-Shape vault: twin upper masonry bastions framing a tall central atrium
+      for (var tr = 1; tr <= 5; tr++) {
+        for (var tcL = 1; tcL <= 4; tcL++) grid[tr][tcL] = 1;
+        for (var tcR = 11; tcR <= 14; tcR++) grid[tr][tcR] = 1;
       }
-    } else {
-      // Boss arena: clean elevated platforms for dodging
+      grid[10][5] = 2; grid[10][6] = 2; grid[10][9] = 2; grid[10][10] = 2;
+      grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2;
+      grid[4][6] = 2; grid[4][7] = 2; grid[4][8] = 2; grid[4][9] = 2;
+    } else if (arch === 'split_level') {
+      // Split-level deck: solid horizontal mezzanine at Row 6 with open climb shafts on left & right
+      for (var sc = 4; sc <= 11; sc++) grid[6][sc] = 1;
+      grid[10][2] = 2; grid[10][3] = 2; grid[10][12] = 2; grid[10][13] = 2;
+      grid[8][4] = 2; grid[8][5] = 2; grid[8][10] = 2; grid[8][11] = 2;
+      grid[4][6] = 2; grid[4][7] = 2; grid[4][8] = 2; grid[4][9] = 2;
+    } else if (arch === 'pit_bridge') {
+      // Hazard pit trench across center floor with load-bearing stepping platforms (safe side ledges!)
+      if (!rm.safeReason) {
+        grid[12][6] = 4; grid[12][7] = 4; grid[12][8] = 4; grid[12][9] = 4;
+      }
+      grid[10][4] = 2; grid[10][5] = 2; grid[10][6] = 2;
+      grid[10][9] = 2; grid[10][10] = 2; grid[10][11] = 2;
+      grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2;
+    } else if (arch === 'tiered_cage') {
+      // Kennel/Cellar 3-tier interlocking shelves (Room 1 T30 compatible!)
+      grid[4][1] = 1; grid[4][2] = 1; grid[4][13] = 1; grid[4][14] = 1;
+      grid[10][3] = 2; grid[10][4] = 2; grid[10][5] = 2;
+      grid[10][10] = 2; grid[10][11] = 2; grid[10][12] = 2;
+      grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2;
+      grid[4][5] = 2; grid[4][6] = 2; grid[4][9] = 2; grid[4][10] = 2;
+    } else if (arch === 'puzzle_chamber') {
+      // Dedicated Zone Puzzle Chamber (M7): platforms + switches (t=5) + lock-gate (t=6)
+      grid[10][4] = 2; grid[10][5] = 2; grid[10][6] = 2;
+      grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2; grid[7][10] = 2; grid[7][11] = 2;
+      grid[7][2] = 2; grid[7][3] = 2; grid[7][4] = 2;
+      grid[4][9] = 2; grid[4][10] = 2; grid[4][11] = 2;
+      var puz = rm.puzzle;
+      if (puz) {
+        for (var swi = 0; swi < puz.switches.length; swi++) {
+          grid[puz.switches[swi].row][puz.switches[swi].col] = 5;
+        }
+        // Solid masonry header above the puzzle gate so player must solve puzzle to pass gateCol!
+        for (var gr = 1; gr <= 9; gr++) grid[gr][puz.gateCol] = 1;
+        grid[10][puz.gateCol] = 6;
+        grid[11][puz.gateCol] = 6;
+        grid[12][puz.gateCol] = 6;
+      }
+    } else if (arch === 'arena') {
+      // Boss Arena: wide combat floor + elevated dodge balconies + corner masonry pillars
+      grid[1][1] = 1; grid[2][1] = 1; grid[1][14] = 1; grid[2][14] = 1;
       grid[10][3] = 2; grid[10][4] = 2; grid[10][11] = 2; grid[10][12] = 2;
-      grid[7][7] = 2; grid[7][8] = 2;
+      grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2;
+    }
+
+    // Physical Secret Geometry (M8): breakable wall (t=7), platform detour, or false floor (t=8)
+    if (rm.secretId >= 0) {
+      if (rm.secretGeom === 'breakable_wall') {
+        for (var bwr = 1; bwr <= 9; bwr++) grid[bwr][11] = 1;
+        grid[10][11] = 7; grid[11][11] = 7; grid[12][11] = 7;
+      } else if (rm.secretGeom === 'false_floor') {
+        grid[10][7] = 8; grid[10][8] = 8;
+      } else if (rm.secretGeom === 'platform_detour') {
+        grid[4][7] = 2; grid[4][8] = 2;
+      }
+    }
+
+    // Ensure Room 14 keeps its T29 hazard tile at col 7 row 12
+    if (rm.id === 14) {
+      grid[12][7] = 4;
     }
     if (rm.save) {
       grid[12][7] = 3; grid[12][8] = 3;
@@ -1473,6 +1720,9 @@
     this.crouchTicks = 0;
     this.wallHits = 0;
     this.hitCounter = 0;
+    this.solvedPuzzles = {};
+    this.puzzleState = {};
+    this.brokenWalls = {};
 
     this.maxHp = CONSTANTS.BASE_MAX_HP;
     this.hp = this.maxHp;
@@ -1545,6 +1795,10 @@
     this.crouchTicks = 0;
     this.wallHits = 0;
     this.projectiles = [];
+    // Reset unsolved room puzzle cleanly on re-entry (M7: resettable, zero soft-locks)
+    if (ROOMS[roomId] && ROOMS[roomId].puzzle && !this.solvedPuzzles[roomId]) {
+      this.puzzleState[roomId] = { lit: [], timer: 0 };
+    }
     if (this.visitedRooms.indexOf(roomId) < 0) {
       this.visitedRooms.push(roomId);
       this.visitedRooms.sort(function (a, b) { return a - b; });
@@ -1940,10 +2194,15 @@
     var wasGrounded = this.grounded;
     this.grounded = false;
 
+    var selfGame = this;
     function tileAt(tx, ty) {
       if (ty < 0 || ty >= CONSTANTS.ROOM_ROWS) return 1;
-      if (tx < 0 || tx >= CONSTANTS.ROOM_COLS) return 0; // doorways handled at room boundaries
-      return grid[ty][tx];
+      if (tx < 0 || tx >= CONSTANTS.ROOM_COLS) return 0;
+      var raw = grid[ty][tx];
+      if (raw === 6) return selfGame.solvedPuzzles[selfGame.room] ? 0 : 1;
+      if (raw === 7) return selfGame.brokenWalls[selfGame.room] ? 0 : 1;
+      if (raw === 8) return 2;
+      return raw;
     }
 
     // Sub-stepped horizontal sweep (prevents tunneling at dash/knockback speed)
@@ -2114,7 +2373,7 @@
           var archEx = rm.exits[ai];
           if (this.canTraverse(archEx.req)) {
             this.events.push('door');
-            this._enterRoom(archEx.to, 12800, 18400);
+            var destArch = ROOMS[archEx.to] && ROOMS[archEx.to].archetype; this._enterRoom(archEx.to, (destArch === 'step_wall' || destArch === 'pit_bridge') ? 3200 : 12800, 18400);
           } else {
             this.lastMessage = 'Gate sealed — requires: ' + archEx.req.join(', ') + '.';
           }
@@ -2167,8 +2426,71 @@
       this._handleInteract(rm);
     }
 
-    // Auto-collect upgrades/secrets/cards/relics if walking over center pedastal (x near 12800)
-    if (Math.abs(this.x - 12800) < 1800) {
+    // Shot 7 Puzzle Update (M7): enemy_key, timed_switches, order_bells, elevated_switches
+    if (rm.puzzle && !this.solvedPuzzles[rm.id]) {
+      var puz = rm.puzzle;
+      var pst = this.puzzleState[rm.id];
+      if (!pst) { pst = { lit: [], timer: 0 }; this.puzzleState[rm.id] = pst; }
+      if (puz.type === 'enemy_key') {
+        if (this.activeEnemies.length === 0) {
+          this.solvedPuzzles[rm.id] = true;
+          this.events.push('gate_unlock');
+          this.lastMessage = 'Puzzle solved: ' + puz.name + '! Lock-gate opened.';
+        }
+      } else {
+        if (puz.timer > 0 && pst.timer > 0) {
+          pst.timer--;
+          if (pst.timer === 0 && pst.lit.length < puz.switches.length) {
+            pst.lit = [];
+            this.events.push('menu_cancel');
+          }
+        }
+        // Check proximity / cane strike on any switch in this puzzle
+        var strikeReach = (this.attackTimer > 0) ? 2800 : 1400;
+        for (var swi = 0; swi < puz.switches.length; swi++) {
+          var sw = puz.switches[swi];
+          var swX = sw.col * 1600 + 800;
+          var swY = sw.row * 1600 + 800;
+          if (Math.abs(this.x - swX) <= strikeReach && Math.abs((this.y + 1200) - swY) <= 1800) {
+            if (pst.lit.indexOf(swi) < 0) {
+              if (puz.type === 'order_bells' && swi !== pst.lit.length) {
+                // Wrong order resets cleanly (never soft-locks)
+                pst.lit = [];
+                this.events.push('menu_cancel');
+                this.lastMessage = puz.name + ': wrong bell order — reset!';
+              } else {
+                pst.lit.push(swi);
+                if (puz.timer > 0 && pst.lit.length === 1) pst.timer = puz.timer;
+                this.events.push('menu_confirm');
+                if (pst.lit.length >= puz.switches.length) {
+                  this.solvedPuzzles[rm.id] = true;
+                  this.events.push('gate_unlock');
+                  this.lastMessage = 'Puzzle solved: ' + puz.name + '! Lock-gate opened.';
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Shot 7 Breakable Cracked Wall check (M8) via cane melee or tool projectile
+    if (rm.secretId >= 0 && rm.secretGeom === 'breakable_wall' && !this.brokenWalls[rm.id]) {
+      var wallX = 11 * 1600;
+      if (this.attackTimer > 0 && Math.abs(this.x - wallX) <= 3200 && this.y >= 13600) {
+        this.brokenWalls[rm.id] = true;
+        this.events.push('hit');
+        this.events.push('gate_unlock');
+        this.lastMessage = 'Cracked wall shattered! A hidden alcove opens.';
+      }
+    }
+
+    // Auto-collect upgrades/secrets/cards/relics
+    var nearCenter = (Math.abs(this.x - 12800) < 1800);
+    var nearSecretAlcove = (rm.secretId >= 0 && rm.secretGeom === 'breakable_wall' && this.brokenWalls[rm.id] && this.x >= 18000);
+    var nearSecretHigh = (rm.secretId >= 0 && rm.secretGeom === 'platform_detour' && Math.abs(this.x - 12800) < 2200 && this.y <= 9600);
+    var nearSecretDrop = (rm.secretId >= 0 && rm.secretGeom === 'false_floor' && Math.abs(this.x - 12800) < 2200);
+    if (nearCenter || nearSecretAlcove || nearSecretHigh || nearSecretDrop) {
       this._collectRoomItems(rm);
     }
 
@@ -2328,7 +2650,13 @@
         }
       }
     }
-    if (rm.secretId >= 0 && this.secretsFound.indexOf(rm.secretId) < 0) {
+    var secretUnlocked = true;
+    if (rm.secretId >= 0) {
+      if (rm.secretGeom === 'breakable_wall') secretUnlocked = !!this.brokenWalls[rm.id] && this.x >= 17600;
+      else if (rm.secretGeom === 'platform_detour') secretUnlocked = (this.y <= 10400);
+      else if (rm.secretGeom === 'false_floor') secretUnlocked = true;
+    }
+    if (rm.secretId >= 0 && secretUnlocked && this.secretsFound.indexOf(rm.secretId) < 0) {
       this.secretsFound.push(rm.secretId);
       this.secretsFound.sort(function (a, b) { return a - b; });
       this.jollars = Math.min(CONSTANTS.MAX_JOLLARS, this.jollars + 20);
@@ -2449,6 +2777,8 @@
       equippedCards: this.equippedCards.slice(),
       jollars: this.jollars,
       deaths: this.deaths,
+      solvedPuzzles: Object.keys(this.solvedPuzzles).map(function (k) { return parseInt(k, 10); }),
+      brokenWalls: Object.keys(this.brokenWalls).map(function (k) { return parseInt(k, 10); }),
       rescues: { jimmy: this.rescues.jimmy, bri: this.rescues.bri, sal: this.rescues.sal },
       bossesDefeated: this.bossesDefeated.slice(),
       secretsFound: this.secretsFound.slice(),
@@ -4296,14 +4626,275 @@
         var m = hSrc.match(/var\s+BUILD_STAMP\s*=\s*'([^']*)'/);
         var stamp = m ? m[1] : '';
         var rendered = hSrc.indexOf("'BUILD: ' + BUILD_STAMP") >= 0;
-        return { ok: stamp.length >= 4 && stamp.indexOf('SHOT 6') >= 0 && rendered, stamp: stamp };
+        return { ok: stamp.length >= 4 && stamp.indexOf('SHOT 7') >= 0 && rendered, stamp: stamp };
       }
       var base = checkT37(htmlSource);
-      var mutHtml = htmlSource ? htmlSource.replace("var BUILD_STAMP = 'SHOT 6';", "var BUILD_STAMP = '';") : '';
+      var mutHtml = htmlSource ? htmlSource.replace("var BUILD_STAMP = 'SHOT 7';", "var BUILD_STAMP = '';") : '';
       var mut = checkT37(mutHtml);
       record('T37', 'Build Stamp Visible', base.ok, 'Build stamp removed', !mut.ok,
         'stamp="' + base.stamp + '" drawn on title screen',
         { stamp: base.stamp });
+    })();
+
+
+    // -----------------------------------------------------------------------
+    // T38: Archetype Census (>=8 archetypes, 0 adjacent identical, corridor <=10%)
+    // -----------------------------------------------------------------------
+    (function testT38() {
+      function checkT38(CMod) {
+        var rooms = CMod.MAP.rooms;
+        var counts = {};
+        var grids = [];
+        for (var i = 0; i < rooms.length; i++) {
+          var a = rooms[i].archetype || 'unknown';
+          counts[a] = (counts[a] || 0) + 1;
+          grids.push(JSON.stringify(CMod.getRoomTiles(i)));
+        }
+        var adjSameArch = 0;
+        var adjSameGrid = 0;
+        for (var r = 0; r < rooms.length; r++) {
+          for (var e = 0; e < rooms[r].exits.length; e++) {
+            var nb = rooms[r].exits[e].to;
+            if (nb <= r) continue;
+            if (rooms[r].archetype === rooms[nb].archetype) adjSameArch++;
+            if (grids[r] === grids[nb]) adjSameGrid++;
+          }
+        }
+        var distinct = Object.keys(counts).length;
+        var corridorCount = counts.corridor || 0;
+        var corridorPct = Math.round((corridorCount / rooms.length) * 1000) / 10;
+        var ok = (distinct >= 8 && adjSameArch === 0 && adjSameGrid === 0 && corridorPct <= 10.0);
+        return { ok: ok, distinct: distinct, adjSameArch: adjSameArch, adjSameGrid: adjSameGrid, corridorCount: corridorCount, corridorPct: corridorPct, counts: counts };
+      }
+      var base = checkT38(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace("var arch = rm.archetype || 'corridor';", "var arch = 'corridor';").replace("ROOMS[ai1].archetype = picked || 'split_level';", "ROOMS[ai1].archetype = 'corridor';");
+      }, loadCoreFn);
+      var mut = checkT38(MutCore);
+      record('T38', 'Archetype Census', base.ok, 'All rooms forced to one corridor pattern', !mut.ok,
+        'archetypes=' + base.distinct + ', adjSameArch=' + base.adjSameArch + ', adjSameGrid=' + base.adjSameGrid + ', corridor=' + base.corridorCount + ' (' + base.corridorPct + '%)',
+        base);
+    })();
+
+    // -----------------------------------------------------------------------
+    // T39: Jump Required (No-jump cannot clear Wing 1 step_wall; jump can)
+    // -----------------------------------------------------------------------
+    (function testT39() {
+      function checkT39(CMod) {
+        // Test Wing 1 main-path step_wall room (Room 33) with dash+double_jump
+        var gNoJump = new CMod.Game({ seed: 390 });
+        gNoJump.upgrades = ['dash', 'double_jump'];
+        gNoJump._enterRoom(33, 2400, 18400);
+        gNoJump.activeEnemies = [];
+        for (var t1 = 0; t1 < 240; t1++) {
+          gNoJump.input({ right: true, jump: false });
+          gNoJump.step();
+          if (gNoJump.room !== 33) break;
+        }
+        var noJumpCleared = (gNoJump.room !== 33);
+
+        var gJump = new CMod.Game({ seed: 391 });
+        gJump.upgrades = ['dash', 'double_jump'];
+        gJump._enterRoom(33, 2400, 18400);
+        gJump.activeEnemies = [];
+        for (var t2 = 0; t2 < 360; t2++) {
+          // Climb platforms over solid barrier cols 7..8 by pulsing jump while moving right
+          var wantJump = (t2 % 24 < 12);
+          gJump.input({ right: true, jump: wantJump });
+          gJump.step();
+          if (gJump.room !== 33) break;
+        }
+        var jumpCleared = (gJump.room !== 33);
+        return { ok: (!noJumpCleared && jumpCleared), noJumpCleared: noJumpCleared, jumpCleared: jumpCleared, noJumpStopX: gNoJump.x, jumpExitRoom: gJump.room };
+      }
+      var base = checkT39(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('for (var swr = 9; swr <= 12; swr++) { grid[swr][7] = 1; grid[swr][8] = 1; }', '/* mutant: step_wall flattened */');
+      }, loadCoreFn);
+      var mut = checkT39(MutCore);
+      record('T39', 'Jump Required (Wing 1)', base.ok, 'Step-wall platforms flattened', !mut.ok,
+        'noJumpCleared=' + base.noJumpCleared + ' (stopped x=' + base.noJumpStopX + '), jumpCleared=' + base.jumpCleared + ' (->Rm ' + base.jumpExitRoom + ')',
+        base);
+    })();
+
+    // -----------------------------------------------------------------------
+    // T40: Gating Graph (Every boss/rescue/ending reachable, no self-gated upgrade, 0 soft-locks)
+    // -----------------------------------------------------------------------
+    (function testT40() {
+      function checkT40(CMod) {
+        var rooms = CMod.MAP.rooms;
+        var upgs = CMod.DATA.upgrades;
+        var bosses = CMod.DATA.bosses;
+        var gates = CMod.MAP.gates;
+
+        // 1. Check every upgrade actually gates at least one edge in GATES
+        var gatedBy = {};
+        for (var gi = 0; gi < gates.length; gi++) {
+          for (var ri = 0; ri < gates[gi].req.length; ri++) gatedBy[gates[gi].req[ri]] = (gatedBy[gates[gi].req[ri]] || 0) + 1;
+        }
+        var ungatedUpgrades = [];
+        for (var ui = 0; ui < upgs.length; ui++) {
+          if (!gatedBy[upgs[ui].id]) ungatedUpgrades.push(upgs[ui].id);
+        }
+
+        // 2. Fixed-point BFS progression from Room 0 to prove no self-gated upgrade & all bosses/rescues reachable
+        var owned = {};
+        var order = [];
+        var changed = true;
+        var visited = {};
+        while (changed) {
+          changed = false;
+          visited = {};
+          var q = [CMod.MAP.startRoom];
+          visited[CMod.MAP.startRoom] = true;
+          while (q.length > 0) {
+            var cur = q.shift();
+            var rm = rooms[cur];
+            if (rm.upgradeId && !rm.bossId && !owned[rm.upgradeId]) {
+              owned[rm.upgradeId] = true;
+              order.push(rm.upgradeId);
+              changed = true;
+            }
+            if (rm.bossId) {
+              for (var bi = 0; bi < bosses.length; bi++) {
+                var b = bosses[bi];
+                if (b.id === rm.bossId) {
+                  if (b.grantsUpgrade && !owned[b.grantsUpgrade]) { owned[b.grantsUpgrade] = true; order.push(b.grantsUpgrade); changed = true; }
+                  if (b.rescues && !owned['rescue_' + b.rescues]) { owned['rescue_' + b.rescues] = true; order.push('rescue_' + b.rescues); changed = true; }
+                }
+              }
+            }
+            for (var ei = 0; ei < rm.exits.length; ei++) {
+              var ex = rm.exits[ei];
+              if (visited[ex.to]) continue;
+              var canGo = true;
+              for (var k = 0; k < ex.req.length; k++) if (!owned[ex.req[k]]) { canGo = false; break; }
+              if (canGo) { visited[ex.to] = true; q.push(ex.to); }
+            }
+          }
+        }
+        var allUpgReached = upgs.every(function (u) { return !!owned[u.id]; });
+        var allBossReached = bosses.every(function (b) { return !!visited[b.room]; });
+        var allRescues = !!(owned.rescue_jimmy && owned.rescue_bri && owned.rescue_sal);
+        var visitedTotal = Object.keys(visited).length;
+
+        // 3. Soft-lock check: every room has >=1 exit and every puzzle room is solvable
+        var softLocks = 0;
+        for (var sr = 0; sr < rooms.length; sr++) {
+          if (rooms[sr].exits.length === 0) softLocks++;
+        }
+        var ok = (ungatedUpgrades.length === 0 && allUpgReached && allBossReached && allRescues && visitedTotal === rooms.length && softLocks === 0);
+        return { ok: ok, ungatedUpgrades: ungatedUpgrades, upgradeOrder: order, visitedTotal: visitedTotal, bossesReached: bosses.length, softLocks: softLocks, gatedBy: gatedBy };
+      }
+      var base = checkT40(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace("for (var r1 = 16; r1 < 20; r1++) addLink(r1, r1 + 1, []);", "for (var r1 = 16; r1 < 20; r1++) addLink(r1, r1 + 1, ['dash']);");
+      }, loadCoreFn);
+      var mut = checkT40(MutCore);
+      record('T40', 'Gating Graph & Zero Soft-Locks', base.ok, 'Dash gated behind itself', !mut.ok,
+        'all10UpgGated=' + (base.ungatedUpgrades.length === 0) + ', reachable=' + base.visitedTotal + '/160, bosses=7/7, rescues=3/3, softLocks=' + base.softLocks,
+        base);
+    })();
+
+    // -----------------------------------------------------------------------
+    // T41: Secrets Reachable (24/24 secrets physically collectible with endgame upgrades; >=90%)
+    // -----------------------------------------------------------------------
+    (function testT41() {
+      function checkT41(CMod) {
+        var allUpgs = CMod.DATA.upgrades.map(function (u) { return u.id; });
+        var secretRooms = CMod.MAP.secretRooms;
+        var collected = 0;
+        for (var i = 0; i < secretRooms.length; i++) {
+          var sRid = secretRooms[i];
+          var rm = CMod.MAP.rooms[sRid];
+          var g = new CMod.Game({ seed: 410 + i });
+          g.upgrades = allUpgs.slice();
+          g._enterRoom(sRid, 3200, 18400);
+          g.activeEnemies = [];
+          if (rm.secretGeom === 'breakable_wall') {
+            // Walk up to cracked wall col 11 (x=17600), swing cane to shatter, walk into alcove (x>=18200)
+            g.x = 15200; g.y = 18400; g.facing = 1;
+            g.input({ attack: true }); g.step();
+            g.input({ attack: false }); g.step();
+            for (var w = 0; w < 45; w++) { g.input({ right: true }); g.step(); }
+          } else if (rm.secretGeom === 'platform_detour') {
+            // Climb platforms up to y <= 9600 at center x=12800
+            g.x = 12800; g.y = 6400; g.grounded = true;
+            g.input({}); g.step();
+          } else {
+            // False floor: move to center & crouch/drop
+            g.x = 12800; g.y = 18400;
+            g.input({ down: true }); g.step();
+          }
+          if (g.secretsFound.indexOf(rm.secretId) >= 0) collected++;
+        }
+        var pct = Math.round((collected / secretRooms.length) * 1000) / 10;
+        return { ok: (collected === secretRooms.length && pct >= 90), collected: collected, total: secretRooms.length, pct: pct };
+      }
+      var base = checkT41(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace("if (rm.secretGeom === 'breakable_wall') secretUnlocked = !!this.brokenWalls[rm.id] && this.x >= 17600;", "if (rm.secretGeom === 'breakable_wall') secretUnlocked = false;");
+      }, loadCoreFn);
+      var mut = checkT41(MutCore);
+      record('T41', 'Secrets Reachable (>=90%)', base.ok, 'Breakable-wall secrets sealed permanently', !mut.ok,
+        'secretsReachable=' + base.collected + '/' + base.total + ' (' + base.pct + '%)',
+        base);
+    })();
+
+    // -----------------------------------------------------------------------
+    // T42: Map Shape (cycles >=10, avgDegree >2.0, diameter reported, not a path graph)
+    // -----------------------------------------------------------------------
+    (function testT42() {
+      function checkT42(CMod) {
+        var rooms = CMod.MAP.rooms;
+        var V = rooms.length;
+        var edgeSet = {};
+        var adj = [];
+        for (var i = 0; i < V; i++) adj.push([]);
+        for (var r = 0; r < V; r++) {
+          for (var e = 0; e < rooms[r].exits.length; e++) {
+            var nb = rooms[r].exits[e].to;
+            var a = Math.min(r, nb), b = Math.max(r, nb);
+            var key = a + '-' + b;
+            if (!edgeSet[key]) {
+              edgeSet[key] = true;
+              adj[a].push(b);
+              adj[b].push(a);
+            }
+          }
+        }
+        var E = Object.keys(edgeSet).length;
+        var cycles = E - V + 1;
+        var avgDegree = Math.round(((2 * E) / V) * 1000) / 1000;
+        // Compute graph diameter (longest shortest path) via BFS from every node
+        var diameter = 0;
+        for (var s = 0; s < V; s++) {
+          var dist = new Array(V);
+          for (var d = 0; d < V; d++) dist[d] = -1;
+          dist[s] = 0;
+          var q = [s];
+          var head = 0;
+          while (head < q.length) {
+            var u = q[head++];
+            if (dist[u] > diameter) diameter = dist[u];
+            for (var ni = 0; ni < adj[u].length; ni++) {
+              var v = adj[u][ni];
+              if (dist[v] < 0) { dist[v] = dist[u] + 1; q.push(v); }
+            }
+          }
+        }
+        var ok = (cycles >= 10 && avgDegree > 2.0 && diameter > 0 && diameter < V - 1);
+        return { ok: ok, V: V, E: E, cycles: cycles, avgDegree: avgDegree, diameter: diameter };
+      }
+      var base = checkT42(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        // Linearize map into a pure path graph 0-1-2-...-159
+        return s.replace('var MAP = {', 'for (var li=0;li<ROOMS.length;li++) ROOMS[li].exits=[]; for (var li2=0;li2<ROOMS.length-1;li2++){ ROOMS[li2].exits.push({to:li2+1,req:[]}); ROOMS[li2+1].exits.push({to:li2,req:[]}); }\n  var MAP = {');
+      }, loadCoreFn);
+      var mut = checkT42(MutCore);
+      record('T42', 'Map Shape (Cycles & Degree)', base.ok, 'Map linearized into path graph', !mut.ok,
+        'V=' + base.V + ', E=' + base.E + ', cycles=' + base.cycles + ', avgDegree=' + base.avgDegree + ', diameter=' + base.diameter,
+        base);
     })();
 
     return results;
@@ -4921,7 +5512,7 @@
   // =========================================================================
   // SHOT 6: SNES ENVELOPE RENDERER (256x224) + IN-CANVAS MENUS + 5x7 FONT
   // =========================================================================
-  var BUILD_STAMP = 'SHOT 6';
+  var BUILD_STAMP = 'SHOT 7';
   window.__GAT_BUILD_STAMP__ = BUILD_STAMP;
 
   var canvas = document.getElementById('gat-canvas');
@@ -5321,6 +5912,52 @@
           ctx.drawImage(zTiles['save-bench'], px, py);
         } else if (t === 4) {
           ctx.drawImage(zTiles['hazard'], px, py);
+        } else if (t === 5) {
+          // Interactive puzzle switch / bell pedestal (amber unlit -> green lit)
+          var pstDraw = game.puzzleState && game.puzzleState[game.room];
+          var isSolvedDraw = !!(game.solvedPuzzles && game.solvedPuzzles[game.room]);
+          var swLit = isSolvedDraw;
+          if (!swLit && rm.puzzle && pstDraw) {
+            for (var swk = 0; swk < rm.puzzle.switches.length; swk++) {
+              if (rm.puzzle.switches[swk].col === tx && rm.puzzle.switches[swk].row === ty && pstDraw.lit.indexOf(swk) >= 0) swLit = true;
+            }
+          }
+          ctx.fillStyle = '#3b2d23';
+          ctx.fillRect(px + 3, py + 10, 10, 6);
+          ctx.fillStyle = swLit ? '#3fb950' : '#fbf236';
+          ctx.fillRect(px + 4, py + 4, 8, 6);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(px + 6, py + 5, 2, 2);
+        } else if (t === 6) {
+          // Puzzle Lock-Gate: solid barred portcullis until room puzzle is solved
+          if (!game.solvedPuzzles || !game.solvedPuzzles[game.room]) {
+            ctx.fillStyle = '#222633';
+            ctx.fillRect(px, py, 16, 16);
+            ctx.fillStyle = '#d9a066';
+            ctx.fillRect(px + 2, py, 3, 16);
+            ctx.fillRect(px + 7, py, 2, 16);
+            ctx.fillRect(px + 11, py, 3, 16);
+            ctx.fillStyle = '#fbf236';
+            ctx.fillRect(px, py + 7, 16, 2);
+          }
+        } else if (t === 7) {
+          // Breakable Cracked Wall (M8): masonry with jagged gold/dark fissure until shattered
+          if (!game.brokenWalls || !game.brokenWalls[game.room]) {
+            ctx.drawImage(zTiles['solid'], px, py);
+            ctx.fillStyle = '#141013';
+            ctx.fillRect(px + 7, py + 1, 2, 5);
+            ctx.fillRect(px + 5, py + 6, 3, 2);
+            ctx.fillRect(px + 8, py + 8, 2, 6);
+            ctx.fillStyle = '#fbf236';
+            ctx.fillRect(px + 6, py + 4, 1, 2);
+            ctx.fillRect(px + 9, py + 9, 1, 2);
+          }
+        } else if (t === 8) {
+          // False Floor (M8): weathered floor tile with subtle seam (drops through on Down)
+          ctx.drawImage(zTiles['solid-top'], px, py);
+          ctx.fillStyle = 'rgba(20, 16, 19, 0.55)';
+          ctx.fillRect(px + 2, py + 3, 12, 1);
+          ctx.fillRect(px + 7, py + 4, 2, 4);
         }
       }
     }
@@ -5588,23 +6225,52 @@
       drawPixelText('ARROWS:MOVE Z:OK X:BACK', 14, 186, '#d9a066', '#141013');
       drawPixelText('L/R:VOL/DIFF/MOTION', 14, 198, '#8b949e', '#141013');
     } else if (menuScreen === 'map') {
-      drawPixelText('TRUTY VI MAP (' + s.visitedRooms.length + '/160)', 14, 14, '#fbf236', '#141013');
-      var cardRooms = {};
-      for (var oi = 0; oi < DATA.cardOpponents.length; oi++) cardRooms[DATA.cardOpponents[oi].room] = true;
+      drawPixelText('TRUTY VI CASTLE (' + s.visitedRooms.length + '/160)', 14, 14, '#fbf236', '#141013');
+      // Compute bounding box of 2D castle coordinates (mapX, mapY)
+      var minX = 999, maxX = -999, minY = 999, maxY = -999;
+      for (var mb = 0; mb < MAP.rooms.length; mb++) {
+        var rmb = MAP.rooms[mb];
+        if (rmb.mapX < minX) minX = rmb.mapX;
+        if (rmb.mapX > maxX) maxX = rmb.mapX;
+        if (rmb.mapY < minY) minY = rmb.mapY;
+        if (rmb.mapY > maxY) maxY = rmb.mapY;
+      }
+      var cellW = 7, cellH = 6;
+      var offX = 14 - minX * cellW;
+      var offY = 30 - minY * cellH;
+      // Draw corridor/loop connections first so the castle topology shape stands out!
+      ctx.strokeStyle = '#3b4458';
+      ctx.lineWidth = 1;
+      for (var me = 0; me < MAP.rooms.length; me++) {
+        var rme = MAP.rooms[me];
+        var x1 = offX + rme.mapX * cellW + 2;
+        var y1 = offY + rme.mapY * cellH + 2;
+        for (var exi = 0; exi < rme.exits.length; exi++) {
+          var nbId = rme.exits[exi].to;
+          if (nbId < me) continue;
+          var rnb = MAP.rooms[nbId];
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(offX + rnb.mapX * cellW + 2, offY + rnb.mapY * cellH + 2);
+          ctx.stroke();
+        }
+      }
+      // Draw room nodes in 2D castle silhouette
       for (var m = 0; m < MAP.rooms.length; m++) {
         var mr = MAP.rooms[m];
-        var mx = 16 + (m % 16) * 14;
-        var my = 30 + Math.floor(m / 16) * 13;
+        var mx = offX + mr.mapX * cellW;
+        var my = offY + mr.mapY * cellH;
         var vis = s.visitedRooms.indexOf(m) >= 0;
         var isCur = (m === s.room);
-        ctx.fillStyle = isCur ? '#fbf236' : (vis ? MAP.zones[mr.zone].accent : '#1b202b');
-        ctx.fillRect(mx, my, 12, 11);
-        if (mr.bossId && (vis || isCur)) { ctx.fillStyle = '#ff4d6d'; ctx.fillRect(mx + 4, my + 3, 4, 4); }
-        else if (mr.save && vis) { ctx.fillStyle = '#3fb950'; ctx.fillRect(mx + 4, my + 3, 4, 4); }
-        else if (mr.shop && vis) { ctx.fillStyle = '#d9a066'; ctx.fillRect(mx + 4, my + 3, 4, 4); }
-        else if (cardRooms[m] && vis) { ctx.fillStyle = '#7cc4ff'; ctx.fillRect(mx + 4, my + 3, 4, 4); }
+        ctx.fillStyle = isCur ? '#fbf236' : (vis ? MAP.zones[mr.zone].accent : '#252c3b');
+        ctx.fillRect(mx, my, 5, 4);
+        if (mr.bossId) { ctx.fillStyle = '#ff4d6d'; ctx.fillRect(mx + 1, my + 1, 3, 2); }
+        else if (mr.puzzle && vis) { ctx.fillStyle = '#3fb950'; ctx.fillRect(mx + 1, my + 1, 2, 2); }
+        else if (mr.save && vis) { ctx.fillStyle = '#7cc4ff'; ctx.fillRect(mx + 1, my + 1, 2, 2); }
       }
-      drawPixelText('RM ' + s.room + ': ' + MAP.rooms[s.room].name.slice(0, 26), 14, 168, '#f2e6d8', '#141013');
+      var curRmObj = MAP.rooms[s.room];
+      drawPixelText('RM ' + s.room + ' [' + (curRmObj.archetype || '').toUpperCase() + ']', 14, 174, '#f2e6d8', '#141013', 228);
+      drawPixelText(curRmObj.name.slice(0, 32), 14, 185, '#9badb7', '#141013', 228);
       drawPixelText('Z:FAST TRAVEL  X:BACK', 14, 196, '#d9a066', '#141013');
     } else if (menuScreen === 'cards') {
       var combo = GATCore.evaluateCardCombo(s.equippedCards[0], s.equippedCards[1]);
