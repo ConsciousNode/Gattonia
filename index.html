@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  GATTONIA — A Complete Metroidvania in One HTML File (Shot 5: Playability, Collision, Enemies & Crisp Typography)
+  GATTONIA — A Complete Metroidvania in One HTML File (Shot 6: SNES Envelope — No Frame)
   ConsciousNode SoftWorks ("Xinu") — MIT License.
   Zero external dependencies. Works completely offline.
 -->
@@ -10,128 +10,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GATTONIA — Truty Vi</title>
 <style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; padding: 8px 12px;
-    background: #0d1117; color: #e6edf3;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
-  }
-  header { text-align: center; }
-  header h1 { margin: 0; font-size: 18px; letter-spacing: 3px; color: #d9a066; }
-  header p { margin: 2px 0 0; font-size: 12px; color: #b1bac4; }
-  #gat-hud-bar {
-    width: 768px; max-width: 96vw;
-    background: #161b22; border: 1px solid #30363d; border-bottom: none;
-    padding: 4px 8px; font-size: 12px; line-height: 1.35; color: #f2e6d8;
-    text-align: center; white-space: normal;
-  }
-  #viewport-wrap {
-    border: 3px solid #8f563b; background: #000;
-    box-shadow: 0 0 24px rgba(0,0,0,0.8);
-    line-height: 0;
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   #gat-canvas {
-    width: 768px; height: 672px; /* exact 3x integer scale of 256x224 */
+    display: block;
+    background: #000;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
-    display: block;
     cursor: pointer;
+    outline: none;
   }
-  @media (max-height: 860px), (max-width: 820px) {
-    #gat-canvas { width: 512px; height: 448px; } /* exact 2x integer scale for 1280x720 / 1366x768 laptops */
-    #gat-hud-bar, #gat-status, .toolbar { width: 512px; }
-  }
-  #gat-status {
-    width: 768px; max-width: 96vw; min-height: 32px;
-    background: #161b22; border: 1px solid #30363d; border-left: 4px solid #d9a066;
-    padding: 6px 10px; font-size: 13px; color: #f2e6d8;
-  }
-  .toolbar {
-    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
-    width: 768px; max-width: 96vw;
-  }
-  button, select {
-    background: #21262d; color: #e6edf3; border: 1px solid #30363d;
-    padding: 5px 10px; font-family: inherit; font-size: 12px; cursor: pointer;
-  }
-  button:hover { background: #30363d; border-color: #d9a066; }
-  button.active { background: #8f563b; color: #fff; }
-  label.ctrl-lbl { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 0 4px; }
-  #gat-modal {
-    display: none; position: fixed; inset: 0;
-    background: rgba(5, 7, 11, 0.85);
-    align-items: center; justify-content: center; z-index: 50;
-  }
-  #gat-modal-card {
-    background: #161b22; border: 2px solid #d9a066;
-    width: 720px; max-width: 94vw; max-height: 84vh;
-    display: flex; flex-direction: column;
-  }
-  #gat-modal-hdr {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 8px 12px; background: #21262d; border-bottom: 1px solid #30363d;
-  }
-  #gat-modal-body { padding: 12px; overflow: auto; font-size: 12px; }
-  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
-  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .map-grid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; }
-  .map-cell { height: 18px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #000; font-weight: bold; }
-  .card-list { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow: auto; }
-  .card-item { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px; background: #0d1117; border: 1px solid #30363d; }
-  .triad-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 360px; margin: 10px auto; }
-  .triad-cell { height: 74px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid #30363d; cursor: pointer; font-size: 10px; text-align: center; }
-  .triad-cell.player { background: rgba(31,77,54,0.88); border-color: #3fb950; }
-  .triad-cell.ai { background: rgba(90,30,36,0.88); border-color: #f85149; }
-  .triad-cell.empty { background: rgba(13,17,23,0.65); }
-  .pw-grid { display: grid; grid-template-columns: repeat(12, 18px); gap: 2px; margin: 8px 0; }
-  .pw-cell { width: 18px; height: 18px; line-height: 0; }
-  table { width: 100%; border-collapse: collapse; font-size: 11px; }
-  th, td { border: 1px solid #30363d; padding: 4px 6px; text-align: left; }
-  th { background: #21262d; }
 </style>
 </head>
 <body>
-  <header>
-    <h1>GATTONIA</h1>
-    <p>Fortress Truty Vi — Arrows: Move/Arch | Z: Jump | X: Cane | C: Tool | V: Summon | E: Interact | Esc: Pause</p>
-  </header>
-
-  <div id="gat-hud-bar">GATTONIA — Fortress Truty Vi | Press Any Key or Click to Begin</div>
-  <div id="viewport-wrap">
-    <canvas id="gat-canvas" width="256" height="224"></canvas>
-  </div>
-
-  <div id="gat-status">Year 20XX. Giuseppe Neko picks the brass earpiece back up. Truty Vi awaits.</div>
-
-  <div class="toolbar">
-    <button id="btn-pause">Pause / Saves</button>
-    <button id="btn-map">Map</button>
-    <button id="btn-cards">Cards</button>
-    <button id="btn-shop">Shop</button>
-    <button id="btn-triad">Card Table</button>
-    <button id="btn-pw">Password</button>
-    <button id="btn-ctrl">Controls</button>
-    <button id="btn-mute">Mute</button>
-    <label class="ctrl-lbl">Vol <input id="vol-slider" type="range" min="0" max="1" step="0.05" value="0.35" style="width:64px"></label>
-    <select id="sel-diff" aria-label="Difficulty">
-      <option value="story">Story</option>
-      <option value="standard" selected>Standard</option>
-      <option value="punishment">Punishment</option>
-    </select>
-    <label class="ctrl-lbl"><input id="chk-motion" type="checkbox"> Reduced Motion</label>
-    <button id="btn-verify">Verify</button>
-  </div>
-
-  <div id="gat-modal">
-    <div id="gat-modal-card">
-      <div id="gat-modal-hdr">
-        <strong id="gat-modal-title">Menu</strong>
-        <button id="gat-modal-close">Close</button>
-      </div>
-      <div id="gat-modal-body"></div>
-    </div>
-  </div>
+  <canvas id="gat-canvas" width="256" height="224" tabindex="0"></canvas>
 
 <script id="gat-core">
 /* GATTONIA Core Engine — DOM-free, deterministic, fixed-tick 60 Hz simulation.
@@ -2361,6 +2262,7 @@
       }
     }
 
+    this._prevUp = inp.up;
     this._prevJump = inp.jump;
     this._prevAttack = inp.attack;
     this._prevTool = inp.tool;
@@ -4358,6 +4260,52 @@
         { zonesAlive: base.zonesAlive, unexcusedEmpty: base.unexcusedEmpty, respawnOk: base.respawnOk });
     })();
 
+
+    // -----------------------------------------------------------------------
+    // T34: No Frame (Zero Interactive HTML Controls Outside 256x224 Canvas)
+    // -----------------------------------------------------------------------
+    (function testT34() {
+      function checkT34(hSrc) {
+        if (!hSrc) return { ok: false, controlsOutside: -1, menuItems: 0 };
+        var bodyMatch = hSrc.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+        var bodyHtml = bodyMatch ? bodyMatch[1] : '';
+        var markupOnly = bodyHtml.replace(/<script[\s\S]*?<\/script>/gi, '');
+        var badMatches = markupOnly.match(/<(button|select|input|textarea|header|nav|a\b)/gi) || [];
+        var hasCanvas = /<canvas\s+id="gat-canvas"[^>]*width="256"[^>]*height="224"/i.test(markupOnly);
+        var reqItems = ['resume','map','cards','shop','card_table','password','saves','controls','audio','difficulty','motion','verify'];
+        var menuFound = 0;
+        for (var i = 0; i < reqItems.length; i++) {
+          if (hSrc.indexOf("id: '" + reqItems[i] + "'") >= 0) menuFound++;
+        }
+        return { ok: badMatches.length === 0 && hasCanvas && menuFound === reqItems.length, controlsOutside: badMatches.length, menuItems: menuFound };
+      }
+      var base = checkT34(htmlSource);
+      var mutHtml = htmlSource ? htmlSource.replace('</canvas>', '</canvas><button id="btn-frame-mutant">Pause</button>') : '';
+      var mut = checkT34(mutHtml);
+      record('T34', 'No Frame (SNES Envelope)', base.ok, 'Frame button re-added in body', !mut.ok,
+        'controlsOutside=' + base.controlsOutside + ', inCanvasMenuItems=' + base.menuItems + '/12',
+        { controlsOutside: base.controlsOutside, menuItems: base.menuItems });
+    })();
+
+    // -----------------------------------------------------------------------
+    // T37: Build Stamp Visible on Title Screen
+    // -----------------------------------------------------------------------
+    (function testT37() {
+      function checkT37(hSrc) {
+        if (!hSrc) return { ok: false, stamp: '' };
+        var m = hSrc.match(/var\s+BUILD_STAMP\s*=\s*'([^']*)'/);
+        var stamp = m ? m[1] : '';
+        var rendered = hSrc.indexOf("'BUILD: ' + BUILD_STAMP") >= 0;
+        return { ok: stamp.length >= 4 && stamp.indexOf('SHOT 6') >= 0 && rendered, stamp: stamp };
+      }
+      var base = checkT37(htmlSource);
+      var mutHtml = htmlSource ? htmlSource.replace("var BUILD_STAMP = 'SHOT 6';", "var BUILD_STAMP = '';") : '';
+      var mut = checkT37(mutHtml);
+      record('T37', 'Build Stamp Visible', base.ok, 'Build stamp removed', !mut.ok,
+        'stamp="' + base.stamp + '" drawn on title screen',
+        { stamp: base.stamp });
+    })();
+
     return results;
   }
 
@@ -4969,85 +4917,332 @@
     } catch (e) { setStatus('Failed to load Slot ' + (slotIdx + 1) + '.'); }
   }
 
+
   // =========================================================================
-  // RENDERER (256x224 Logical Canvas — 100% Embedded Assets M5-M9)
+  // SHOT 6: SNES ENVELOPE RENDERER (256x224) + IN-CANVAS MENUS + 5x7 FONT
   // =========================================================================
+  var BUILD_STAMP = 'SHOT 6';
+  window.__GAT_BUILD_STAMP__ = BUILD_STAMP;
+
   var canvas = document.getElementById('gat-canvas');
   var ctx = canvas.getContext('2d');
-  // =========================================================================
-  // CRISP 4x5 PIXEL BITMAP FONT (Zero subpixel antialiasing / zero garbling)
-  // =========================================================================
+
+  // M5: Fit canvas whole inside viewport with exact integer scale, letterboxed on black
+  function fitCanvasToViewport() {
+    var vw = window.innerWidth || 256;
+    var vh = window.innerHeight || 224;
+    var s = Math.floor(Math.min(vw / C.LOGICAL_W, vh / C.LOGICAL_H));
+    if (s >= 1) {
+      canvas.style.width = (C.LOGICAL_W * s) + 'px';
+      canvas.style.height = (C.LOGICAL_H * s) + 'px';
+    } else {
+      var ratio = Math.min(vw / C.LOGICAL_W, vh / C.LOGICAL_H);
+      canvas.style.width = Math.max(1, Math.floor(C.LOGICAL_W * ratio)) + 'px';
+      canvas.style.height = Math.max(1, Math.floor(C.LOGICAL_H * ratio)) + 'px';
+    }
+  }
+  fitCanvasToViewport();
+  window.addEventListener('resize', fitCanvasToViewport);
+
+  // M6: Crisp SNES 5x7 Pixel Bitmap Font (6px pitch, 8px line height — legible at 2x/3x/4x)
   var PX_FONT = {
-    'A':['0110','1001','1111','1001','1001'], 'B':['1110','1001','1110','1001','1110'],
-    'C':['0111','1000','1000','1000','0111'], 'D':['1110','1001','1001','1001','1110'],
-    'E':['1111','1000','1110','1000','1111'], 'F':['1111','1000','1110','1000','1000'],
-    'G':['0111','1000','1011','1001','0111'], 'H':['1001','1001','1111','1001','1001'],
-    'I':['1110','0100','0100','0100','1110'], 'J':['0011','0001','0001','1001','0110'],
-    'K':['1001','1010','1100','1010','1001'], 'L':['1000','1000','1000','1000','1111'],
-    'M':['1001','1111','1111','1001','1001'], 'N':['1001','1101','1111','1011','1001'],
-    'O':['0110','1001','1001','1001','0110'], 'P':['1110','1001','1110','1000','1000'],
-    'Q':['0110','1001','1001','1011','0111'], 'R':['1110','1001','1110','1010','1001'],
-    'S':['0111','1000','0110','0001','1110'], 'T':['1111','0100','0100','0100','0100'],
-    'U':['1001','1001','1001','1001','0110'], 'V':['1001','1001','1001','0110','0110'],
-    'W':['1001','1001','1111','1111','1001'], 'X':['1001','0110','0110','1001','1001'],
-    'Y':['1001','1001','0110','0100','0100'], 'Z':['1111','0010','0100','1000','1111'],
-    '0':['0110','1011','1101','1001','0110'], '1':['0100','1100','0100','0100','1110'],
-    '2':['1110','0001','0110','1000','1111'], '3':['1110','0001','0110','0001','1110'],
-    '4':['1001','1001','1111','0001','0001'], '5':['1111','1000','1110','0001','1110'],
-    '6':['0111','1000','1110','1001','0110'], '7':['1111','0001','0010','0100','0100'],
-    '8':['0110','1001','0110','1001','0110'], '9':['0110','1001','0111','0001','1110'],
-    ':':['0000','0100','0000','0100','0000'], '.':['0000','0000','0000','0000','0100'],
-    ',':['0000','0000','0000','0100','1000'], '-':['0000','0000','1110','0000','0000'],
-    '+':['0000','0100','1110','0100','0000'], '!':['0100','0100','0100','0000','0100'],
-    '?':['1110','0001','0110','0000','0100'], '/':['0001','0010','0100','1000','0000'],
-    '%':['1001','0010','0100','1001','0000'], '(' :['0010','0100','0100','0100','0010'],
-    ')':['0100','0010','0010','0010','0100'], "'":['0100','0100','0000','0000','0000'],
-    '#':['0101','1111','0101','1111','0101'], '&':['0110','1001','0110','1010','0101'], ' ':['0000','0000','0000','0000','0000']
+    'A':['01110','10001','10001','11111','10001','10001','10001'],
+    'B':['11110','10001','10001','11110','10001','10001','11110'],
+    'C':['01110','10001','10000','10000','10000','10001','01110'],
+    'D':['11110','10001','10001','10001','10001','10001','11110'],
+    'E':['11111','10000','10000','11110','10000','10000','11111'],
+    'F':['11111','10000','10000','11110','10000','10000','10000'],
+    'G':['01110','10001','10000','10111','10001','10001','01111'],
+    'H':['10001','10001','10001','11111','10001','10001','10001'],
+    'I':['01110','00100','00100','00100','00100','00100','01110'],
+    'J':['00111','00010','00010','00010','10010','10010','01100'],
+    'K':['10001','10010','10100','11000','10100','10010','10001'],
+    'L':['10000','10000','10000','10000','10000','10000','11111'],
+    'M':['10001','11011','10101','10101','10001','10001','10001'],
+    'N':['10001','11001','10101','10011','10001','10001','10001'],
+    'O':['01110','10001','10001','10001','10001','10001','01110'],
+    'P':['11110','10001','10001','11110','10000','10000','10000'],
+    'Q':['01110','10001','10001','10001','10101','10010','01101'],
+    'R':['11110','10001','10001','11110','10100','10010','10001'],
+    'S':['01111','10000','10000','01110','00001','00001','11110'],
+    'T':['11111','00100','00100','00100','00100','00100','00100'],
+    'U':['10001','10001','10001','10001','10001','10001','01110'],
+    'V':['10001','10001','10001','10001','10001','01010','00100'],
+    'W':['10001','10001','10001','10101','10101','11011','10001'],
+    'X':['10001','10001','01010','00100','01010','10001','10001'],
+    'Y':['10001','10001','01010','00100','00100','00100','00100'],
+    'Z':['11111','00001','00010','00100','01000','10000','11111'],
+    '0':['01110','10001','10011','10101','11001','10001','01110'],
+    '1':['00100','01100','00100','00100','00100','00100','01110'],
+    '2':['01110','10001','00001','00110','01000','10000','11111'],
+    '3':['11110','00001','00001','01110','00001','00001','11110'],
+    '4':['00010','00110','01010','10010','11111','00010','00010'],
+    '5':['11111','10000','11110','00001','00001','10001','01110'],
+    '6':['01110','10000','11110','10001','10001','10001','01110'],
+    '7':['11111','00001','00010','00100','01000','01000','01000'],
+    '8':['01110','10001','10001','01110','10001','10001','01110'],
+    '9':['01110','10001','10001','01111','00001','00010','01100'],
+    ':':['00000','00100','00100','00000','00100','00100','00000'],
+    '.':['00000','00000','00000','00000','00000','01100','01100'],
+    ',':['00000','00000','00000','00000','00100','00100','01000'],
+    '-':['00000','00000','00000','11111','00000','00000','00000'],
+    '+':['00000','00100','00100','11111','00100','00100','00000'],
+    '!':['00100','00100','00100','00100','00100','00000','00100'],
+    '?':['01110','10001','00010','00100','00100','00000','00100'],
+    '/':['00001','00010','00010','00100','01000','01000','10000'],
+    '%':['11001','11010','00010','00100','01000','01011','10011'],
+    '(':['00010','00100','01000','01000','01000','00100','00010'],
+    ')':['01000','00100','00010','00010','00010','00100','01000'],
+    '[':['01110','01000','01000','01000','01000','01000','01110'],
+    ']':['01110','00010','00010','00010','00010','00010','01110'],
+    "'":['00100','00100','01000','00000','00000','00000','00000'],
+    '"':['01010','01010','00000','00000','00000','00000','00000'],
+    '#':['01010','11111','01010','01010','11111','01010','00000'],
+    '&':['01100','10010','01100','10101','10010','10010','01101'],
+    '>':['10000','01000','00100','00010','00100','01000','10000'],
+    '<':['00010','00100','01000','10000','01000','00100','00010'],
+    '*':['00000','00100','10101','01110','10101','00100','00000'],
+    '_':['00000','00000','00000','00000','00000','00000','11111'],
+    '=':['00000','00000','11111','00000','11111','00000','00000'],
+    ' ':['00000','00000','00000','00000','00000','00000','00000']
   };
-  function drawPixelText(text, x, y, color, shadowColor) {
+
+  function drawPixelText(text, x, y, color, shadowColor, maxPx) {
     var s = String(text || '').toUpperCase();
     var ix = Math.floor(x), iy = Math.floor(y);
+    var limitX = maxPx ? (ix + maxPx - 5) : 251;
     for (var i = 0; i < s.length; i++) {
+      if (ix > limitX) break;
       var ch = s[i];
       if (ch === '\u2014' || ch === '\u2013') ch = '-';
       var g = PX_FONT[ch] || PX_FONT[' '];
       if (shadowColor) {
         ctx.fillStyle = shadowColor;
-        for (var r = 0; r < 5; r++) {
-          for (var c = 0; c < 4; c++) {
+        for (var r = 0; r < 7; r++) {
+          for (var c = 0; c < 5; c++) {
             if (g[r][c] === '1') ctx.fillRect(ix + c + 1, iy + r + 1, 1, 1);
           }
         }
       }
       ctx.fillStyle = color;
-      for (var r2 = 0; r2 < 5; r2++) {
-        for (var c2 = 0; c2 < 4; c2++) {
+      for (var r2 = 0; r2 < 7; r2++) {
+        for (var c2 = 0; c2 < 5; c2++) {
           if (g[r2][c2] === '1') ctx.fillRect(ix + c2, iy + r2, 1, 1);
         }
       }
-      ix += 5;
-      if (ix > 252) break;
+      ix += 6;
     }
   }
-  var floatingTexts = []; // { x, y, text, col, ttl }
-  var hudBarEl = document.getElementById('gat-hud-bar');
-  var lastHudBarText = '';
 
-  ctx.imageSmoothingEnabled = false;
+  function drawPixelTextWrap(text, x, y, maxChars, color, shadowColor, maxLines) {
+    var words = String(text || '').split(/\s+/);
+    var lines = [];
+    var cur = '';
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      if (!cur) cur = w;
+      else if (cur.length + 1 + w.length <= maxChars) cur += ' ' + w;
+      else { lines.push(cur); cur = w; }
+    }
+    if (cur) lines.push(cur);
+    var lim = maxLines ? Math.min(lines.length, maxLines) : lines.length;
+    for (var l = 0; l < lim; l++) {
+      drawPixelText(lines[l], x, y + l * 9, color, shadowColor);
+    }
+    return lim;
+  }
+
+  function drawBox(x, y, w, h, bg, border) {
+    ctx.fillStyle = bg || '#0b0e14';
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = border || '#d9a066';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  }
+
+  var floatingTexts = [];
+  var statusToast = 'Year 20XX. Giuseppe Neko picks the brass earpiece back up.';
+  var statusToastTimer = 260;
+
+  function setStatus(msg) {
+    statusToast = String(msg || '');
+    statusToastTimer = 260;
+  }
+
+  // =========================================================================
+  // IN-CANVAS SNES MENU STATE (M3, M4, T34, T36)
+  // =========================================================================
+  var PAUSE_ITEMS = [
+    { id: 'resume',     label: 'RESUME' },
+    { id: 'map',        label: 'MAP' },
+    { id: 'cards',      label: 'CARDS' },
+    { id: 'shop',       label: 'SHOP' },
+    { id: 'card_table', label: 'CARD TABLE' },
+    { id: 'password',   label: 'PASSWORD' },
+    { id: 'saves',      label: 'SAVES' },
+    { id: 'controls',   label: 'CONTROLS' },
+    { id: 'audio',      label: 'AUDIO' },
+    { id: 'difficulty', label: 'DIFFICULTY' },
+    { id: 'motion',     label: 'REDUCED MOTION' },
+    { id: 'verify',     label: 'VERIFY' }
+  ];
+  var CONTROL_KEYS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'tool', 'summon', 'interact', 'pause'];
+  var DIFF_ORDER = ['story', 'standard', 'punishment'];
+
+  var menuOpen = false;
+  var menuScreen = 'main'; // 'main' | 'map' | 'cards' | 'shop' | 'card_table' | 'password' | 'saves' | 'controls' | 'verify'
+  var menuCursor = 0;
+  var subCursor = 0;
+  var triadCellCursor = 4;
+  var triadHandIdx = 0;
+  var pwInputMode = false;
+  var pwInputBuf = '';
+  var verifyResultsCache = null;
+  var verifyScroll = 0;
+  var lastShopBuyOk = false;
+  var triadPlayedMove = false;
+  var visitedMenuScreens = [];
+
+  function recordMenuVisit(id) {
+    if (visitedMenuScreens.indexOf(id) < 0) visitedMenuScreens.push(id);
+  }
+
+  function openMenu(screen) {
+    menuOpen = true;
+    paused = true;
+    menuScreen = screen || 'main';
+    subCursor = 0;
+    pwInputMode = false;
+    remappingAction = null;
+    recordMenuVisit(menuScreen);
+    if (menuScreen === 'main') {
+      activeOverlay = 'Pause — Giuseppe Neko';
+      AudioEngine.stopSong();
+    } else if (menuScreen === 'shop') {
+      activeOverlay = 'Tenderloin Emporium';
+    } else if (menuScreen === 'card_table') {
+      activeOverlay = 'Joker vs. Joker Card Table';
+      initTriadMatch(false);
+    } else if (menuScreen === 'verify') {
+      activeOverlay = 'Verify Suite';
+      runInCanvasVerify();
+    } else {
+      activeOverlay = menuScreen;
+    }
+    AudioEngine.playSfx('menu_confirm');
+  }
+
+  function closeModal() {
+    if (menuOpen) AudioEngine.playSfx('menu_cancel');
+    menuOpen = false;
+    menuScreen = 'main';
+    activeOverlay = null;
+    paused = false;
+    pwInputMode = false;
+    remappingAction = null;
+  }
+
+  function initTriadMatch(forceNew) {
+    if (forceNew || !activeTriad || activeTriad.finished) {
+      var opp = DATA.cardOpponents[game.room % DATA.cardOpponents.length];
+      for (var k = 0; k < DATA.cardOpponents.length; k++) if (DATA.cardOpponents[k].room === game.room) opp = DATA.cardOpponents[k];
+      activeTriad = new GATCore.CardMatch({
+        seed: (game.seed + game.tick) >>> 0,
+        opponentId: opp.id,
+        playerHand: game.cards.slice(0, 5)
+      });
+      triadBanner = opp.tableTalk ? opp.tableTalk.intro : '';
+      if (activeTriad.turn === 'ai') activeTriad.stepAi();
+      triadHandIdx = 0;
+      selectedTriadCard = activeTriad.playerHand[0] !== undefined ? activeTriad.playerHand[0] : -1;
+      triadCellCursor = 4;
+      for (var c = 0; c < 9; c++) if (!activeTriad.board[c]) { triadCellCursor = c; break; }
+    }
+  }
+
+  function playTriadCell(cell) {
+    if (!activeTriad || activeTriad.finished || selectedTriadCard < 0) return;
+    var prevOwners = activeTriad.board.map(function (c) { return c ? c.owner : null; });
+    AudioEngine.playSfx('card_play');
+    var res = activeTriad.playMove('player', selectedTriadCard, cell);
+    if (!res.ok) { AudioEngine.playSfx('menu_cancel'); return; }
+    triadPlayedMove = true;
+    if (!activeTriad.finished) activeTriad.stepAi();
+    var flipped = false;
+    for (var bi = 0; bi < 9; bi++) {
+      if (prevOwners[bi] && activeTriad.board[bi] && activeTriad.board[bi].owner !== prevOwners[bi]) flipped = true;
+    }
+    if (flipped) AudioEngine.playSfx('card_flip');
+    if (activeTriad.finished) {
+      AudioEngine.playSfx(activeTriad.winner === 'player' ? 'card_win' : 'card_lose');
+      game.resolveCardMatch(activeTriad.opponentId, activeTriad.winner, -1);
+      if (activeTriad.opponent.tableTalk) {
+        triadBanner = activeTriad.winner === 'player' ? activeTriad.opponent.tableTalk.win : activeTriad.opponent.tableTalk.lose;
+      }
+    } else {
+      triadHandIdx = 0;
+      selectedTriadCard = activeTriad.playerHand[0] !== undefined ? activeTriad.playerHand[0] : -1;
+      for (var c2 = 0; c2 < 9; c2++) if (!activeTriad.board[c2]) { triadCellCursor = c2; break; }
+    }
+  }
+
+  function runInCanvasVerify() {
+    if (typeof window.runGattoniaSuite !== 'function') { verifyResultsCache = []; return; }
+    var srcHtml = '<!doctype html>\n' + document.documentElement.outerHTML;
+    var coreEl = document.getElementById('gat-core');
+    var coreSrc = coreEl ? coreEl.textContent : '';
+    verifyResultsCache = window.runGattoniaSuite({
+      GATCore: GATCore,
+      GATAssets: GATAssets,
+      GATAudio: GATAudio,
+      coreSource: coreSrc,
+      htmlSource: srcHtml,
+      isBrowser: true
+    });
+    verifyScroll = 0;
+  }
+
+  window.__GAT_PERF__.openCardTable = function () { titleScreen = false; openMenu('card_table'); initTriadMatch(true); renderGame(); };
+
+  window.__GAT_MENU__ = {
+    getState: function () {
+      var pass = 0, killed = 0, skipped = 0;
+      if (verifyResultsCache) {
+        for (var i = 0; i < verifyResultsCache.length; i++) {
+          if (verifyResultsCache[i].baseline === 'PASS') pass++;
+          else if (String(verifyResultsCache[i].baseline).indexOf('SKIPPED') === 0) skipped++;
+          if (verifyResultsCache[i].mutant === 'KILLED') killed++;
+        }
+      }
+      return {
+        open: menuOpen,
+        screen: menuScreen,
+        cursor: menuCursor,
+        subCursor: subCursor,
+        items: PAUSE_ITEMS.map(function (it) { return it.id; }),
+        visitedScreens: visitedMenuScreens.slice(),
+        lastShopBuyOk: lastShopBuyOk,
+        triadActive: !!activeTriad,
+        triadPlayedMove: triadPlayedMove,
+        verifySummary: verifyResultsCache ? { pass: pass, killed: killed, skipped: skipped, total: verifyResultsCache.length } : null
+      };
+    }
+  };
 
   canvas.addEventListener('click', function () {
     AudioEngine.unlock();
-    if (titleScreen) { titleScreen = false; setStatus(MAP.rooms[game.room].name + ' — Truty Vi awaits.'); }
+    canvas.focus();
+    if (titleScreen) {
+      titleScreen = false;
+      AudioEngine.playSfx('menu_confirm');
+    }
   });
 
-  function drawParallaxBg(zoneId, scrollPx, tick) {
-    var farBg = BAKED_BGS['zone' + zoneId + '.far'];
-    var nearBg = BAKED_BGS['zone' + zoneId + '.near'];
-    var farOff = reducedMotion ? 0 : (Math.floor(scrollPx * 0.15) % 256);
-    var nearOff = reducedMotion ? 0 : (Math.floor(scrollPx * 0.35) % 256);
-    if (farOff < 0) farOff += 256;
-    if (nearOff < 0) nearOff += 256;
-
+  function drawParallaxBg(zoneIdx, scrollPx, tick) {
+    var farBg = BAKED_BGS['zone' + zoneIdx + '.far'];
+    var nearBg = BAKED_BGS['zone' + zoneIdx + '.near'];
+    var farOff = reducedMotion ? 0 : (Math.floor(scrollPx * 0.25) & 255);
+    var nearOff = reducedMotion ? 0 : (Math.floor(scrollPx * 0.5) & 255);
     if (farBg) {
       ctx.drawImage(farBg, -farOff, 0);
       if (farOff > 0) ctx.drawImage(farBg, 256 - farOff, 0);
@@ -5056,11 +5251,9 @@
       ctx.drawImage(nearBg, -nearOff, 0);
       if (nearOff > 0) ctx.drawImage(nearBg, 256 - nearOff, 0);
     }
-
-    // Animated Zone Environmental Element Sprite (env.zone0..env.zone9)
-    var envSpr = getSpriteFrame('env.zone' + zoneId, tick, AT.env, false);
+    var envSpr = getSpriteFrame('env.zone' + zoneIdx, tick, AT.env, false);
     if (envSpr) {
-      var drift = reducedMotion ? 0 : Math.floor(C.SIN_LUT[(tick * 2) & 255] / 250);
+      var drift = reducedMotion ? 0 : Math.floor(C.SIN_LUT[(tick * 2) & 255] / 350);
       ctx.drawImage(envSpr, 40 + drift, 36);
       ctx.drawImage(envSpr, 120 - drift, 48);
       ctx.drawImage(envSpr, 200 + drift, 36);
@@ -5069,7 +5262,7 @@
 
   function renderTitleScreen() {
     titleTick++;
-    drawParallaxBg(0, titleTick * 0.5, titleTick);
+    drawParallaxBg(0, titleTick >> 1, titleTick);
     var z0 = BAKED_TILES[0];
     for (var tx = 0; tx < C.ROOM_COLS; tx++) {
       ctx.drawImage(z0['solid-top'], tx * 16, 192);
@@ -5078,28 +5271,25 @@
     ctx.drawImage(z0['decoration1'], 32, 176);
     ctx.drawImage(z0['decoration2'], 208, 176);
 
-    var logo = getSpriteFrame('ui.title_logo', titleTick, 1, false);
-    if (logo) ctx.drawImage(logo, 64, 42);
-
+    var logo = getSpriteFrame('ui.title_logo', 0, 1, false);
+    if (logo) ctx.drawImage(logo, 64, 34);
     var gIdle = getSpriteFrame('giuseppe.idle', titleTick, AT.giuseppe.idle, false);
-    if (gIdle) ctx.drawImage(gIdle, 120, 168);
+    if (gIdle) ctx.drawImage(gIdle, 120, 169);
 
-    ctx.fillStyle = 'rgba(10, 12, 18, 0.78)';
-    ctx.fillRect(28, 92, 200, 32);
-    ctx.fillStyle = '#f2e6d8';
-    ctx.font = '7px monospace';
-    ctx.fillText('FORTRESS TRUTY VI — YEAR 20XX', 52, 105);
-    if (reducedMotion || (Math.floor(titleTick / 25) % 2 === 0)) {
-      ctx.fillStyle = '#fbf236';
-      ctx.fillText('PRESS ANY KEY OR CLICK TO PLAY', 46, 118);
+    drawPixelText('TRUTY VI - YEAR 20XX', 68, 94, '#d9a066', '#141013');
+    if ((Math.floor(titleTick / 24) % 2) === 0 || reducedMotion) {
+      drawPixelText('PRESS ANY KEY OR CLICK', 62, 110, '#fbf236', '#141013');
     }
+    drawPixelText('Z:JUMP X:CANE ESC:MENU', 62, 126, '#c9d1d9', '#141013');
+
+    // M7, T37: Visible Build Stamp on Title Screen
+    ctx.fillStyle = 'rgba(10, 12, 18, 0.88)';
+    ctx.fillRect(0, 208, 256, 16);
+    drawPixelText('BUILD: ' + BUILD_STAMP + '  SNES 256X224', 32, 212, '#fbf236', '#141013');
   }
 
   function renderGame() {
-    if (titleScreen) {
-      renderTitleScreen();
-      return;
-    }
+    if (titleScreen) { renderTitleScreen(); return; }
 
     var snap = game.snapshot();
     var rm = MAP.rooms[game.room];
@@ -5110,14 +5300,13 @@
 
     if (snap.endingFlags.triggered) {
       renderEnding(snap.endingFlags.triggered);
+      if (menuOpen) renderInCanvasMenu();
       return;
     }
 
-    // M6: Per-zone far/near parallax scrolling at distinct rates + animated env.zone sprite
     var roomScroll = (rm.id * 48) + Math.floor(game.x / 100);
     drawParallaxBg(rm.zone, roomScroll, game.tick);
 
-    // M6: Zone Tileset (solid, solid-top, platform, save-bench, hazard, decoration1, decoration2)
     for (var ty = 0; ty < C.ROOM_ROWS; ty++) {
       for (var tx = 0; tx < C.ROOM_COLS; tx++) {
         var t = tiles[ty][tx];
@@ -5136,7 +5325,6 @@
       }
     }
 
-    // Zone architectural decorations (decoration1, decoration2) & recessed danger trim (hazard)
     if (!rm.bossId) {
       ctx.drawImage(zTiles['decoration1'], 32, 192);
       ctx.drawImage(zTiles['decoration2'], 208, 192);
@@ -5144,9 +5332,7 @@
       ctx.drawImage(zTiles['decoration1'], 16, 192);
       ctx.drawImage(zTiles['decoration2'], 224, 192);
     }
-    // Real colliding hazard tiles are rendered from getRoomTiles(game.room) code 4 above.
 
-    // M6 & M9: Readable Door / Gate Tiles on Left, Right, and Background Archways (exits[2], exits[3])
     var leftEx = rm.exits[0];
     var rightEx = rm.exits[1];
     if (leftEx) {
@@ -5168,49 +5354,31 @@
       ctx.drawImage(atile, axPx, 176);
       ctx.drawImage(atile, axPx, 192);
       if (Math.abs(Math.floor(game.x / 100) - (axPx + 8)) <= 20) {
-        drawPixelText(canGo ? 'UP' : 'LOCK', axPx + (canGo ? 3 : -2), 168, canGo ? '#fbf236' : '#f85149', '#141013');
+        drawPixelText(canGo ? 'UP' : 'LOCK', axPx + (canGo ? 2 : -4), 166, canGo ? '#fbf236' : '#f85149', '#141013');
       }
     }
 
-    // M6 & M9: In-World Card Table Tile if an opponent sits in this room
     for (var oi = 0; oi < DATA.cardOpponents.length; oi++) {
       if (DATA.cardOpponents[oi].room === game.room) {
         ctx.drawImage(zTiles['card-table'], 172, 192);
       }
     }
 
-    // M5 & M7: In-World Friends (Jimmy, Bri, Sal — captive or rescued asset sprites)
     if (game.room === 48) {
-      var jKey = snap.rescues.jimmy ? 'jimmy.rescued' : 'jimmy.captive';
-      var jDur = snap.rescues.jimmy ? AT.friend.rescued : AT.friend.captive;
-      var jSpr = getSpriteFrame(jKey, game.tick, jDur, true);
+      var jSpr = getSpriteFrame(snap.rescues.jimmy ? 'jimmy.rescued' : 'jimmy.captive', game.tick, snap.rescues.jimmy ? AT.friend.rescued : AT.friend.captive, true);
       if (jSpr) ctx.drawImage(jSpr, 218, 208 - jSpr.height);
     } else if (game.room === 66) {
-      var bKey = snap.rescues.bri ? 'bri.rescued' : 'bri.captive';
-      var bDur = snap.rescues.bri ? AT.friend.rescued : AT.friend.captive;
-      var bSpr = getSpriteFrame(bKey, game.tick, bDur, true);
-      if (bSpr) ctx.drawImage(bSpr, 218, 208 - bSpr.height);
+      var bSpr0 = getSpriteFrame(snap.rescues.bri ? 'bri.rescued' : 'bri.captive', game.tick, snap.rescues.bri ? AT.friend.rescued : AT.friend.captive, true);
+      if (bSpr0) ctx.drawImage(bSpr0, 218, 208 - bSpr0.height);
     } else if (game.room === 84) {
-      var sKey = snap.rescues.sal ? 'sal.rescued' : 'sal.captive';
-      var sDur = snap.rescues.sal ? AT.friend.rescued : AT.friend.captive;
-      var sSpr = getSpriteFrame(sKey, game.tick, sDur, true);
+      var sSpr = getSpriteFrame(snap.rescues.sal ? 'sal.rescued' : 'sal.captive', game.tick, snap.rescues.sal ? AT.friend.rescued : AT.friend.captive, true);
       if (sSpr) ctx.drawImage(sSpr, 218, 208 - sSpr.height);
     } else if (game.room === 0) {
-      if (snap.rescues.jimmy) {
-        var j0 = getSpriteFrame('jimmy.rescued', game.tick, AT.friend.rescued, false);
-        if (j0) ctx.drawImage(j0, 36, 208 - j0.height);
-      }
-      if (snap.rescues.bri) {
-        var b0 = getSpriteFrame('bri.rescued', game.tick, AT.friend.rescued, false);
-        if (b0) ctx.drawImage(b0, 56, 208 - b0.height);
-      }
-      if (snap.rescues.sal) {
-        var s0 = getSpriteFrame('sal.rescued', game.tick, AT.friend.rescued, true);
-        if (s0) ctx.drawImage(s0, 184, 208 - s0.height);
-      }
+      if (snap.rescues.jimmy) { var j0 = getSpriteFrame('jimmy.rescued', game.tick, AT.friend.rescued, false); if (j0) ctx.drawImage(j0, 36, 208 - j0.height); }
+      if (snap.rescues.bri) { var b0 = getSpriteFrame('bri.rescued', game.tick, AT.friend.rescued, false); if (b0) ctx.drawImage(b0, 56, 208 - b0.height); }
+      if (snap.rescues.sal) { var s0 = getSpriteFrame('sal.rescued', game.tick, AT.friend.rescued, true); if (s0) ctx.drawImage(s0, 184, 208 - s0.height); }
     }
 
-    // M6 & M9: Pickup Pedestal Tile
     var hasPickup = (rm.upgradeId && game.upgrades.indexOf(rm.upgradeId) < 0 && !rm.bossId) ||
                     (rm.secretId >= 0 && game.secretsFound.indexOf(rm.secretId) < 0) ||
                     (rm.cardPickup >= 0 && game.cards.indexOf(rm.cardPickup) < 0) ||
@@ -5220,7 +5388,6 @@
       ctx.drawImage(zTiles['pickup'], 120, 180 + bob);
     }
 
-    // M5, M7, M8: 22 Animated Enemy Families (idle, move, attack, hurt + death FX)
     for (var i = 0; i < game.activeEnemies.length; i++) {
       var e = game.activeEnemies[i];
       var ex = Math.floor(e.x / 100) - 8;
@@ -5239,7 +5406,6 @@
       ctx.fillRect(ex, ey - 4, Math.max(1, Math.floor((e.hp / e.maxHp) * 16)), 2);
     }
 
-    // Enemy Death Animations (enemy.<id>.death)
     for (var df = enemyDeathFx.length - 1; df >= 0; df--) {
       var fx = enemyDeathFx[df];
       var dEntry = BAKED_SPRITES['enemy.' + fx.id + '.death'];
@@ -5252,14 +5418,13 @@
       if (fx.age >= AT.enemy.death * 3) enemyDeathFx.splice(df, 1);
     }
 
-    // M5, M7, M8, M9: 7 Distinct Bosses via Explicit Identity Mapping (idle, telegraph, attack, hurt, defeat)
     if (game.activeBoss) {
       var b = game.activeBoss;
       var bPrefix = AMAP.bosses[b.id] || 'boss.biggest-loser';
       var bState = 'idle';
       if (b.flashTimer > 0) bState = 'hurt';
       else if (b.telegraphTimer > 0) bState = 'telegraph';
-      else if ((b.aiTimer % 90) < 18) bState = 'attack';
+      else if ((b.timer % 90) < 18) bState = 'attack';
       var bFlip = (b.x > game.x);
       var bSpr = getSpriteFrame(bPrefix + '.' + bState, game.tick, AT.boss[bState], bFlip);
       if (bSpr) {
@@ -5273,17 +5438,15 @@
         }
         ctx.drawImage(bSpr, bx, by + bBob);
       }
-      // Boss Name & HP Bar
       ctx.fillStyle = 'rgba(10,12,18,0.88)';
-      ctx.fillRect(24, 198, 208, 18);
-      drawPixelText(b.name.slice(0, 38), 28, 200, '#f2e6d8', '#141013');
+      ctx.fillRect(24, 196, 208, 20);
+      drawPixelText(b.name.slice(0, 32), 28, 198, '#f2e6d8', '#141013', 200);
       ctx.fillStyle = '#141013';
       ctx.fillRect(28, 207, 200, 6);
       ctx.fillStyle = (b.hp * 100 < b.maxHp * 15) ? '#fbf236' : '#ff4d6d';
       ctx.fillRect(29, 208, Math.max(1, Math.floor((b.hp / b.maxHp) * 198)), 4);
     }
 
-    // Boss Defeat Animation (boss.<prefix>.defeat)
     if (bossDeathFx) {
       var bdPrefix = AMAP.bosses[bossDeathFx.id] || 'boss.biggest-loser';
       var bdEntry = BAKED_SPRITES[bdPrefix + '.defeat'];
@@ -5296,14 +5459,12 @@
       if (bossDeathFx.age >= AT.boss.defeat * 4) bossDeathFx = null;
     }
 
-    // Projectiles
     ctx.fillStyle = '#fbf236';
     for (var p = 0; p < game.projectiles.length; p++) {
       var pr = game.projectiles[p];
       ctx.fillRect(Math.floor(pr.x / 100) - 3, Math.floor(pr.y / 100) - 2, 6, 4);
     }
 
-    // M5, M7, M8: Animated Giuseppe Neko (16x24, all 8 gameplay states + facing flip)
     var gxPos = Math.floor(game.x / 100) - 8;
     var gyPos = Math.floor(game.y / 100) + 1;
     var gState = 'idle';
@@ -5328,22 +5489,20 @@
       ctx.fillRect(sx, gyPos + 12, 11, 1);
     }
 
-    // M5 & M7: Dinner Party 4-Hero Summon Composition (jimmy.summon, bri.summon, sal.summon)
     if (dinnerBannerTimer > 0) {
       dinnerBannerTimer--;
       var js = getSpriteFrame('jimmy.summon', game.tick, AT.friend.summon, false);
-      var bs = getSpriteFrame('bri.summon', game.tick, AT.friend.summon, true);
-      var ss = getSpriteFrame('sal.summon', game.tick, AT.friend.summon, false);
+      var bs2 = getSpriteFrame('bri.summon', game.tick, AT.friend.summon, true);
+      var ss2 = getSpriteFrame('sal.summon', game.tick, AT.friend.summon, false);
       if (js) ctx.drawImage(js, gxPos - 22, gyPos + 2);
-      if (bs) ctx.drawImage(bs, gxPos + 22, gyPos);
-      if (ss) ctx.drawImage(ss, gxPos - 1, gyPos - 24);
+      if (bs2) ctx.drawImage(bs2, gxPos + 22, gyPos);
+      if (ss2) ctx.drawImage(ss2, gxPos - 1, gyPos - 24);
       if (!reducedMotion) {
         ctx.fillStyle = 'rgba(251,242,54,0.18)';
         ctx.fillRect(0, 0, C.LOGICAL_W, C.LOGICAL_H);
       }
     }
 
-    // Hit / Death Particles
     for (var pt = particles.length - 1; pt >= 0; pt--) {
       var pc = particles[pt];
       pc.x += pc.vx; pc.y += pc.vy; pc.vy += 0.15; pc.ttl--;
@@ -5352,7 +5511,6 @@
       if (pc.ttl <= 0) particles.splice(pt, 1);
     }
 
-    // M9: Floating Damage Numbers & Jollar Popups
     for (var ft = floatingTexts.length - 1; ft >= 0; ft--) {
       var fobj = floatingTexts[ft];
       fobj.y -= 0.45;
@@ -5361,11 +5519,9 @@
       if (fobj.ttl <= 0) floatingTexts.splice(ft, 1);
     }
 
-    // M5: Top SNES HUD with ui.hp_bar_frame, ui.mp_bar_frame, animated ui.jollar, ui.death_skull
-    ctx.fillStyle = 'rgba(10, 12, 18, 0.90)';
+    // Top SNES HUD inside 256x224 (M3, M6 — 5x7 crisp pixel font, unclipped)
+    ctx.fillStyle = 'rgba(10, 12, 18, 0.92)';
     ctx.fillRect(0, 0, C.LOGICAL_W, 24);
-
-    // HP Bar (frame first, then vivid fill inside the inner recess)
     var hpF = getSpriteFrame('ui.hp_bar_frame', 0, 1, false);
     if (hpF) ctx.drawImage(hpF, 0, 0);
     ctx.fillStyle = '#ac3232';
@@ -5373,7 +5529,6 @@
     ctx.fillStyle = '#e04f4f';
     ctx.fillRect(10, 3, Math.floor((snap.hp / snap.maxHp) * 51), 2);
 
-    // MP Bar (frame first, then vivid fill inside the inner recess)
     var mpF = getSpriteFrame('ui.mp_bar_frame', 0, 1, false);
     if (mpF) ctx.drawImage(mpF, 0, 12);
     ctx.fillStyle = '#3b82f6';
@@ -5381,32 +5536,340 @@
     ctx.fillStyle = '#7cc4ff';
     ctx.fillRect(10, 15, Math.floor((snap.mp / snap.maxMp) * 51), 2);
 
-    // Animated Jollar coin + count
     var jCoin = getSpriteFrame('ui.jollar', game.tick, AT.jollar, false);
-    if (jCoin) ctx.drawImage(jCoin, 68, 3);
-    drawPixelText(String(snap.jollars), 78, 4, '#f2e6d8', '#141013');
+    if (jCoin) ctx.drawImage(jCoin, 66, 3);
+    drawPixelText(String(snap.jollars), 76, 3, '#f2e6d8', '#141013', 42);
 
-    // Death Skull + count
     var skull = getSpriteFrame('ui.death_skull', 0, 1, false);
-    if (skull) ctx.drawImage(skull, 66, 12);
-    drawPixelText(String(snap.deaths) + ' ' + snap.completionPct + '%', 78, 15, '#f2e6d8', '#141013');
+    if (skull) ctx.drawImage(skull, 64, 12);
+    drawPixelText(String(snap.deaths) + ' ' + snap.completionPct + '%', 76, 14, '#f2e6d8', '#141013', 46);
 
-    // Zone & Room label (max 26 chars at 5px pitch = 130px, fits cleanly inside x=122..252!)
-    drawPixelText(rm.name.slice(0, 26), 122, 4, pal.accent, '#141013');
-    drawPixelText(zn.name.slice(0, 26), 122, 15, '#9badb7', '#141013');
+    drawPixelText(rm.name, 124, 3, pal.accent, '#141013', 130);
+    drawPixelText(zn.name, 124, 14, '#9badb7', '#141013', 130);
 
-    // Sync crisp native-font HTML HUD bar for full unclipped laptop legibility (M7)
-    if (hudBarEl) {
-      var hudStr = rm.name + '  [' + zn.name + ']  |  HP ' + snap.hp + '/' + snap.maxHp +
-        '  MP ' + snap.mp + '/' + snap.maxMp + '  J:' + snap.jollars + '  Deaths:' + snap.deaths + '  ' + snap.completionPct + '%';
-      if (hudStr !== lastHudBarText) {
-        lastHudBarText = hudStr;
-        hudBarEl.textContent = hudStr;
+    // In-canvas SNES Story / Status Toast Bar (auto-fades; never permanent clutter)
+    if (statusToastTimer > 0 && !game.activeBoss && !menuOpen) {
+      statusToastTimer--;
+      ctx.fillStyle = 'rgba(10, 12, 18, 0.88)';
+      ctx.fillRect(4, 26, 248, 22);
+      ctx.strokeStyle = '#8f563b';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(4.5, 26.5, 247, 21);
+      drawPixelTextWrap(statusToast, 8, 29, 40, '#f2e6d8', '#141013', 2);
+    }
+
+    if (menuOpen) renderInCanvasMenu();
+  }
+
+  function renderInCanvasMenu() {
+    ctx.fillStyle = 'rgba(5, 7, 11, 0.82)';
+    ctx.fillRect(0, 0, C.LOGICAL_W, C.LOGICAL_H);
+    drawBox(8, 8, 240, 208, '#0d1117', '#d9a066');
+    var s = game.snapshot();
+
+    if (menuScreen === 'main') {
+      drawPixelText('PAUSE - GIUSEPPE NEKO', 14, 14, '#fbf236', '#141013');
+      drawPixelText('HP:' + s.hp + '/' + s.maxHp + ' MP:' + s.mp + ' J:' + s.jollars + ' ' + s.completionPct + '%', 14, 25, '#9badb7', '#141013');
+      drawPixelText('RESCUES J:' + (s.rescues.jimmy ? 'Y' : 'N') + ' B:' + (s.rescues.bri ? 'Y' : 'N') + ' S:' + (s.rescues.sal ? 'Y' : 'N') + ' D:' + s.deaths, 14, 35, '#9badb7', '#141013');
+
+      for (var i = 0; i < PAUSE_ITEMS.length; i++) {
+        var it = PAUSE_ITEMS[i];
+        var colIdx = i < 6 ? 0 : 1;
+        var rowIdx = i % 6;
+        var ix = colIdx === 0 ? 14 : 130;
+        var iy = 52 + rowIdx * 20;
+        var sel = (i === menuCursor);
+        var label = it.label;
+        if (it.id === 'audio') label = AudioEngine.muted ? 'AUDIO:MUTE' : ('VOL:' + Math.round(AudioEngine.volume * 100) + '%');
+        else if (it.id === 'difficulty') label = 'DIF:' + game.difficulty.slice(0, 5).toUpperCase();
+        else if (it.id === 'motion') label = 'MOT:' + (reducedMotion ? 'LOW' : 'FULL');
+        drawPixelText((sel ? '>' : ' ') + label, ix, iy, sel ? '#fbf236' : '#e6edf3', '#141013', 114);
       }
+      drawPixelText('ARROWS:MOVE Z:OK X:BACK', 14, 186, '#d9a066', '#141013');
+      drawPixelText('L/R:VOL/DIFF/MOTION', 14, 198, '#8b949e', '#141013');
+    } else if (menuScreen === 'map') {
+      drawPixelText('TRUTY VI MAP (' + s.visitedRooms.length + '/160)', 14, 14, '#fbf236', '#141013');
+      var cardRooms = {};
+      for (var oi = 0; oi < DATA.cardOpponents.length; oi++) cardRooms[DATA.cardOpponents[oi].room] = true;
+      for (var m = 0; m < MAP.rooms.length; m++) {
+        var mr = MAP.rooms[m];
+        var mx = 16 + (m % 16) * 14;
+        var my = 30 + Math.floor(m / 16) * 13;
+        var vis = s.visitedRooms.indexOf(m) >= 0;
+        var isCur = (m === s.room);
+        ctx.fillStyle = isCur ? '#fbf236' : (vis ? MAP.zones[mr.zone].accent : '#1b202b');
+        ctx.fillRect(mx, my, 12, 11);
+        if (mr.bossId && (vis || isCur)) { ctx.fillStyle = '#ff4d6d'; ctx.fillRect(mx + 4, my + 3, 4, 4); }
+        else if (mr.save && vis) { ctx.fillStyle = '#3fb950'; ctx.fillRect(mx + 4, my + 3, 4, 4); }
+        else if (mr.shop && vis) { ctx.fillStyle = '#d9a066'; ctx.fillRect(mx + 4, my + 3, 4, 4); }
+        else if (cardRooms[m] && vis) { ctx.fillStyle = '#7cc4ff'; ctx.fillRect(mx + 4, my + 3, 4, 4); }
+      }
+      drawPixelText('RM ' + s.room + ': ' + MAP.rooms[s.room].name.slice(0, 26), 14, 168, '#f2e6d8', '#141013');
+      drawPixelText('Z:FAST TRAVEL  X:BACK', 14, 196, '#d9a066', '#141013');
+    } else if (menuScreen === 'cards') {
+      var combo = GATCore.evaluateCardCombo(s.equippedCards[0], s.equippedCards[1]);
+      drawPixelText('CARDS (' + s.cards.length + '/' + DATA.cards.length + ')', 14, 14, '#fbf236', '#141013');
+      drawPixelText('COMBO: ' + combo.name.slice(0, 28), 14, 25, '#3fb950', '#141013');
+      var startC = Math.max(0, subCursor - 5);
+      for (var ci = 0; ci < 9 && (startC + ci) < s.cards.length; ci++) {
+        var idx = startC + ci;
+        var cObj = DATA.cards[s.cards[idx]];
+        var isA = s.equippedCards[0] === cObj.id;
+        var isB = s.equippedCards[1] === cObj.id;
+        var tag = isA ? '[A]' : (isB ? '[B]' : '   ');
+        var selC = (idx === subCursor);
+        drawPixelText((selC ? '>' : ' ') + tag + cObj.name.slice(0, 22), 14, 42 + ci * 14, selC ? '#fbf236' : '#e6edf3', '#141013', 190);
+      }
+      var curCard = DATA.cards[s.cards[subCursor]];
+      if (curCard) {
+        var cSpr = getSpriteFrame('card.' + curCard.key, 0, 1, false);
+        if (cSpr) ctx.drawImage(cSpr, 212, 54);
+        drawPixelText(curCard.ranks.join('/'), 204, 92, '#d9a066', '#141013');
+      }
+      drawPixelText('Z:SLOT A  C:SLOT B  X:BACK', 14, 196, '#d9a066', '#141013');
+    } else if (menuScreen === 'shop') {
+      drawPixelText('TENDERLOIN EMPORIUM', 14, 14, '#fbf236', '#141013');
+      drawPixelText('JOLLARS: ' + s.jollars, 14, 25, '#3fb950', '#141013');
+      var startS = Math.max(0, subCursor - 5);
+      for (var si = 0; si < 8 && (startS + si) < DATA.items.length; si++) {
+        var sIdx = startS + si;
+        var item = DATA.items[sIdx];
+        var selS = (sIdx === subCursor);
+        drawPixelText((selS ? '>' : ' ') + item.name.slice(0, 21), 14, 42 + si * 15, selS ? '#fbf236' : '#e6edf3', '#141013', 165);
+        drawPixelText(item.price + 'J', 198, 42 + si * 15, s.jollars >= item.price ? '#3fb950' : '#f85149', '#141013');
+      }
+      var selItem = DATA.items[subCursor];
+      if (selItem) drawPixelTextWrap(selItem.desc, 14, 168, 38, '#9badb7', '#141013', 2);
+      drawPixelText('Z:BUY  X:BACK', 14, 198, '#d9a066', '#141013');
+    } else if (menuScreen === 'card_table') {
+      initTriadMatch(false);
+      var mObj = activeTriad;
+      drawPixelText('CARD TABLE: ' + mObj.opponent.name.slice(0, 22), 14, 14, '#fbf236', '#141013');
+      drawPixelText('STAKE:' + mObj.stakeJollars + 'J TURN:' + mObj.turn.toUpperCase(), 14, 25, '#9badb7', '#141013');
+      // 3x3 board using card.felt + card.* sprites
+      var felt = getSpriteFrame('card.felt', 0, 1, false);
+      for (var by2 = 0; by2 < 3; by2++) {
+        for (var bx2 = 0; bx2 < 3; bx2++) {
+          var cellIdx = by2 * 3 + bx2;
+          var cx = 20 + bx2 * 38;
+          var cy = 40 + by2 * 38;
+          if (felt) ctx.drawImage(felt, cx, cy, 34, 34);
+          var cell = mObj.board[cellIdx];
+          if (cell) {
+            ctx.fillStyle = cell.owner === 'player' ? 'rgba(31,77,54,0.85)' : 'rgba(90,30,36,0.85)';
+            ctx.fillRect(cx, cy, 34, 34);
+            var ccSpr = getSpriteFrame('card.' + DATA.cards[cell.cardId].key, 0, 1, false);
+            if (ccSpr) ctx.drawImage(ccSpr, cx + 5, cy + 1);
+          }
+          ctx.strokeStyle = (cellIdx === triadCellCursor) ? '#fbf236' : '#8f563b';
+          ctx.lineWidth = (cellIdx === triadCellCursor) ? 2 : 1;
+          ctx.strokeRect(cx + 0.5, cy + 0.5, 33, 33);
+        }
+      }
+      // Player hand on right
+      drawPixelText('HAND (Q/W):', 140, 42, '#d9a066', '#141013');
+      for (var hi = 0; hi < mObj.playerHand.length; hi++) {
+        var hcid = mObj.playerHand[hi];
+        var hc = DATA.cards[hcid];
+        var hSel = (hi === triadHandIdx);
+        drawPixelText((hSel ? '>' : ' ') + hc.name.slice(0, 14), 138, 56 + hi * 15, hSel ? '#fbf236' : '#e6edf3', '#141013', 104);
+      }
+      if (mObj.finished) {
+        drawPixelText('WINNER: ' + mObj.winner.toUpperCase() + ' (Z:REMATCH)', 14, 166, '#3fb950', '#141013');
+      } else {
+        drawPixelTextWrap(triadBanner || 'ARROWS:CELL Z:PLACE', 14, 164, 38, '#d9a066', '#141013', 2);
+      }
+      drawPixelText('ARROWS:CELL Z:PLACE X:BACK', 14, 198, '#9badb7', '#141013');
+    } else if (menuScreen === 'password') {
+      var pw = GATCore.PASSWORD.encode(s);
+      drawPixelText('PASSWORD (CODEC V1)', 14, 14, '#fbf236', '#141013');
+      drawPixelText(pw.string.slice(0, 28), 14, 28, '#3fb950', '#141013');
+      // 12x7 4-color sprite grid
+      for (var pr2 = 0; pr2 < pw.grid.length; pr2++) {
+        for (var pc2 = 0; pc2 < pw.grid[pr2].length; pc2++) {
+          var pSpr = getSpriteFrame('ui.pw_cell_' + pw.grid[pr2][pc2], 0, 1, false);
+          if (pSpr) ctx.drawImage(pSpr, 26 + pc2 * 16, 44 + pr2 * 14, 14, 12);
+        }
+      }
+      if (pwInputMode) {
+        drawPixelText('TYPE PW + ENTER:', 14, 154, '#fbf236', '#141013');
+        drawPixelText(pwInputBuf.slice(-34) + '_', 14, 166, '#f2e6d8', '#141013');
+      } else {
+        drawPixelText('Z:ENTER PASSWORD  X:BACK', 14, 196, '#d9a066', '#141013');
+      }
+    } else if (menuScreen === 'saves') {
+      drawPixelText('SAVE / LOAD SLOTS', 14, 14, '#fbf236', '#141013');
+      for (var sl = 0; sl < 3; sl++) {
+        var hasData = !!safeStorageGet('gattonia_slot_' + sl);
+        var selSl = (sl === subCursor);
+        drawPixelText((selSl ? '>' : ' ') + 'SLOT ' + (sl + 1) + ': ' + (hasData ? 'SAVED' : 'EMPTY'), 20, 48 + sl * 24, selSl ? '#fbf236' : '#e6edf3', '#141013');
+      }
+      drawPixelText('Z:SAVE  C:LOAD  X:BACK', 14, 196, '#d9a066', '#141013');
+    } else if (menuScreen === 'controls') {
+      drawPixelText('CONTROLS (GAMEPAD OK)', 14, 14, '#fbf236', '#141013');
+      for (var ki = 0; ki < CONTROL_KEYS.length; ki++) {
+        var act = CONTROL_KEYS[ki];
+        var selK = (ki === subCursor);
+        var val = (remappingAction === act) ? '<PRESS KEY>' : keyBindings[act];
+        drawPixelText((selK ? '>' : ' ') + act.toUpperCase() + ': ' + val, 14, 30 + ki * 15, selK ? '#fbf236' : '#e6edf3', '#141013', 228);
+      }
+      drawPixelText('Z:REMAP  X:BACK', 14, 196, '#d9a066', '#141013');
+    } else if (menuScreen === 'verify') {
+      var list = verifyResultsCache || [];
+      var pCnt = 0, kCnt = 0, skCnt = 0;
+      for (var vi = 0; vi < list.length; vi++) {
+        if (list[vi].baseline === 'PASS') pCnt++;
+        else if (String(list[vi].baseline).indexOf('SKIPPED') === 0) skCnt++;
+        if (list[vi].mutant === 'KILLED') kCnt++;
+      }
+      drawPixelText('VERIFY: ' + pCnt + 'P/' + kCnt + 'K/' + skCnt + 'S (' + list.length + ')', 14, 14, '#3fb950', '#141013');
+      for (var vr = 0; vr < 10 && (verifyScroll + vr) < list.length; vr++) {
+        var rec = list[verifyScroll + vr];
+        var colV = rec.baseline === 'PASS' ? '#3fb950' : (String(rec.baseline).indexOf('SKIPPED') === 0 ? '#d9a066' : '#f85149');
+        drawPixelText(rec.id + ' ' + rec.baseline.slice(0, 4) + '/' + rec.mutant.slice(0, 4) + ' ' + rec.name.slice(0, 18), 14, 32 + vr * 15, colV, '#141013', 228);
+      }
+      drawPixelText('UP/DN:SCROLL  X:BACK', 14, 196, '#d9a066', '#141013');
     }
   }
 
-  // M5, M7, M12: Secret Ending with 4-hero *.highfive asset sprites frozen at clapTick (frame 2) + clap_sting
+  function handleMenuKey(code, key) {
+    if (pwInputMode) {
+      if (code === 'Escape') { pwInputMode = false; return; }
+      if (code === 'Backspace') { pwInputBuf = pwInputBuf.slice(0, -1); return; }
+      if (code === 'Enter') {
+        var dec = GATCore.PASSWORD.decode(pwInputBuf);
+        if (!dec) { AudioEngine.playSfx('password_reject'); setStatus('Invalid password!'); pwInputMode = false; return; }
+        AudioEngine.playSfx('password_accept');
+        game = GATCore.Game.fromPasswordState(dec, game.seed);
+        titleScreen = false;
+        closeModal();
+        setStatus('Password restored! Deaths: ' + game.deaths);
+        return;
+      }
+      if (key && key.length === 1 && /[A-Za-z0-9]/.test(key) && pwInputBuf.length < 28) {
+        pwInputBuf += key.toUpperCase();
+      }
+      return;
+    }
+
+    var isConfirm = (code === 'KeyZ' || code === 'Enter' || code === 'Space');
+    var isBack = (code === 'KeyX' || code === 'Escape' || code === 'Backspace');
+
+    if (menuScreen === 'main') {
+      if (code === 'ArrowUp') { menuCursor = (menuCursor + PAUSE_ITEMS.length - 1) % PAUSE_ITEMS.length; AudioEngine.playSfx('menu_move'); }
+      else if (code === 'ArrowDown') { menuCursor = (menuCursor + 1) % PAUSE_ITEMS.length; AudioEngine.playSfx('menu_move'); }
+      else if (code === 'ArrowLeft' || code === 'ArrowRight') {
+        var dir = code === 'ArrowRight' ? 1 : -1;
+        var curId = PAUSE_ITEMS[menuCursor].id;
+        if (curId === 'audio') {
+          AudioEngine.setVolume(Math.round((AudioEngine.volume + dir * 0.1) * 10) / 10);
+          AudioEngine.playSfx('menu_move');
+          recordMenuVisit('audio');
+        } else if (curId === 'difficulty') {
+          var di = (DIFF_ORDER.indexOf(game.difficulty) + dir + DIFF_ORDER.length) % DIFF_ORDER.length;
+          game.difficulty = DIFF_ORDER[di];
+          AudioEngine.playSfx('menu_move');
+          recordMenuVisit('difficulty');
+        } else if (curId === 'motion') {
+          reducedMotion = !reducedMotion;
+          AudioEngine.playSfx('menu_move');
+          recordMenuVisit('motion');
+        } else {
+          menuCursor = (menuCursor + 6) % PAUSE_ITEMS.length;
+          AudioEngine.playSfx('menu_move');
+        }
+      } else if (isConfirm) {
+        var sel = PAUSE_ITEMS[menuCursor].id;
+        if (sel === 'resume') { recordMenuVisit('resume'); closeModal(); }
+        else if (sel === 'audio') { AudioEngine.setMuted(!AudioEngine.muted); recordMenuVisit('audio'); }
+        else if (sel === 'difficulty') {
+          var di2 = (DIFF_ORDER.indexOf(game.difficulty) + 1) % DIFF_ORDER.length;
+          game.difficulty = DIFF_ORDER[di2];
+          AudioEngine.playSfx('menu_confirm');
+          recordMenuVisit('difficulty');
+        } else if (sel === 'motion') {
+          reducedMotion = !reducedMotion;
+          AudioEngine.playSfx('menu_confirm');
+          recordMenuVisit('motion');
+        } else {
+          openMenu(sel);
+        }
+      } else if (isBack) {
+        closeModal();
+      }
+      return;
+    }
+
+    if (isBack) {
+      menuScreen = 'main';
+      activeOverlay = 'Pause — Giuseppe Neko';
+      AudioEngine.playSfx('menu_cancel');
+      return;
+    }
+
+    if (menuScreen === 'map') {
+      if (isConfirm) {
+        var visRelays = [];
+        for (var r = 0; r < MAP.rooms.length; r++) {
+          if (MAP.rooms[r].fastTravel && game.visitedRooms.indexOf(r) >= 0 && r !== game.room) visRelays.push(r);
+        }
+        if (visRelays.length > 0) {
+          game.fastTravel(visRelays[0]);
+          closeModal();
+        }
+      }
+    } else if (menuScreen === 'cards') {
+      if (code === 'ArrowUp') { subCursor = Math.max(0, subCursor - 1); AudioEngine.playSfx('menu_move'); }
+      else if (code === 'ArrowDown') { subCursor = Math.min(game.cards.length - 1, subCursor + 1); AudioEngine.playSfx('menu_move'); }
+      else if (isConfirm || code === 'KeyC') {
+        var cid = game.cards[subCursor];
+        var slot = (code === 'KeyC') ? 1 : 0;
+        var eq = game.equippedCards.slice();
+        eq[slot] = cid;
+        if (eq[0] === eq[1]) eq[1 - slot] = -1;
+        game.equipCards(eq[0], eq[1]);
+        AudioEngine.playSfx('menu_confirm');
+      }
+    } else if (menuScreen === 'shop') {
+      if (code === 'ArrowUp') { subCursor = Math.max(0, subCursor - 1); AudioEngine.playSfx('menu_move'); }
+      else if (code === 'ArrowDown') { subCursor = Math.min(DATA.items.length - 1, subCursor + 1); AudioEngine.playSfx('menu_move'); }
+      else if (isConfirm) {
+        var resBuy = game.buyItem(DATA.items[subCursor].id);
+        lastShopBuyOk = !!(resBuy && resBuy.ok);
+        AudioEngine.playSfx(lastShopBuyOk ? 'menu_confirm' : 'menu_cancel');
+      }
+    } else if (menuScreen === 'card_table') {
+      if (activeTriad && activeTriad.finished && isConfirm) { initTriadMatch(true); return; }
+      if (code === 'ArrowLeft') triadCellCursor = (triadCellCursor % 3 === 0) ? triadCellCursor + 2 : triadCellCursor - 1;
+      else if (code === 'ArrowRight') triadCellCursor = (triadCellCursor % 3 === 2) ? triadCellCursor - 2 : triadCellCursor + 1;
+      else if (code === 'ArrowUp') triadCellCursor = (triadCellCursor + 6) % 9;
+      else if (code === 'ArrowDown') triadCellCursor = (triadCellCursor + 3) % 9;
+      else if (code === 'KeyQ' || code === 'KeyW') {
+        if (activeTriad && activeTriad.playerHand.length > 0) {
+          triadHandIdx = (triadHandIdx + (code === 'KeyW' ? 1 : activeTriad.playerHand.length - 1)) % activeTriad.playerHand.length;
+          selectedTriadCard = activeTriad.playerHand[triadHandIdx];
+        }
+      } else if (isConfirm) {
+        playTriadCell(triadCellCursor);
+      }
+    } else if (menuScreen === 'password') {
+      if (isConfirm) { pwInputMode = true; pwInputBuf = ''; }
+    } else if (menuScreen === 'saves') {
+      if (code === 'ArrowUp') { subCursor = (subCursor + 2) % 3; AudioEngine.playSfx('menu_move'); }
+      else if (code === 'ArrowDown') { subCursor = (subCursor + 1) % 3; AudioEngine.playSfx('menu_move'); }
+      else if (isConfirm) { saveSlot(subCursor); AudioEngine.playSfx('save'); }
+      else if (code === 'KeyC' || code === 'ArrowRight') { loadSlot(subCursor); closeModal(); }
+    } else if (menuScreen === 'controls') {
+      if (code === 'ArrowUp') { subCursor = (subCursor + CONTROL_KEYS.length - 1) % CONTROL_KEYS.length; AudioEngine.playSfx('menu_move'); }
+      else if (code === 'ArrowDown') { subCursor = (subCursor + 1) % CONTROL_KEYS.length; AudioEngine.playSfx('menu_move'); }
+      else if (isConfirm) { remappingAction = CONTROL_KEYS[subCursor]; }
+    } else if (menuScreen === 'verify') {
+      var maxScr = Math.max(0, (verifyResultsCache ? verifyResultsCache.length : 0) - 10);
+      if (code === 'ArrowUp') verifyScroll = Math.max(0, verifyScroll - 1);
+      else if (code === 'ArrowDown') verifyScroll = Math.min(maxScr, verifyScroll + 1);
+    }
+  }
+
   function renderEnding(kind) {
     endingTimer++;
     drawParallaxBg(0, 0, endingTimer);
@@ -5416,9 +5879,7 @@
       var t = Math.min(endingTimer, clapTick);
       var jumpH = Math.floor((t / clapTick) * 44);
       var frozen = endingTimer >= clapTick;
-      if (frozen && !AudioEngine.clapPlayed) {
-        AudioEngine.clapPlayed = true;
-      }
+      if (frozen && !AudioEngine.clapPlayed) AudioEngine.clapPlayed = true;
 
       ctx.fillStyle = frozen ? 'rgba(43,30,62,0.72)' : 'rgba(20,28,48,0.65)';
       ctx.fillRect(0, 0, 256, 176);
@@ -5431,14 +5892,10 @@
 
       var hfIdx = frozen ? 2 : Math.min(2, Math.floor(t / AT.giuseppe.highfive));
       var baseY = 152 - jumpH;
-      var gHf = BAKED_SPRITES['giuseppe.highfive'].r[hfIdx];
-      var jHf = BAKED_SPRITES['jimmy.highfive'].r[hfIdx];
-      var bHf = BAKED_SPRITES['bri.highfive'].l[hfIdx];
-      var sHf = BAKED_SPRITES['sal.highfive'].l[hfIdx];
-      ctx.drawImage(gHf, 76 + Math.floor(t * 0.36), baseY);
-      ctx.drawImage(jHf, 98 + Math.floor(t * 0.20), baseY + 2);
-      ctx.drawImage(bHf, 142 - Math.floor(t * 0.20), baseY);
-      ctx.drawImage(sHf, 162 - Math.floor(t * 0.36), baseY);
+      ctx.drawImage(BAKED_SPRITES['giuseppe.highfive'].r[hfIdx], 76 + Math.floor(t * 0.36), baseY);
+      ctx.drawImage(BAKED_SPRITES['jimmy.highfive'].r[hfIdx], 98 + Math.floor(t * 0.20), baseY + 2);
+      ctx.drawImage(BAKED_SPRITES['bri.highfive'].l[hfIdx], 142 - Math.floor(t * 0.20), baseY);
+      ctx.drawImage(BAKED_SPRITES['sal.highfive'].l[hfIdx], 162 - Math.floor(t * 0.36), baseY);
 
       if (frozen) {
         ctx.fillStyle = '#fbf236';
@@ -5446,32 +5903,29 @@
         ctx.fillRect(123, baseY - 2, 10, 2);
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(126, baseY - 3, 4, 4);
-        ctx.fillStyle = '#f2e6d8';
-        ctx.font = '8px monospace';
-        ctx.fillText('SECRET ENDING: 100% / 0 DEATHS', 32, 24);
+        drawPixelText('SECRET ENDING: 100% / 0 DEATHS', 38, 16, '#fbf236', '#141013');
         var creditLines = [
-          'GATTONIA — TRUTY VI LIBERATED',
+          'GATTONIA - TRUTY VI LIBERATED',
           'STARRING: GIUSEPPE NEKO',
-          'RESCUED: JIMMY FERRET, BRI CAT, SAL VULTURE',
-          'CONSCIOUSNODE SOFTWORKS ("XINU")',
-          'BUILT IN ONE HTML FILE — ZERO DEPENDENCIES',
-          'SPECIAL THANKS: BISCOTTI, CANNOLI & SPUMONI',
-          'PACIFIC SOUTHERN MINIATURE RAILWAY CREW',
-          'RUBSAM & HORRMANN COPPER BREWHOUSE',
+          'JIMMY FERRET, BRI CAT, SAL VULTURE',
+          'CONSCIOUSNODE SOFTWORKS (XINU)',
+          'ONE HTML FILE - ZERO DEPENDENCIES',
+          'BISCOTTI, CANNOLI & SPUMONI',
+          'PACIFIC SOUTHERN RAILWAY CREW',
+          'RUBSAM & HORRMANN BREWHOUSE',
           'THE FULL CUP CARD TABLE UNION',
-          'UNEXPLAINED CURRENCY DEPT: JOLLARS',
-          'THANK YOU FOR PLAYING — FREEZE FRAME!'
+          'THANK YOU FOR PLAYING!'
         ];
         var scrollY = 224 - Math.floor((endingTimer - clapTick) * 0.4);
         for (var i = 0; i < creditLines.length; i++) {
           var cy = scrollY + i * 16;
-          if (cy > 34 && cy < 214) drawPixelText(creditLines[i].slice(0, 46), 10, cy, '#f2e6d8', '#141013');
+          if (cy > 32 && cy < 212) drawPixelText(creditLines[i], 10, cy, '#f2e6d8', '#141013', 236);
         }
       }
     } else {
       ctx.fillStyle = 'rgba(13,16,23,0.82)';
       ctx.fillRect(0, 0, C.LOGICAL_W, C.LOGICAL_H);
-      drawPixelText(kind === 'best' ? 'BEST ENDING: DINNER PARTY VICTORY' : 'STANDARD ENDING: TRUTY VI FALLS', 14, 44, '#fbf236', '#141013');
+      drawPixelText(kind === 'best' ? 'BEST ENDING: DINNER PARTY' : 'STANDARD ENDING: TRUTY VI', 32, 36, '#fbf236', '#141013');
       var gR = getSpriteFrame('giuseppe.idle', endingTimer, AT.giuseppe.idle, false);
       var jR = getSpriteFrame('jimmy.rescued', endingTimer, AT.friend.rescued, false);
       var bR = getSpriteFrame('bri.rescued', endingTimer, AT.friend.rescued, true);
@@ -5480,292 +5934,33 @@
       if (jR) ctx.drawImage(jR, 102, 132);
       if (bR) ctx.drawImage(bR, 134, 130);
       if (sR) ctx.drawImage(sR, 160, 130);
-      drawPixelText('GIUSEPPE, JIMMY, BRI, SAL EXIT TRUTY VI.', 16, 82, '#f2e6d8', '#141013');
-      drawPixelText('DEATHS: ' + game.deaths + '  COMPLETION: ' + game.snapshot().completionPct + '%', 16, 98, '#d9a066', '#141013');
+      drawPixelText('THE FOUR WALK OUT OF TRUTY VI.', 36, 76, '#f2e6d8', '#141013');
+      drawPixelText('DEATHS: ' + game.deaths + '  COMP: ' + game.snapshot().completionPct + '%', 48, 94, '#d9a066', '#141013');
     }
   }
-
-  // =========================================================================
-  // UI HELPERS & OVERLAYS (Wired with Card, Map, & Password Asset Sprites)
-  // =========================================================================
-  var statusEl = document.getElementById('gat-status');
-  var modalEl = document.getElementById('gat-modal');
-  var modalBody = document.getElementById('gat-modal-body');
-  var modalTitle = document.getElementById('gat-modal-title');
-
-  function setStatus(msg) { if (statusEl) statusEl.textContent = msg; }
-  function openModal(title, html) {
-    activeOverlay = title; paused = true;
-    if (title === "Pause — Giuseppe Neko") AudioEngine.stopSong();
-    modalTitle.textContent = title; modalBody.innerHTML = html; modalEl.style.display = 'flex';
-  }
-  function closeModal() { if (activeOverlay) AudioEngine.playSfx('menu_cancel'); activeOverlay = null; paused = false; modalEl.style.display = 'none'; }
-  document.getElementById('gat-modal-close').addEventListener('click', closeModal);
-
-  function showPause() {
-    var s = game.snapshot();
-    var combo = GATCore.evaluateCardCombo(s.equippedCards[0], s.equippedCards[1]);
-    var html = '<div class="stat-grid">' +
-      '<div><b>Zone:</b> ' + MAP.zones[s.zone].name + '</div>' +
-      '<div><b>Room:</b> ' + MAP.rooms[s.room].name + ' (#' + s.room + ')</div>' +
-      '<div><b>HP / MP:</b> ' + s.hp + '/' + s.maxHp + ' | ' + s.mp + '/' + s.maxMp + '</div>' +
-      '<div>' + spriteImgHtml('ui.jollar', 12, 12, 'Jollars') + ' <b>Jollars:</b> ' + s.jollars + '</div>' +
-      '<div>' + spriteImgHtml('ui.death_skull', 14, 14, 'Deaths') + ' <b>Deaths:</b> ' + s.deaths + '</div>' +
-      '<div><b>Completion:</b> ' + s.completionPct + '%</div>' +
-      '<div><b>Rescues:</b> Jimmy:' + (s.rescues.jimmy ? 'YES' : 'NO') + ' | Bri:' + (s.rescues.bri ? 'YES' : 'NO') + ' | Sal:' + (s.rescues.sal ? 'YES' : 'NO') + '</div>' +
-      '<div><b>Upgrades (' + s.upgrades.length + '/10):</b> ' + (s.upgrades.join(', ') || 'None') + '</div>' +
-      '<div><b>Active Card Combo:</b> ' + combo.name + '</div>' +
-      '</div><div class="btn-row">' +
-      '<button onclick="window.__GAT_UI__.save(0)">Save Slot 1</button>' +
-      '<button onclick="window.__GAT_UI__.save(1)">Save Slot 2</button>' +
-      '<button onclick="window.__GAT_UI__.save(2)">Save Slot 3</button>' +
-      '<button onclick="window.__GAT_UI__.load(0)">Load Slot 1</button>' +
-      '<button onclick="window.__GAT_UI__.load(1)">Load Slot 2</button>' +
-      '<button onclick="window.__GAT_UI__.load(2)">Load Slot 3</button></div>';
-    openModal('Pause — Giuseppe Neko', html);
-  }
-
-  function showMap() {
-    var s = game.snapshot();
-    var cardRooms = {};
-    for (var oi = 0; oi < DATA.cardOpponents.length; oi++) cardRooms[DATA.cardOpponents[oi].room] = true;
-    var rows = '<p>Explored: <b>' + s.visitedRooms.length + '/' + MAP.rooms.length + '</b> rooms | Completion: <b>' + s.completionPct + '%</b></p><div class="map-grid">';
-    for (var i = 0; i < MAP.rooms.length; i++) {
-      var rm = MAP.rooms[i];
-      var visited = s.visitedRooms.indexOf(i) >= 0;
-      var cur = (i === s.room);
-      var col = cur ? '#fbf236' : (visited ? MAP.zones[rm.zone].accent : '#1f2430');
-      var mark = '';
-      if (cur) mark = '@';
-      else if (rm.bossId) mark = spriteImgHtml('ui.map_boss', 12, 12, 'Boss');
-      else if (rm.save) mark = spriteImgHtml('ui.map_save', 12, 12, 'Save');
-      else if (rm.shop) mark = spriteImgHtml('ui.map_shop', 12, 12, 'Shop');
-      else if (cardRooms[i]) mark = spriteImgHtml('ui.map_card', 12, 12, 'Card Table');
-      else if (visited && rm.secretId >= 0 && s.secretsFound.indexOf(rm.secretId) >= 0) mark = spriteImgHtml('ui.map_secret', 12, 12, 'Secret');
-      rows += '<span class="map-cell" title="' + (visited ? rm.name : 'Unexplored') + '" style="background:' + col + '">' + mark + '</span>';
-    }
-    rows += '</div>';
-    openModal('Truty Vi Map', rows);
-  }
-
-  function showCards() {
-    var s = game.snapshot();
-    var combo = GATCore.evaluateCardCombo(s.equippedCards[0], s.equippedCards[1]);
-    var html = '<p>Owned: <b>' + s.cards.length + '/' + DATA.cards.length + '</b> | Equipped Combo: <b>' + combo.name + '</b></p><div class="card-list">';
-    for (var i = 0; i < s.cards.length; i++) {
-      var c = DATA.cards[s.cards[i]];
-      var isA = s.equippedCards[0] === c.id;
-      var isB = s.equippedCards[1] === c.id;
-      html += '<div class="card-item"><span>' + spriteImgHtml('card.' + c.key, 24, 32, c.name) + ' <b>' + c.name + '</b> [' + c.type + '] R:' + c.ranks.join('/') +
-        '</span><span><button onclick="window.__GAT_UI__.equip(0,' + c.id + ')">' + (isA ? 'Slot A*' : 'Set A') + '</button> ' +
-        '<button onclick="window.__GAT_UI__.equip(1,' + c.id + ')">' + (isB ? 'Slot B*' : 'Set B') + '</button></span></div>';
-    }
-    html += '</div>';
-    openModal('Dual-Card Combos', html);
-  }
-
-  function showShop() {
-    var s = game.snapshot();
-    var html = '<p>Tenderloin Emporium — Your Jollars: ' + spriteImgHtml('ui.jollar', 12, 12, 'Jollars') + ' <b>' + s.jollars + '</b></p><div class="card-list">';
-    for (var i = 0; i < DATA.items.length; i++) {
-      var it = DATA.items[i];
-      html += '<div class="card-item"><b>' + it.name + '</b> (' + it.price + ' Jollars) — ' + it.desc +
-        ' <button onclick="window.__GAT_UI__.buy(\'' + it.id + '\')">Buy</button></div>';
-    }
-    html += '</div>';
-    openModal('Tenderloin Emporium', html);
-  }
-
-  function showTriad(forceNew) {
-    if (forceNew || !activeTriad || activeTriad.finished) {
-      var opp = DATA.cardOpponents[game.room % DATA.cardOpponents.length];
-      for (var k = 0; k < DATA.cardOpponents.length; k++) if (DATA.cardOpponents[k].room === game.room) opp = DATA.cardOpponents[k];
-      activeTriad = new GATCore.CardMatch({
-        seed: (game.seed + game.tick) >>> 0,
-        opponentId: opp.id,
-        playerHand: game.cards.slice(0, 5)
-      });
-      triadBanner = opp.tableTalk ? opp.tableTalk.intro : '';
-      if (activeTriad.turn === 'ai') activeTriad.stepAi();
-      selectedTriadCard = activeTriad.playerHand[0] !== undefined ? activeTriad.playerHand[0] : -1;
-    }
-    var m = activeTriad;
-    var feltUrl = getSpriteUrl('card.felt', 0);
-    var html = '<p>Opponent: <b>' + m.opponent.name + '</b> | Stake: <b>' + m.stakeJollars + ' Jollars</b> (Cap: ' + m.opponent.maxJollarPayout + ') | Turn: <b>' + m.turn + '</b></p>';
-    if (triadBanner) html += '<p style="color:#d9a066;font-style:italic">"' + triadBanner + '"</p>';
-    html += '<div style="margin-bottom:6px">Opponent Hand: ';
-    for (var ah = 0; ah < m.aiHand.length; ah++) html += spriteImgHtml('card.back', 18, 24, 'Card Back') + ' ';
-    html += '</div>';
-    html += '<div class="triad-board" style="background-image:url(' + feltUrl + ');background-size:32px 32px;image-rendering:pixelated;padding:8px;border:2px solid #8f563b;">';
-    for (var i = 0; i < 9; i++) {
-      var cell = m.board[i];
-      if (cell) {
-        var cc = DATA.cards[cell.cardId];
-        html += '<div class="triad-cell ' + cell.owner + '">' + spriteImgHtml('card.' + cc.key, 24, 32, cc.name) +
-          '<span>' + cc.name.slice(0, 10) + ' ' + cell.ranks.join('/') + '</span></div>';
-      } else {
-        html += '<div class="triad-cell empty" onclick="window.__GAT_UI__.playTriad(' + i + ')">Place</div>';
-      }
-    }
-    html += '</div><div class="btn-row">';
-    for (var h = 0; h < m.playerHand.length; h++) {
-      var cid = m.playerHand[h];
-      var pc = DATA.cards[cid];
-      html += '<button class="' + (selectedTriadCard === cid ? 'active' : '') + '" onclick="window.__GAT_UI__.pickTriad(' + cid + ')">' +
-        spriteImgHtml('card.' + pc.key, 18, 24, pc.name) + ' ' + pc.name.slice(0, 12) + ' (' + pc.ranks.join('/') + ')</button>';
-    }
-    html += '</div>';
-    if (m.finished) {
-      html += '<p><b>Match Over! Winner: ' + m.winner + '</b> <button onclick="window.__GAT_UI__.rematch()">Rematch</button></p>';
-    }
-    openModal('Joker vs. Joker Card Table', html);
-  }
-
-  function showPassword() {
-    var pw = GATCore.PASSWORD.encode(game.snapshot());
-    var gridHtml = '<div class="pw-grid">';
-    for (var r = 0; r < pw.grid.length; r++) {
-      for (var c = 0; c < pw.grid[r].length; c++) {
-        gridHtml += '<span class="pw-cell">' + spriteImgHtml('ui.pw_cell_' + pw.grid[r][c], 18, 18, 'Cell ' + pw.grid[r][c]) + '</span>';
-      }
-    }
-    gridHtml += '</div>';
-    var html = '<p><b>String Format (28 chars, Codec v1 — Shot 1 &amp; Shot 2 Compatible):</b></p><input id="pw-str-out" readonly value="' + pw.string + '" style="width:100%;font-family:monospace">' +
-      '<p><b>12x7 4-Color Grid:</b></p>' + gridHtml +
-      '<p><b>Restore from Password String:</b></p>' +
-      '<input id="pw-str-in" placeholder="Paste 28-char password..." style="width:72%;font-family:monospace"> ' +
-      '<button onclick="window.__GAT_UI__.loadPw()">Restore</button>';
-    openModal('Password (Grid & String)', html);
-  }
-
-  function showControls() {
-    var html = '<p>Click an action to remap its key (Gamepad also supported automatically):</p><div class="card-list">';
-    for (var act in keyBindings) {
-      if (Object.prototype.hasOwnProperty.call(keyBindings, act)) {
-        html += '<div class="card-item"><b>' + act.toUpperCase() + '</b>: <code>' + keyBindings[act] + '</code> ' +
-          '<button onclick="window.__GAT_UI__.remap(\'' + act + '\')">Remap</button></div>';
-      }
-    }
-    html += '</div>';
-    openModal('Controls & Accessibility', html);
-  }
-
-  function showVerify() {
-    if (typeof window.runGattoniaSuite !== 'function') {
-      openModal('Verify Suite', '<p>Verification suite not loaded.</p>');
-      return;
-    }
-    var srcHtml = '<!doctype html>\n' + document.documentElement.outerHTML;
-    var coreEl = document.getElementById('gat-core');
-    var coreSrc = coreEl ? coreEl.textContent : '';
-    var results = window.runGattoniaSuite({
-      GATCore: GATCore,
-      GATAssets: GATAssets,
-      GATAudio: GATAudio,
-      coreSource: coreSrc,
-      htmlSource: srcHtml,
-      isBrowser: true
-    });
-    var rows = '<table><tr><th>Test</th><th>Baseline</th><th>Mutant</th><th>Detail</th></tr>';
-    for (var i = 0; i < results.length; i++) {
-      var r = results[i];
-      rows += '<tr><td><b>' + r.id + '</b> ' + r.name + '</td><td>' + r.baseline + '</td><td>' + r.mutant + '</td><td>' + r.detail + '</td></tr>';
-    }
-    rows += '</table>';
-    openModal('Verify Suite (T1–T26)', rows);
-  }
-
-  window.__GAT_UI__ = {
-    save: saveSlot, load: loadSlot,
-    equip: function (slot, cid) {
-      AudioEngine.playSfx('menu_confirm');
-      var eq = game.equippedCards.slice();
-      eq[slot] = cid;
-      if (eq[0] === eq[1]) eq[1 - slot] = -1;
-      game.equipCards(eq[0], eq[1]);
-      showCards();
-    },
-    buy: function (id) { var r = game.buyItem(id); AudioEngine.playSfx(r && r.ok ? 'menu_confirm' : 'menu_cancel'); showShop(); },
-    pickTriad: function (cid) { AudioEngine.playSfx('menu_move'); selectedTriadCard = cid; showTriad(false); },
-    rematch: function () { showTriad(true); },
-    playTriad: function (cell) {
-      if (!activeTriad || activeTriad.finished || selectedTriadCard < 0) return;
-      var prevOwners = activeTriad.board.map(function (c) { return c ? c.owner : null; });
-      AudioEngine.playSfx('card_play');
-      var res = activeTriad.playMove('player', selectedTriadCard, cell);
-      if (res.ok && !activeTriad.finished) activeTriad.stepAi();
-      var flipped = false;
-      for (var bi = 0; bi < 9; bi++) {
-        if (prevOwners[bi] && activeTriad.board[bi] && activeTriad.board[bi].owner !== prevOwners[bi]) flipped = true;
-      }
-      if (flipped) AudioEngine.playSfx('card_flip');
-      if (activeTriad.finished) {
-        AudioEngine.playSfx(activeTriad.winner === 'player' ? 'card_win' : 'card_lose');
-        game.resolveCardMatch(activeTriad.opponentId, activeTriad.winner, -1);
-        if (activeTriad.opponent.tableTalk) {
-          triadBanner = activeTriad.winner === 'player' ? activeTriad.opponent.tableTalk.win : activeTriad.opponent.tableTalk.lose;
-        }
-      } else {
-        selectedTriadCard = activeTriad.playerHand[0] !== undefined ? activeTriad.playerHand[0] : -1;
-      }
-      showTriad(false);
-    },
-    loadPw: function () {
-      var inp = document.getElementById('pw-str-in');
-      var decoded = GATCore.PASSWORD.decode(inp ? inp.value : '');
-      if (!decoded) { AudioEngine.playSfx('password_reject'); setStatus('Invalid password or checksum mismatch!'); return; }
-      AudioEngine.playSfx('password_accept');
-      game = GATCore.Game.fromPasswordState(decoded, game.seed);
-      titleScreen = false;
-      closeModal();
-      setStatus('Password restored! Deaths: ' + game.deaths + ', Completion: ' + game.snapshot().completionPct + '%.');
-    },
-    remap: function (act) { remappingAction = act; setStatus('Press any key to bind to ' + act.toUpperCase() + '...'); }
-  };
-
-  // Sync persisted audio controls (M11)
-  var muteBtn = document.getElementById('btn-mute');
-  var volSlider = document.getElementById('vol-slider');
-  if (muteBtn) muteBtn.textContent = AudioEngine.muted ? 'Unmute' : 'Mute';
-  if (volSlider) volSlider.value = String(AudioEngine.volume);
-
-  document.getElementById('btn-pause').addEventListener('click', function () { AudioEngine.unlock(); titleScreen = false; showPause(); });
-  document.getElementById('btn-map').addEventListener('click', function () { AudioEngine.unlock(); titleScreen = false; showMap(); });
-  document.getElementById('btn-cards').addEventListener('click', function () { AudioEngine.unlock(); titleScreen = false; showCards(); });
-  document.getElementById('btn-shop').addEventListener('click', function () { AudioEngine.unlock(); titleScreen = false; showShop(); });
-  document.getElementById('btn-triad').addEventListener('click', function () { AudioEngine.unlock(); titleScreen = false; showTriad(false); });
-  document.getElementById('btn-pw').addEventListener('click', function () { AudioEngine.unlock(); titleScreen = false; showPassword(); });
-  document.getElementById('btn-ctrl').addEventListener('click', function () { AudioEngine.unlock(); titleScreen = false; showControls(); });
-  document.getElementById('btn-verify').addEventListener('click', function () { AudioEngine.unlock(); showVerify(); });
-  muteBtn.addEventListener('click', function () {
-    AudioEngine.unlock();
-    AudioEngine.setMuted(!AudioEngine.muted);
-    this.textContent = AudioEngine.muted ? 'Unmute' : 'Mute';
-  });
-  volSlider.addEventListener('input', function () {
-    AudioEngine.unlock();
-    AudioEngine.setVolume(parseFloat(this.value));
-  });
-  document.getElementById('sel-diff').addEventListener('change', function () {
-    AudioEngine.unlock(); AudioEngine.playSfx('menu_move');
-    game.difficulty = this.value;
-    setStatus('Difficulty set to ' + this.value + ' (death & ending rules unchanged).');
-  });
-  document.getElementById('chk-motion').addEventListener('change', function () { reducedMotion = this.checked; });
 
   window.addEventListener('keydown', function (ev) {
     AudioEngine.unlock();
-    if (titleScreen) titleScreen = false;
+    if (titleScreen) {
+      titleScreen = false;
+      AudioEngine.playSfx('menu_confirm');
+      return;
+    }
     if (remappingAction) {
       keyBindings[remappingAction] = ev.code;
-      setStatus('Bound ' + remappingAction.toUpperCase() + ' to ' + ev.code + '.');
+      setStatus('Bound ' + remappingAction.toUpperCase() + ' to ' + ev.code);
       remappingAction = null;
-      showControls();
       ev.preventDefault();
       return;
     }
-    if (ev.code === keyBindings.pause) {
-      if (activeOverlay) closeModal(); else showPause();
+    if (menuOpen) {
+      handleMenuKey(ev.code, ev.key);
+      ev.preventDefault();
+      return;
+    }
+    if (ev.code === keyBindings.pause || ev.code === 'Enter') {
+      openMenu('main');
+      ev.preventDefault();
       return;
     }
     keysDown[ev.code] = true;
@@ -5774,6 +5969,7 @@
 
   var accumulator = 0;
   var STEP_MS = 1000 / C.TICK_HZ;
+  var prevGameMsg = game.lastMessage;
 
   function loop(ts) {
     if (lastFrameTs > 0) {
@@ -5816,63 +6012,70 @@
         if (!game.grounded && frame.jump && game.vy === C.GLIDE_FALL && (game.tick % 20 === 0)) {
           AudioEngine.playSfx('glide');
         }
-        if (frame.summon && game.events.indexOf('dinner_party') < 0 && (game.tick % 20 === 0)) {
-          AudioEngine.playSfx('summon');
-        }
+
         for (var e = 0; e < game.events.length; e++) {
           var ev = game.events[e];
           if (ev.indexOf('dmg:') === 0) {
             var dp = ev.split(':');
-            floatingTexts.push({ x: parseInt(dp[1], 10) - 4, y: parseInt(dp[2], 10) - 6, text: '-' + dp[3], col: '#fbf236', ttl: 28 });
+            floatingTexts.push({ x: parseInt(dp[1], 10) - 4, y: parseInt(dp[2], 10) - 8, text: '-' + dp[3], col: '#fbf236', ttl: 28 });
             continue;
           }
           if (ev.indexOf('jdrop:') === 0) {
             var jp = ev.split(':');
-            floatingTexts.push({ x: parseInt(jp[1], 10) - 6, y: parseInt(jp[2], 10) - 14, text: '+' + jp[3] + 'J', col: '#3fb950', ttl: 34 });
+            floatingTexts.push({ x: parseInt(jp[1], 10) - 6, y: parseInt(jp[2], 10) - 16, text: '+' + jp[3] + 'J', col: '#3fb950', ttl: 34 });
             continue;
           }
           if (ev === 'jump' && !prevGrounded) AudioEngine.playSfx('double_jump');
           else AudioEngine.playSfx(ev);
-          if (ev === 'hit' || ev === 'boss_hit') spawnParticles(game.x / 100 + game.facing * 18, game.y / 100, '#fbf236', 6);
-          else if (ev === 'hurt') hurtAnimTimer = AT.giuseppe.hurt * 2;
-          else if (ev === 'death') {
-            deathAnimTimer = AT.giuseppe.death * 4;
+          if (ev === 'hit' || ev === 'boss_hit') {
+            spawnParticles(Math.floor(game.x / 100) + game.facing * 18, Math.floor(game.y / 100) + 8, '#fbf236', 6);
+          } else if (ev === 'hurt') {
+            hurtAnimTimer = 14;
+            spawnParticles(Math.floor(game.x / 100), Math.floor(game.y / 100) + 8, '#f85149', 8);
+          } else if (ev === 'death') {
+            deathAnimTimer = 24;
             AudioEngine.playSong('gameover', true);
           } else if (ev === 'enemy_die') {
-            spawnParticles(game.x / 100 + game.facing * 20, game.y / 100, '#ff6699', 10);
-            if (prevEnemies.length > game.activeEnemies.length && prevEnemies[0]) {
-              var de = prevEnemies[0];
-              enemyDeathFx.push({ id: de.id, x: de.x, y: de.y, flip: de.vx < 0, age: 0 });
+            spawnParticles(Math.floor(game.x / 100) + game.facing * 20, Math.floor(game.y / 100) + 8, '#d9a066', 10);
+            for (var pe = 0; pe < prevEnemies.length; pe++) {
+              if (pe >= game.activeEnemies.length || game.activeEnemies[pe].id !== prevEnemies[pe].id) {
+                enemyDeathFx.push({ id: prevEnemies[pe].id, x: prevEnemies[pe].x, y: prevEnemies[pe].y, flip: prevEnemies[pe].vx < 0, age: 0 });
+                break;
+              }
             }
-          } else if (ev === 'boss_defeat' && prevBoss) {
-            bossDeathFx = { id: prevBoss.id, x: prevBoss.x, y: prevBoss.y, flip: prevBoss.x > game.x, age: 0 };
+          } else if (ev === 'boss_defeat') {
+            if (prevBoss) bossDeathFx = { id: prevBoss.id, x: prevBoss.x, y: prevBoss.y, flip: prevBoss.x > game.x, age: 0 };
+          } else if (ev === 'rescue') {
+            if (!prevRescues.jimmy && game.rescues.jimmy) AudioEngine.playSong('rescue_jimmy', true);
+            else if (!prevRescues.bri && game.rescues.bri) AudioEngine.playSong('rescue_bri', true);
+            else if (!prevRescues.sal && game.rescues.sal) AudioEngine.playSong('rescue_sal', true);
+            else AudioEngine.playSong('rescue', true);
           } else if (ev === 'dinner_party') dinnerBannerTimer = 45;
         }
-        // Friend rescue fanfares (M5: rescue-jimmy, rescue-bri, rescue-sal, rescue)
-        if (!prevRescues.jimmy && game.rescues.jimmy) AudioEngine.playSong('rescue_jimmy', true);
-        else if (!prevRescues.bri && game.rescues.bri) AudioEngine.playSong('rescue_bri', true);
-        else if (!prevRescues.sal && game.rescues.sal) AudioEngine.playSong('rescue_sal', true);
         accumulator -= STEP_MS;
       }
-      if (game.lastMessage && statusEl.textContent !== game.lastMessage) {
-        statusEl.textContent = game.lastMessage;
+      if (game.lastMessage !== prevGameMsg) {
+        prevGameMsg = game.lastMessage;
+        setStatus(game.lastMessage);
       }
     }
-    if (!paused || activeOverlay === 'Joker vs. Joker Card Table' || activeOverlay === 'Tenderloin Emporium') {
+
+    if (AudioEngine.unlocked) {
+      var curRm = MAP.rooms[game.room];
       AudioEngine.syncMusic({
+        zone: curRm.zone,
         titleScreen: titleScreen,
-        zone: MAP.rooms[game.room].zone,
+        overlay: activeOverlay,
         bossId: game.activeBoss ? game.activeBoss.id : null,
-        ending: game.endingFlags.triggered || null,
-        overlay: activeOverlay
+        ending: game.endingFlags.triggered
       });
     }
+
     renderGame();
-    window.requestAnimationFrame(loop);
+    requestAnimationFrame(loop);
   }
 
-  renderGame();
-  window.requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 })();
 
 </script>
