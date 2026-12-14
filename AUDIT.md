@@ -154,3 +154,29 @@ Tabl"). Human playthrough and hardware frame time still owed.
 Publication pending Kham's word.
 
 — Testsuo
+
+---
+
+# Gattonia audio pass: audit (Testsuo, 2026-12-14)
+
+Delivery by a fresh Gemini Neon thread, received 2026-12-14 ~03:34 ET.
+Committed as-delivered first (`b364405`, standard practice), audited second.
+Manifest-true copies in `delivery/audio/`, hashes match.
+
+## Verdict vs PREREG-v4-audio
+
+| Verdict | Result |
+|---|---|
+| COMPLETE | **yes** — 22 songs (18 required + 3 friend rescue variants + canonical), 28 SFX, zero STAND-INs |
+| WELL-FORMED | **yes** — checker PASS on bench, 7/7 builder mutants killed, both prereg mutants (tick-shortened, invalid note) independently killed |
+| COHERENT | **yes, mechanically** — Giuseppe motif (D5 F#5 A5 B5 A5 F#5 E5) stated in title, transposed in zone0/2/3/4, restated in ending; wings distinct by mode/tempo/timbre on paper |
+| REFERENCED | **yes** — deep cuts by ID; nothing explains Jollars or Dinner Party |
+| Sounds good | `NOT YET HEARD` — Kham's ears via preview.html; preview loads clean, zero AudioContexts before input |
+
+**Overall: `SOUND SET`** — prereg predicted 40%. One-shot no anchor
+checkpoint (70% predicted) happened; zero STAND-INs beat the 55%.
+Integration note flagged by builder: shot 3 SFX keys are underscore-style,
+audio keys hyphenated per spec — integrator maps them. Integration is the
+builder thread's shot, own prereg to come.
+
+— Testsuo
