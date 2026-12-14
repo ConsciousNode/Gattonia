@@ -336,3 +336,15 @@ The shot 8 addendum's "HUD long names scroll (marquee, not clipping)" is
 wrong. Ed's playthrough B1/B2 supersedes it: 38/160 room names and 5/10
 zone names clip on the left; card-table text runs off its box. Shot 9
 UNCLIPPED/T48 targets the class. Playtest log updated to match.
+
+## Shot 9 deep audit — FEELS RIGHT (Testsuo, 2026-12-14)
+As-delivered ac9cfc8 first. Reproduction: 43/43 + mutants killed, T48–T52
+as reported. Kit validator rerun independently: 160/160 reachable, goal
+true, soft-lock PASS, rescues as grants. Hallway census recomputed:
+2/160, 61 shapes, 191 edges, 32 cycles, adjacent 0/191 — no regression.
+Eyes-on: zero console errors, audio 0→1 context, HUD whole, toast wraps.
+UNCLIPPED/FORGIVING (6t/6t/34px/4t)/FAIR (31s survive, 53s win 78HP)/
+VALIDATED/VARIED all hold. FEELS RIGHT (predicted 50%). Feel itself is
+Kham's verdict; Ed re-playthrough invited. Defects: none found beyond
+builder-named capture artifacts. Delights: micro-font fit, telegraph
+shimmer, gym signifiers, report.js header fixed.

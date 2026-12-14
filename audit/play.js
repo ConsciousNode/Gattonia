@@ -1,6 +1,6 @@
 const puppeteer = require('puppeteer');
-const FILE = 'file:///home/hatch/workspace/cnsw/gattonia/delivery/shot8/gattonia.html';
-const OUT = '/home/hatch/workspace/cnsw/gattonia/audit/shots-shot8';
+const FILE = 'file:///home/hatch/workspace/cnsw/gattonia/delivery/shot9/gattonia.html';
+const OUT = '/home/hatch/workspace/cnsw/gattonia/audit/shots-shot9';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const LAUNCH = { headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--window-size=1280,900', '--autoplay-policy=no-user-gesture-required'] };
 
