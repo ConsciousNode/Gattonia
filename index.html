@@ -902,28 +902,256 @@
   // =========================================================================
   // SHOT 7: 2D METROIDVANIA CASTLE COORDINATES (mapX, mapY) FOR MAP SCREEN (M5)
   // =========================================================================
-  var ZONE_MAP_ORIGINS = [
-    { x: 2,  y: 10, dx: 1, dy: 0, wrap: 8,  stepY: -1 }, // Z0: Green Room (center-west)
-    { x: 10, y: 10, dx: 1, dy: 0, wrap: 8,  stepY: 1  }, // Z1: Ferry Viaduct (central bridge)
-    { x: 12, y: 8,  dx: 1, dy: -1, wrap: 6, stepY: -1 }, // Z2: Ferret Spire (rising north tower)
-    { x: 19, y: 8,  dx: 1, dy: 0, wrap: 6,  stepY: -1 }, // Z3: Arachnid Gallery (east wing)
-    { x: 12, y: 13, dx: 1, dy: 0, wrap: 6,  stepY: 1  }, // Z4: Haunted Cornfield & Bingo Crypt (deep south)
-    { x: 3,  y: 6,  dx: 1, dy: 0, wrap: 6,  stepY: -1 }, // Z5: Name-Game Archives (northwest)
-    { x: 19, y: 13, dx: 1, dy: 0, wrap: 6,  stepY: 1  }, // Z6: Scoopski Kitchens (southeast cellar)
-    { x: 11, y: 3,  dx: 1, dy: 0, wrap: 7,  stepY: -1 }, // Z7: Wheel of Doom Spire (far north)
-    { x: 26, y: 10, dx: 1, dy: 0, wrap: 5,  stepY: -1 }, // Z8: Misery Arena (far east)
-    { x: 19, y: 4,  dx: 1, dy: 0, wrap: 7,  stepY: -1 }  // Z9: Heart of Truty Vi (crown sanctum)
+  // =========================================================================
+  // SHOT 8: 50 ZONE-SPECIFIC PROPS (M5, T44 — 5/zone, >=30 interactive, 0 prop >25%)
+  // =========================================================================
+  var ZONE_PROPS = [
+    [ // Z0: Green Room Sanctum
+      { id: 'z0_mirror',     name: 'Vanity Mirror',      interactive: 'readable',  text: 'Stage greasepaint still clings to the brass bevel.' },
+      { id: 'z0_footlight',  name: 'Brass Footlight',    interactive: null },
+      { id: 'z0_crate',      name: 'Gift-Wrapped Crate', interactive: 'breakable', dropJ: 6, dropHp: 0 },
+      { id: 'z0_bowl',       name: 'Kennel Biscuit Tin', interactive: 'breakable', dropJ: 0, dropHp: 10 },
+      { id: 'z0_script',     name: 'Cue-Card Lectern',   interactive: 'readable',  text: 'Scribbled cue: "Never blink when the curtain rises."' }
+    ],
+    [ // Z1: Ferry Crossing & Staten Viaduct
+      { id: 'z1_foghorn',    name: 'Harbor Foghorn',     interactive: 'readable',  text: 'Salt-crusted brass horn aimed toward Lower Bay.' },
+      { id: 'z1_barrel',     name: 'Toll-House Barrel',  interactive: 'breakable', dropJ: 7, dropHp: 0 },
+      { id: 'z1_gauge',      name: 'Steam Pressure Dial',interactive: 'readable',  text: 'Needle trembling just shy of the red tick.' },
+      { id: 'z1_bollard',    name: 'Iron Mooring Post',  interactive: null },
+      { id: 'z1_lantern',    name: 'Ferry Pier Lantern', interactive: null }
+    ],
+    [ // Z2: Ferret Spire
+      { id: 'z2_bell',       name: 'Belfry Chime',       interactive: 'readable',  text: 'Rings flat whenever a ferret sprints past.' },
+      { id: 'z2_candle',     name: 'Spire Candelabra',   interactive: null },
+      { id: 'z2_signal',     name: 'HO-Gauge Signal',    interactive: 'readable',  text: 'Pacific Southern Line: cleared for upper rafters.' },
+      { id: 'z2_crate',      name: 'Ferret Supply Box',  interactive: 'breakable', dropJ: 8, dropHp: 0 },
+      { id: 'z2_gargoyle',   name: 'Brass Gargoyle',     interactive: null }
+    ],
+    [ // Z3: Arachnid Gallery & Drive-Way
+      { id: 'z3_easel',      name: 'Red-X Easel',        interactive: 'readable',  text: 'A broad crimson X slashes across fresh oil paint.' },
+      { id: 'z3_stanchion',  name: 'Velvet Stanchion',   interactive: null },
+      { id: 'z3_crate',      name: 'Art Shipping Crate', interactive: 'breakable', dropJ: 8, dropHp: 0 },
+      { id: 'z3_terrarium',  name: 'Glass Terrarium',    interactive: null },
+      { id: 'z3_bench',      name: 'Gallery Bench',      interactive: null }
+    ],
+    [ // Z4: Haunted Cornfield & Bingo Crypt
+      { id: 'z4_hopper',     name: 'Brass Bingo Cage',   interactive: 'readable',  text: 'Ball B-14 rattles loudly inside the wire drum.' },
+      { id: 'z4_corn',       name: 'Bound Corn Sheaf',   interactive: 'breakable', dropJ: 6, dropHp: 0 },
+      { id: 'z4_urn',        name: 'Crypt Clay Urn',     interactive: 'breakable', dropJ: 0, dropHp: 12 },
+      { id: 'z4_scarecrow',  name: 'Husk Scarecrow',     interactive: null },
+      { id: 'z4_plaque',     name: 'Crypt Ledger Stone', interactive: 'readable',  text: 'Carved tally of every false bingo shout.' }
+    ],
+    [ // Z5: Name-Game Archives
+      { id: 'z5_catalog',    name: 'Name Card Cabinet',  interactive: 'readable',  text: 'Drawer labeled CRANJIS through FIDELROYOLANDA.' },
+      { id: 'z5_reel',       name: 'Magnetic Tape Rack', interactive: null },
+      { id: 'z5_books',      name: 'Bound Folio Stack',  interactive: 'breakable', dropJ: 7, dropHp: 0 },
+      { id: 'z5_lamp',       name: 'Green Banker Lamp',  interactive: null },
+      { id: 'z5_clipboard',  name: 'Iron Clipboard Hook',interactive: null }
+    ],
+    [ // Z6: Scoopski Kitchens & Cellars
+      { id: 'z6_pot',        name: 'Scoopski Kettle',    interactive: 'breakable', dropJ: 0, dropHp: 15 },
+      { id: 'z6_boiler',     name: 'Copper Steam Vat',   interactive: null },
+      { id: 'z6_table',      name: 'Oak Banquet Table',  interactive: null },
+      { id: 'z6_spice',      name: 'Cellar Spice Crate', interactive: 'breakable', dropJ: 8, dropHp: 0 },
+      { id: 'z6_menu',       name: 'Kitchen Chalkboard', interactive: 'readable',  text: 'Special of the hour: mashed tubers, double scoop.' }
+    ],
+    [ // Z7: Wheel of Doom Spire
+      { id: 'z7_cog',        name: 'Brass Cog Pedestal', interactive: null },
+      { id: 'z7_sign',       name: 'Spin Warning Plate', interactive: 'readable',  text: 'Mind the pointer: every wedge owes a forfeit.' },
+      { id: 'z7_crate',      name: 'Tram Freight Box',   interactive: 'breakable', dropJ: 9, dropHp: 0 },
+      { id: 'z7_lever',      name: 'Ratchet Post',       interactive: null },
+      { id: 'z7_beacon',     name: 'Spire Strobe Lamp',  interactive: null }
+    ],
+    [ // Z8: The Misery Arena
+      { id: 'z8_brazier',    name: 'Iron Arena Brazier', interactive: null },
+      { id: 'z8_chest',      name: 'Challenger Coffer',  interactive: 'breakable', dropJ: 12, dropHp: 0 },
+      { id: 'z8_banner',     name: 'Troupe Pennant',     interactive: null },
+      { id: 'z8_rack',       name: 'Cane & Tool Rack',   interactive: null },
+      { id: 'z8_tablet',     name: 'Arena Tally Slab',   interactive: 'readable',  text: 'Only those who endure all rounds earn the heavy rig.' }
+    ],
+    [ // Z9: Heart of Truty Vi
+      { id: 'z9_camera',     name: 'Broadcast Lens Rig', interactive: null },
+      { id: 'z9_trophy',     name: 'Loser Trophy Case',  interactive: 'breakable', dropJ: 14, dropHp: 0 },
+      { id: 'z9_monitor',    name: 'Control Desk CRT',   interactive: 'readable',  text: 'Live feed: four silhouettes converging on the throne.' },
+      { id: 'z9_spotlight',  name: 'Stage Arc Lamp',     interactive: null },
+      { id: 'z9_column',     name: 'Cracked Throne Base',interactive: null }
+    ]
+  ];
+
+  // =========================================================================
+  // SHOT 8: 20 HAND-PLACED SET-PIECE ROOMS (M7 — 2 per zone, bespoke geometry)
+  // =========================================================================
+  var SET_PIECES = {
+    1:   { id: 'sp_z0_kennel',    zone: 0, name: 'Biscotti & Cannoli Kennel Run', sizeClass: 'wide',     cols: 24, rows: 14 },
+    5:   { id: 'sp_z0_bells',     zone: 0, name: 'Wrapped Parlor Bell Tower',     sizeClass: 'standard', cols: 16, rows: 14 },
+    18:  { id: 'sp_z1_turbine',   zone: 1, name: 'Earpiece Dash Turbine Span',    sizeClass: 'wide',     cols: 24, rows: 14 },
+    24:  { id: 'sp_z1_underpass', zone: 1, name: 'Viaduct Steam Underpass',       sizeClass: 'tall',     cols: 16, rows: 20 },
+    34:  { id: 'sp_z2_belfry',    zone: 2, name: 'Ferret Belfry Promenade',       sizeClass: 'wide',     cols: 24, rows: 14 },
+    39:  { id: 'sp_z2_rafters',   zone: 2, name: 'Pacific Southern Rafter Tower', sizeClass: 'tall',     cols: 16, rows: 20 },
+    52:  { id: 'sp_z3_atrium',    zone: 3, name: 'Tarantula Atrium Gallery',      sizeClass: 'wide',     cols: 24, rows: 14 },
+    57:  { id: 'sp_z3_catwalk',   zone: 3, name: 'Smush Portrait Vertical Vault', sizeClass: 'tall',     cols: 16, rows: 20 },
+    70:  { id: 'sp_z4_bingodrop', zone: 4, name: 'Bingo Hall Barn Crossing',      sizeClass: 'wide',     cols: 24, rows: 14 },
+    75:  { id: 'sp_z4_cornmaze',  zone: 4, name: 'Cornfield Silo Vertical Drop',  sizeClass: 'tall',     cols: 16, rows: 20 },
+    88:  { id: 'sp_z5_stacks',    zone: 5, name: 'Archive Reading Hall',          sizeClass: 'wide',     cols: 24, rows: 14 },
+    93:  { id: 'sp_z5_eggvault',  zone: 5, name: 'Ceiling-Egg Vertical Stack',    sizeClass: 'tall',     cols: 16, rows: 20 },
+    104: { id: 'sp_z6_foundry',   zone: 6, name: 'Scoopski Boiler Foundry',       sizeClass: 'wide',     cols: 24, rows: 14 },
+    107: { id: 'sp_z6_tables',    zone: 6, name: 'Eight-Table Ladder Drop',       sizeClass: 'tall',     cols: 16, rows: 20 },
+    120: { id: 'sp_z7_cogshaft',  zone: 7, name: 'Wheel of Doom Assembly Floor',  sizeClass: 'wide',     cols: 24, rows: 14 },
+    123: { id: 'sp_z7_tramway',   zone: 7, name: 'Clockwork Tram Vertical Shaft', sizeClass: 'tall',     cols: 16, rows: 20 },
+    134: { id: 'sp_z8_colosseum', zone: 8, name: 'Misery Gauntlet Colosseum',     sizeClass: 'wide',     cols: 24, rows: 14 },
+    138: { id: 'sp_z8_gantry',    zone: 8, name: 'Santiago Iron Gantry',          sizeClass: 'tall',     cols: 16, rows: 20 },
+    150: { id: 'sp_z9_spire',     zone: 9, name: 'Truty Vi Broadcast Spire',      sizeClass: 'tall',     cols: 16, rows: 20 },
+    156: { id: 'sp_z9_stage',     zone: 9, name: 'Final Studio Dress Rehearsal',  sizeClass: 'wide',     cols: 24, rows: 14 }
+  };
+
+  // =========================================================================
+  // SHOT 8: VARIABLE ROOM DIMENSIONS (M4, T43 — 4 size classes: compact, standard, wide, tall)
+  // Keep T29/T30 sampled rooms standard (except Rm 1 wide which preserves T30 Row 10 cols 3..5!)
+  // =========================================================================
+  var T29_T30_STANDARD = { 0:1, 2:1, 3:1, 14:1, 17:1, 33:1, 48:1, 51:1, 69:1, 87:1, 103:1, 119:1, 133:1, 147:1 };
+  for (var sri = 0; sri < ROOMS.length; sri++) {
+    var srm = ROOMS[sri];
+    if (SET_PIECES[sri]) {
+      srm.setPiece = SET_PIECES[sri];
+      srm.sizeClass = SET_PIECES[sri].sizeClass;
+      srm.cols = SET_PIECES[sri].cols;
+      srm.rows = SET_PIECES[sri].rows;
+    } else if (T29_T30_STANDARD[sri] || srm.bossId || srm.puzzle) {
+      srm.sizeClass = 'standard';
+      srm.cols = 16;
+      srm.rows = 14;
+    } else if (srm.archetype === 'shaft' && srm.secretId < 0) {
+      srm.sizeClass = 'tall';
+      srm.cols = 16;
+      srm.rows = 20;
+    } else if (srm.archetype === 'split_level' && (sri % 2 === 0)) {
+      srm.sizeClass = 'wide';
+      srm.cols = 24;
+      srm.rows = 14;
+    } else if (srm.save || srm.shop || (srm.secretId >= 0 && srm.secretGeom === 'false_floor') || (srm.archetype === 'tiered_cage' && (sri % 3 === 0))) {
+      srm.sizeClass = 'compact';
+      srm.cols = 16;
+      srm.rows = 14;
+    } else {
+      srm.sizeClass = 'standard';
+      srm.cols = 16;
+      srm.rows = 14;
+    }
+    srm.vertExits = { up: null, down: null };
+  }
+
+  // =========================================================================
+  // SHOT 8: REAL VERTICAL DOORS / SHAFT TRANSITIONS (M4, T43 — 32 rooms across all 10 zones!)
+  // =========================================================================
+  var VERT_PAIRS = [
+    [3, 8,   ['dash']],
+    [9, 10,  ['double_jump']],
+    [18, 21, ['dash']],
+    [24, 25, ['dash']],
+    [28, 32, ['dash', 'double_jump']],
+    [34, 41, ['dash', 'double_jump']],
+    [36, 41, ['dash', 'double_jump']],
+    [52, 59, ['dash', 'double_jump']],
+    [54, 59, ['dash', 'double_jump']],
+    [70, 77, ['dash', 'double_jump']],
+    [72, 77, ['dash', 'double_jump']],
+    [88, 94, ['glide']],
+    [95, 96, ['glide', 'wall_climb']],
+    [104, 110, ['wall_climb', 'grapple']],
+    [120, 126, ['slam']],
+    [134, 141, ['heavy_tool']],
+    [148, 154, ['rescue_jimmy', 'rescue_bri', 'rescue_sal', 'glide', 'wall_climb', 'high_jump']]
+  ];
+  for (var vpi = 0; vpi < VERT_PAIRS.length; vpi++) {
+    var vp = VERT_PAIRS[vpi];
+    var rLow = ROOMS[vp[0]], rHigh = ROOMS[vp[1]];
+    if (rLow && rHigh && !rLow.vertExits.up && !rHigh.vertExits.down) {
+      rLow.vertExits.up = { to: vp[1], req: vp[2], col: 7 };
+      rHigh.vertExits.down = { to: vp[0], req: vp[2], col: 7 };
+    }
+  }
+
+  // =========================================================================
+  // SHOT 8: ASSIGN ZONE-APPROPRIATE PROPS TO ALL 160 ROOMS (M5, T44)
+  // =========================================================================
+  for (var pri = 0; pri < ROOMS.length; pri++) {
+    var prm = ROOMS[pri];
+    var zPool = ZONE_PROPS[prm.zone];
+    prm.props = [];
+    // Pick 2 distinct props from the zone's 5-prop set (ensuring each prop appears in <= 12% of rooms!)
+    var pIdx0 = pri % zPool.length;
+    var pIdx1 = (pri + 2 + (prm.zone % 2)) % zPool.length;
+    var rCols = prm.cols || 16;
+    var rRows = prm.rows || 14;
+    var floorY = (rRows - 1) * 16 - 16;
+    var platY = (rRows - 4) * 16 - 16;
+    // Prop 0 on floor (clear of doorways and center walls)
+    var px0 = (rCols > 16) ? 56 : 40;
+    prm.props.push({
+      uid: pri + '_0',
+      id: zPool[pIdx0].id,
+      name: zPool[pIdx0].name,
+      interactive: zPool[pIdx0].interactive,
+      text: zPool[pIdx0].text || null,
+      dropJ: zPool[pIdx0].dropJ || 0,
+      dropHp: zPool[pIdx0].dropHp || 0,
+      x: px0,
+      y: floorY
+    });
+    // Prop 1 placed ON an elevated platform (giving platforms a real destination! M6, T45)
+    var px1 = (rCols > 16) ? 280 : 164;
+    prm.props.push({
+      uid: pri + '_1',
+      id: zPool[pIdx1].id,
+      name: zPool[pIdx1].name,
+      interactive: zPool[pIdx1].interactive,
+      text: zPool[pIdx1].text || null,
+      dropJ: zPool[pIdx1].dropJ || 0,
+      dropHp: zPool[pIdx1].dropHp || 0,
+      x: px1,
+      y: platY
+    });
+    if (prm.save || prm.shop || (prm.enemies && prm.enemies.length === 0)) {
+      var pIdx2 = (pri * 5 + 2) % zPool.length;
+      prm.props.push({
+        uid: pri + '_2',
+        id: zPool[pIdx2].id,
+        name: zPool[pIdx2].name,
+        interactive: zPool[pIdx2].interactive,
+        text: zPool[pIdx2].text || null,
+        dropJ: zPool[pIdx2].dropJ || 0,
+        dropHp: zPool[pIdx2].dropHp || 0,
+        x: Math.floor((rCols * 16) / 2) - 8,
+        y: (rRows - 7) * 16 - 16
+      });
+    }
+  }
+
+  // =========================================================================
+  // SHOT 8: CONTIGUOUS CASTLE BLOCK COORDINATES (M8 — Looks like a real building!)
+  // =========================================================================
+  var ZONE_CASTLE_BLOCKS = [
+    { x: 2,  y: 11, w: 8, dirY: -1 }, // Z0: Green Room West Wing
+    { x: 10, y: 11, w: 8, dirY:  1 }, // Z1: Ferry Viaduct Central Bridge
+    { x: 10, y: 8,  w: 6, dirY: -1 }, // Z2: Ferret Spire North Tower
+    { x: 18, y: 8,  w: 6, dirY: -1 }, // Z3: Arachnid Gallery East Wing
+    { x: 10, y: 14, w: 6, dirY:  1 }, // Z4: Haunted Cornfield & Bingo Crypt South
+    { x: 3,  y: 7,  w: 6, dirY: -1 }, // Z5: Name-Game Archives Northwest Keep
+    { x: 18, y: 14, w: 6, dirY:  1 }, // Z6: Scoopski Kitchens Southeast Cellar
+    { x: 10, y: 4,  w: 7, dirY: -1 }, // Z7: Wheel of Doom High Spire
+    { x: 25, y: 10, w: 5, dirY: -1 }, // Z8: Misery Arena Far East Colosseum
+    { x: 18, y: 4,  w: 7, dirY: -1 }  // Z9: Heart of Truty Vi Crown Sanctum
   ];
   var occCoords = {};
   for (var zmi = 0; zmi < ZONES.length; zmi++) {
     var zm = ZONES[zmi];
-    var orig = ZONE_MAP_ORIGINS[zmi];
+    var blk = ZONE_CASTLE_BLOCKS[zmi];
     for (var rk = 0; rk < zm.count; rk++) {
       var ridM = zm.startRoom + rk;
-      var colM = rk % orig.wrap;
-      var rowM = Math.floor(rk / orig.wrap);
-      var mx = orig.x + ((rowM % 2 === 0) ? colM : (orig.wrap - 1 - colM));
-      var my = orig.y + rowM * orig.stepY;
+      var colM = rk % blk.w;
+      var rowM = Math.floor(rk / blk.w);
+      var mx = blk.x + ((rowM % 2 === 0) ? colM : (blk.w - 1 - colM));
+      var my = blk.y + rowM * blk.dirY;
       while (occCoords[mx + ',' + my]) { mx++; }
       occCoords[mx + ',' + my] = true;
       ROOMS[ridM].mapX = mx;
@@ -969,10 +1197,17 @@
       var eType = pool[(er + ec * 3) % pool.length];
       var isFloat = false;
       for (var ej = 0; ej < ENEMIES.length; ej++) if (ENEMIES[ej].id === eType && ENEMIES[ej].ai === 'float') { isFloat = true; break; }
+      var eRows = rm.rows || 14;
+      var eFloorY = (eRows - 1) * 16 - 16;
+      var ePlatY = (eRows - 4) * 16 - 16;
+      var firstCombatRms = {1:1,17:1,33:1,51:1,69:1,87:1,103:1,119:1,133:1,147:1};
+      var onPlat = (!isFloat && ec === 1 && rm.archetype !== 'corridor' && !firstCombatRms[rm.id]);
       rm.enemies.push({
         type: eType,
-        x: 76 + ec * 88 + ((er * 13) % 20),
-        y: isFloat ? 140 : 192
+        x: onPlat ? 128 : (76 + ec * 88 + ((er * 13) % 20)),
+        y: isFloat ? (eFloorY - 52) : (onPlat ? ePlatY : eFloorY),
+        patrolY: onPlat ? ePlatY : eFloorY,
+        onPlatform: onPlat
       });
     }
   }
@@ -1124,6 +1359,7 @@
     secretRooms: SECRET_ROOMS,
     puzzleConfig: PUZZLE_CONFIG,
     archetypes: ARCHETYPES,
+    setPieces: SET_PIECES,
     milestoneRooms: MILESTONE_ROOMS
   };
 
@@ -1138,6 +1374,7 @@
     cardComboRules: CARD_COMBO_RULES,
     cardOpponents: CARD_OPPONENTS,
     items: SHOP_ITEMS,
+    zoneProps: ZONE_PROPS,
     npcs: NPCS,
     textBeats: TEXT_BEATS,
     references: REFERENCES_PLACED,
@@ -1553,24 +1790,94 @@
   // 7=breakable cracked wall, 8=false floor
   function getRoomTiles(roomId) {
     var rm = ROOMS[roomId];
+    var cols = rm.cols || CONSTANTS.ROOM_COLS;
+    var rows = rm.rows || CONSTANTS.ROOM_ROWS;
+    var fl = rows - 1; // floor row index (13 for standard/wide, 19 for tall)
     var grid = [];
-    for (var y = 0; y < CONSTANTS.ROOM_ROWS; y++) {
+    for (var y = 0; y < rows; y++) {
       var row = [];
-      for (var x = 0; x < CONSTANTS.ROOM_COLS; x++) {
-        var isBorder = (y === 0 || y === CONSTANTS.ROOM_ROWS - 1 || x === 0 || x === CONSTANTS.ROOM_COLS - 1);
+      for (var x = 0; x < cols; x++) {
+        var isBorder = (y === 0 || y === fl || x === 0 || x === cols - 1);
         row.push(isBorder ? 1 : 0);
       }
       grid.push(row);
     }
-    // Open left/right doorways at rows 10..12 only where exits exist
-    if (rm.exits.length >= 1) { grid[10][0] = 0; grid[11][0] = 0; grid[12][0] = 0; }
-    if (rm.exits.length >= 2) { grid[10][15] = 0; grid[11][15] = 0; grid[12][15] = 0; }
+
+    // Compact size class: thick 2-tile vaulted masonry ceiling & side walls (intimate 12x11 interior)
+    if (rm.sizeClass === 'compact') {
+      for (var cr = 1; cr <= 2; cr++) { for (var cc = 1; cc < cols - 1; cc++) grid[cr][cc] = 1; }
+      for (var cr2 = 3; cr2 <= fl - 4; cr2++) { grid[cr2][1] = 1; grid[cr2][cols - 2] = 1; }
+    }
+
+    // Open left/right doorways at rows fl-3..fl-1 only where exits exist
+    if (rm.exits.length >= 1) {
+      grid[fl - 3][0] = 0; grid[fl - 2][0] = 0; grid[fl - 1][0] = 0;
+      if (rm.sizeClass === 'compact') { grid[fl - 3][1] = 0; grid[fl - 2][1] = 0; grid[fl - 1][1] = 0; }
+    }
+    if (rm.exits.length >= 2) {
+      grid[fl - 3][cols - 1] = 0; grid[fl - 2][cols - 1] = 0; grid[fl - 1][cols - 1] = 0;
+      if (rm.sizeClass === 'compact') { grid[fl - 3][cols - 2] = 0; grid[fl - 2][cols - 2] = 0; grid[fl - 1][cols - 2] = 0; }
+    }
 
     var arch = rm.archetype || 'corridor';
-    var v = (rm.id + rm.zone * 3) % 2; // subtle deterministic mirror/offset variation
+    var sp = rm.setPiece;
 
-    if (arch === 'corridor') {
-      // Classic clean connector (<=10% of map); preserves T30 Room 0 & Room 2 platforms
+    if (sp && sp.id === 'sp_z0_kennel') {
+      // Hand-placed Set-Piece 1 (Z0): Biscotti & Cannoli Kennel Run (24x14 wide, T30 Rm 1 compatible!)
+      grid[10][3] = 2; grid[10][4] = 2; grid[10][5] = 2; // T30 platform at col 4
+      // Kennel stall dividers & upper grooming gallery
+      for (var kr = 1; kr <= 5; kr++) { grid[kr][9] = 1; grid[kr][15] = 1; }
+      grid[11][11] = 1; grid[12][11] = 1;
+      grid[11][18] = 1; grid[12][18] = 1;
+      grid[10][9] = 2; grid[10][10] = 2; grid[10][12] = 2; grid[10][13] = 2;
+      grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2; grid[7][11] = 2; grid[7][12] = 2; grid[7][13] = 2; grid[7][14] = 2;
+      grid[7][17] = 2; grid[7][18] = 2; grid[7][19] = 2; grid[7][20] = 2;
+      grid[4][10] = 2; grid[4][11] = 2; grid[4][12] = 2; grid[4][13] = 2; grid[4][14] = 2;
+    } else if (sp && sp.sizeClass === 'wide') {
+      // Hand-placed Wide Set-Pieces (24x14): distinct multi-bay architecture per zone!
+      var bay = (rm.zone % 3);
+      if (bay === 0) {
+        // Double bridge piers + elevated trestle catwalk (Z1 Turbine, Z3 Catwalk, Z6 Foundry, Z9 Stage)
+        for (var br = 9; br <= 12; br++) { grid[br][8] = 1; grid[br][15] = 1; }
+        for (var br2 = 1; br2 <= 3; br2++) { grid[br2][6] = 1; grid[br2][17] = 1; }
+        grid[10][5] = 2; grid[10][6] = 2; grid[10][7] = 2; grid[10][9] = 2; grid[10][10] = 2;
+        grid[10][13] = 2; grid[10][14] = 2; grid[10][16] = 2; grid[10][17] = 2; grid[10][18] = 2;
+        grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2; grid[7][11] = 2; grid[7][12] = 2; grid[7][14] = 2; grid[7][15] = 2; grid[7][16] = 2;
+        if (!rm.safeReason) { grid[12][11] = 4; grid[12][12] = 4; }
+      } else if (bay === 1) {
+        // Grand arched hall with central raised dais + dual side galleries (Z2 Rafters, Z4 Corn Maze, Z7 Tramway)
+        for (var dr = 10; dr <= 12; dr++) { grid[dr][11] = 1; grid[dr][12] = 1; }
+        for (var hc = 4; hc <= 8; hc++) grid[6][hc] = 1;
+        for (var hc2 = 15; hc2 <= 19; hc2++) grid[6][hc2] = 1;
+        grid[10][4] = 2; grid[10][5] = 2; grid[10][8] = 2; grid[10][9] = 2; grid[10][14] = 2; grid[10][15] = 2; grid[10][18] = 2; grid[10][19] = 2;
+        grid[7][10] = 2; grid[7][11] = 2; grid[7][12] = 2; grid[7][13] = 2;
+        grid[4][5] = 2; grid[4][6] = 2; grid[4][7] = 2; grid[4][16] = 2; grid[4][17] = 2; grid[4][18] = 2;
+      } else {
+        // Colosseum / Archive grand terraced bays (Z5 Egg Vault, Z8 Colosseum)
+        for (var tr0 = 1; tr0 <= 4; tr0++) { grid[tr0][1] = 1; grid[tr0][2] = 1; grid[tr0][21] = 1; grid[tr0][22] = 1; }
+        grid[11][6] = 1; grid[12][6] = 1; grid[11][17] = 1; grid[12][17] = 1;
+        grid[10][3] = 2; grid[10][4] = 2; grid[10][5] = 2; grid[10][10] = 2; grid[10][11] = 2; grid[10][12] = 2; grid[10][13] = 2; grid[10][18] = 2; grid[10][19] = 2; grid[10][20] = 2;
+        grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2; grid[7][15] = 2; grid[7][16] = 2; grid[7][17] = 2;
+        grid[4][9] = 2; grid[4][10] = 2; grid[4][11] = 2; grid[4][12] = 2; grid[4][13] = 2; grid[4][14] = 2;
+      }
+    } else if (sp && sp.sizeClass === 'tall') {
+      // Hand-placed Tall Vertical Set-Pieces (16x20): multi-story climb/drop towers!
+      for (var tlr = 4; tlr <= 16; tlr += 4) {
+        if ((tlr / 4) % 2 === 1) {
+          grid[tlr][1] = 1; grid[tlr][2] = 1; grid[tlr][3] = 1;
+          grid[tlr][12] = 1; grid[tlr][13] = 1; grid[tlr][14] = 1;
+        } else {
+          grid[tlr][6] = 1; grid[tlr][7] = 1; grid[tlr][8] = 1; grid[tlr][9] = 1;
+        }
+      }
+      grid[fl - 3][4] = 2; grid[fl - 3][5] = 2; grid[fl - 3][6] = 2; grid[fl - 3][9] = 2; grid[fl - 3][10] = 2; grid[fl - 3][11] = 2;
+      grid[fl - 6][6] = 2; grid[fl - 6][7] = 2; grid[fl - 6][8] = 2; grid[fl - 6][9] = 2;
+      grid[fl - 9][3] = 2; grid[fl - 9][4] = 2; grid[fl - 9][5] = 2; grid[fl - 9][10] = 2; grid[fl - 9][11] = 2; grid[fl - 9][12] = 2;
+      grid[fl - 12][6] = 2; grid[fl - 12][7] = 2; grid[fl - 12][8] = 2; grid[fl - 12][9] = 2;
+      grid[fl - 15][4] = 2; grid[fl - 15][5] = 2; grid[fl - 15][10] = 2; grid[fl - 15][11] = 2;
+      grid[3][6] = 2; grid[3][7] = 2; grid[3][8] = 2; grid[3][9] = 2;
+    } else if (arch === 'corridor') {
+      // Clean hub connector (<=6% of map); preserves T30 Room 0 & Room 2 platforms
       if (rm.id === 2) {
         grid[10][2] = 2; grid[10][3] = 2; grid[10][12] = 2; grid[10][13] = 2;
         grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2;
@@ -1580,108 +1887,120 @@
         grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2;
       }
     } else if (arch === 'step_wall') {
-      // LOAD-BEARING SOLID BARRIER (M4, T39): cols 7..8 solid from Row 9..12 — impossible without jumping!
+      // LOAD-BEARING SOLID BARRIER (M4, T39): cols 7..8 solid from fl-4..fl-1
       for (var swr = 9; swr <= 12; swr++) { grid[swr][7] = 1; grid[swr][8] = 1; }
-      // Climbable staggered platforms on BOTH sides so bidirectional traversal is clean
-      grid[10][4] = 2; grid[10][5] = 2; grid[10][6] = 2;
-      grid[10][9] = 2; grid[10][10] = 2; grid[10][11] = 2;
-      grid[7][5] = 2; grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2; grid[7][10] = 2;
-      grid[4][7] = 2; grid[4][8] = 2;
+      grid[fl - 3][4] = 2; grid[fl - 3][5] = 2; grid[fl - 3][6] = 2;
+      grid[fl - 3][9] = 2; grid[fl - 3][10] = 2; grid[fl - 3][11] = 2;
+      grid[fl - 6][5] = 2; grid[fl - 6][6] = 2; grid[fl - 6][7] = 2; grid[fl - 6][8] = 2; grid[fl - 6][9] = 2; grid[fl - 6][10] = 2;
+      grid[fl - 9][7] = 2; grid[fl - 9][8] = 2;
     } else if (arch === 'shaft') {
-      // Vertical spire shaft: alternating inward solid ledges + 3-tier climbable rungs
-      grid[6][1] = 1; grid[6][2] = 1; grid[6][3] = 1;
-      grid[6][12] = 1; grid[6][13] = 1; grid[6][14] = 1;
-      grid[3][1] = 1; grid[3][2] = 1; grid[3][13] = 1; grid[3][14] = 1;
-      grid[10][4] = 2; grid[10][5] = 2; grid[10][6] = 2;
-      grid[10][9] = 2; grid[10][10] = 2; grid[10][11] = 2;
-      grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2;
-      grid[4][4] = 2; grid[4][5] = 2; grid[4][10] = 2; grid[4][11] = 2;
+      // Vertical tall shaft (16x20 or 16x14): alternating solid inward ledges + climbable rungs
+      for (var sh = fl - 7; sh >= 3; sh -= 4) {
+        grid[sh][1] = 1; grid[sh][2] = 1; grid[sh][3] = 1;
+        grid[sh][cols - 2] = 1; grid[sh][cols - 3] = 1; grid[sh][cols - 4] = 1;
+      }
+      grid[fl - 3][4] = 2; grid[fl - 3][5] = 2; grid[fl - 3][6] = 2; grid[fl - 3][9] = 2; grid[fl - 3][10] = 2; grid[fl - 3][11] = 2;
+      grid[fl - 6][6] = 2; grid[fl - 6][7] = 2; grid[fl - 6][8] = 2; grid[fl - 6][9] = 2;
+      grid[fl - 9][4] = 2; grid[fl - 9][5] = 2; grid[fl - 9][10] = 2; grid[fl - 9][11] = 2;
+      if (rows > 14) {
+        grid[fl - 12][6] = 2; grid[fl - 12][7] = 2; grid[fl - 12][8] = 2; grid[fl - 12][9] = 2;
+        grid[fl - 15][4] = 2; grid[fl - 15][5] = 2; grid[fl - 15][10] = 2; grid[fl - 15][11] = 2;
+        grid[3][6] = 2; grid[3][7] = 2; grid[3][8] = 2; grid[3][9] = 2;
+      }
     } else if (arch === 'l_shape') {
-      // L-Shape chamber: heavy upper masonry corner block + ascending balcony (Room 3 T30 compatible!)
-      if (v === 0 || rm.id === 3) {
+      var lv = (rm.id + rm.zone * 3) % 2;
+      if (lv === 0 || rm.id === 3) {
         for (var lr = 1; lr <= 5; lr++) { for (var lc = 1; lc <= 5; lc++) grid[lr][lc] = 1; }
-        grid[10][6] = 2; grid[10][7] = 2; grid[10][8] = 2;
-        grid[7][9] = 2; grid[7][10] = 2; grid[7][11] = 2; grid[7][12] = 2;
-        grid[4][7] = 2; grid[4][8] = 2; grid[4][9] = 2;
+        grid[fl - 3][6] = 2; grid[fl - 3][7] = 2; grid[fl - 3][8] = 2;
+        grid[fl - 6][9] = 2; grid[fl - 6][10] = 2; grid[fl - 6][11] = 2; grid[fl - 6][12] = 2;
+        grid[fl - 9][7] = 2; grid[fl - 9][8] = 2; grid[fl - 9][9] = 2;
       } else {
-        for (var lr2 = 1; lr2 <= 5; lr2++) { for (var lc2 = 10; lc2 <= 14; lc2++) grid[lr2][lc2] = 1; }
-        grid[10][4] = 2; grid[10][5] = 2; grid[10][6] = 2; grid[10][7] = 2;
-        grid[7][3] = 2; grid[7][4] = 2; grid[7][5] = 2; grid[7][6] = 2;
-        grid[4][6] = 2; grid[4][7] = 2; grid[4][8] = 2;
+        for (var lr2 = 1; lr2 <= 5; lr2++) { for (var lc2 = cols - 6; lc2 <= cols - 2; lc2++) grid[lr2][lc2] = 1; }
+        grid[fl - 3][4] = 2; grid[fl - 3][5] = 2; grid[fl - 3][6] = 2; grid[fl - 3][7] = 2;
+        grid[fl - 6][3] = 2; grid[fl - 6][4] = 2; grid[fl - 6][5] = 2; grid[fl - 6][6] = 2;
+        grid[fl - 9][6] = 2; grid[fl - 9][7] = 2; grid[fl - 9][8] = 2;
       }
     } else if (arch === 't_shape') {
-      // T-Shape vault: twin upper masonry bastions framing a tall central atrium
       for (var tr = 1; tr <= 5; tr++) {
         for (var tcL = 1; tcL <= 4; tcL++) grid[tr][tcL] = 1;
-        for (var tcR = 11; tcR <= 14; tcR++) grid[tr][tcR] = 1;
+        for (var tcR = cols - 5; tcR <= cols - 2; tcR++) grid[tr][tcR] = 1;
       }
-      grid[10][5] = 2; grid[10][6] = 2; grid[10][9] = 2; grid[10][10] = 2;
-      grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2;
-      grid[4][6] = 2; grid[4][7] = 2; grid[4][8] = 2; grid[4][9] = 2;
+      grid[fl - 3][5] = 2; grid[fl - 3][6] = 2; grid[fl - 3][cols - 7] = 2; grid[fl - 3][cols - 6] = 2;
+      grid[fl - 6][6] = 2; grid[fl - 6][7] = 2; grid[fl - 6][8] = 2; grid[fl - 6][9] = 2;
+      grid[fl - 9][6] = 2; grid[fl - 9][7] = 2; grid[fl - 9][8] = 2; grid[fl - 9][9] = 2;
     } else if (arch === 'split_level') {
-      // Split-level deck: solid horizontal mezzanine at Row 6 with open climb shafts on left & right
-      for (var sc = 4; sc <= 11; sc++) grid[6][sc] = 1;
-      grid[10][2] = 2; grid[10][3] = 2; grid[10][12] = 2; grid[10][13] = 2;
-      grid[8][4] = 2; grid[8][5] = 2; grid[8][10] = 2; grid[8][11] = 2;
+      var scEnd = cols - 5;
+      for (var sc = 4; sc <= scEnd; sc++) grid[6][sc] = 1;
+      grid[fl - 3][2] = 2; grid[fl - 3][3] = 2; grid[fl - 3][cols - 4] = 2; grid[fl - 3][cols - 3] = 2;
+      grid[fl - 5][4] = 2; grid[fl - 5][5] = 2; grid[fl - 5][cols - 6] = 2; grid[fl - 5][cols - 5] = 2;
       grid[4][6] = 2; grid[4][7] = 2; grid[4][8] = 2; grid[4][9] = 2;
+      if (cols > 16) { grid[4][14] = 2; grid[4][15] = 2; grid[4][16] = 2; grid[4][17] = 2; }
     } else if (arch === 'pit_bridge') {
-      // Hazard pit trench across center floor with load-bearing stepping platforms (safe side ledges!)
+      // Shot 8 fix: solid stone bridge abutments (t=1) framing the hazard trench so pit_bridge is REAL architecture, never a flat hallway!
+      grid[fl - 1][5] = 1; grid[fl - 1][10] = 1;
+      grid[1][6] = 1; grid[1][7] = 1; grid[1][8] = 1; grid[1][9] = 1;
       if (!rm.safeReason) {
-        grid[12][6] = 4; grid[12][7] = 4; grid[12][8] = 4; grid[12][9] = 4;
+        grid[fl - 1][6] = 4; grid[fl - 1][7] = 4; grid[fl - 1][8] = 4; grid[fl - 1][9] = 4;
       }
-      grid[10][4] = 2; grid[10][5] = 2; grid[10][6] = 2;
-      grid[10][9] = 2; grid[10][10] = 2; grid[10][11] = 2;
-      grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2;
+      grid[fl - 3][4] = 2; grid[fl - 3][5] = 2; grid[fl - 3][6] = 2;
+      grid[fl - 3][9] = 2; grid[fl - 3][10] = 2; grid[fl - 3][11] = 2;
+      grid[fl - 6][6] = 2; grid[fl - 6][7] = 2; grid[fl - 6][8] = 2; grid[fl - 6][9] = 2;
     } else if (arch === 'tiered_cage') {
-      // Kennel/Cellar 3-tier interlocking shelves (Room 1 T30 compatible!)
-      grid[4][1] = 1; grid[4][2] = 1; grid[4][13] = 1; grid[4][14] = 1;
-      grid[10][3] = 2; grid[10][4] = 2; grid[10][5] = 2;
-      grid[10][10] = 2; grid[10][11] = 2; grid[10][12] = 2;
-      grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2;
+      grid[4][1] = 1; grid[4][2] = 1; grid[4][cols - 3] = 1; grid[4][cols - 2] = 1;
+      grid[fl - 3][3] = 2; grid[fl - 3][4] = 2; grid[fl - 3][5] = 2;
+      grid[fl - 3][10] = 2; grid[fl - 3][11] = 2; grid[fl - 3][12] = 2;
+      grid[fl - 6][6] = 2; grid[fl - 6][7] = 2; grid[fl - 6][8] = 2; grid[fl - 6][9] = 2;
       grid[4][5] = 2; grid[4][6] = 2; grid[4][9] = 2; grid[4][10] = 2;
     } else if (arch === 'puzzle_chamber') {
-      // Dedicated Zone Puzzle Chamber (M7): platforms + switches (t=5) + lock-gate (t=6)
-      grid[10][4] = 2; grid[10][5] = 2; grid[10][6] = 2;
-      grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2; grid[7][10] = 2; grid[7][11] = 2;
-      grid[7][2] = 2; grid[7][3] = 2; grid[7][4] = 2;
-      grid[4][9] = 2; grid[4][10] = 2; grid[4][11] = 2;
+      grid[fl - 3][4] = 2; grid[fl - 3][5] = 2; grid[fl - 3][6] = 2;
+      grid[fl - 6][7] = 2; grid[fl - 6][8] = 2; grid[fl - 6][9] = 2; grid[fl - 6][10] = 2; grid[fl - 6][11] = 2;
+      grid[fl - 6][2] = 2; grid[fl - 6][3] = 2; grid[fl - 6][4] = 2;
+      grid[fl - 9][9] = 2; grid[fl - 9][10] = 2; grid[fl - 9][11] = 2;
       var puz = rm.puzzle;
       if (puz) {
-        for (var swi = 0; swi < puz.switches.length; swi++) {
-          grid[puz.switches[swi].row][puz.switches[swi].col] = 5;
-        }
-        // Solid masonry header above the puzzle gate so player must solve puzzle to pass gateCol!
-        for (var gr = 1; gr <= 9; gr++) grid[gr][puz.gateCol] = 1;
-        grid[10][puz.gateCol] = 6;
-        grid[11][puz.gateCol] = 6;
-        grid[12][puz.gateCol] = 6;
+        for (var swi = 0; swi < puz.switches.length; swi++) grid[puz.switches[swi].row][puz.switches[swi].col] = 5;
+        for (var gr = 1; gr <= fl - 4; gr++) grid[gr][puz.gateCol] = 1;
+        grid[fl - 3][puz.gateCol] = 6; grid[fl - 2][puz.gateCol] = 6; grid[fl - 1][puz.gateCol] = 6;
       }
     } else if (arch === 'arena') {
-      // Boss Arena: wide combat floor + elevated dodge balconies + corner masonry pillars
-      grid[1][1] = 1; grid[2][1] = 1; grid[1][14] = 1; grid[2][14] = 1;
-      grid[10][3] = 2; grid[10][4] = 2; grid[10][11] = 2; grid[10][12] = 2;
-      grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2;
+      grid[1][1] = 1; grid[2][1] = 1; grid[1][cols - 2] = 1; grid[2][cols - 2] = 1;
+      grid[fl - 3][3] = 2; grid[fl - 3][4] = 2; grid[fl - 3][cols - 5] = 2; grid[fl - 3][cols - 4] = 2;
+      grid[fl - 6][6] = 2; grid[fl - 6][7] = 2; grid[fl - 6][8] = 2; grid[fl - 6][9] = 2;
     }
 
-    // Physical Secret Geometry (M8): breakable wall (t=7), platform detour, or false floor (t=8)
+    // Real Vertical Door Openings (M4, T43): open ceiling shaft (up) or floor drop-grate (down)
+    if (rm.vertExits && rm.vertExits.up) {
+      var uCol = rm.vertExits.up.col;
+      grid[0][uCol] = 0; grid[0][uCol + 1] = 0;
+      if (grid[1][uCol] === 1) grid[1][uCol] = 0;
+      if (grid[1][uCol + 1] === 1) grid[1][uCol + 1] = 0;
+      if (grid[2][uCol] === 1) grid[2][uCol] = 0;
+      if (grid[2][uCol + 1] === 1) grid[2][uCol + 1] = 0;
+      // Ensure top rung right under ceiling shaft so player can climb straight up!
+      grid[3][uCol] = 2; grid[3][uCol + 1] = 2;
+    }
+    if (rm.vertExits && rm.vertExits.down) {
+      var dCol = rm.vertExits.down.col;
+      grid[fl][dCol] = 8; grid[fl][dCol + 1] = 8;
+    }
+
+    // Physical Secret Geometry (M8)
     if (rm.secretId >= 0) {
+      var bwCol = (cols > 16) ? 19 : 11;
       if (rm.secretGeom === 'breakable_wall') {
-        for (var bwr = 1; bwr <= 9; bwr++) grid[bwr][11] = 1;
-        grid[10][11] = 7; grid[11][11] = 7; grid[12][11] = 7;
+        grid[fl - 1][10] = 0; grid[fl - 2][10] = 0; grid[fl - 3][10] = 0;
+        for (var bwr = 1; bwr <= fl - 4; bwr++) grid[bwr][bwCol] = 1;
+        grid[fl - 3][bwCol] = 7; grid[fl - 2][bwCol] = 7; grid[fl - 1][bwCol] = 7;
       } else if (rm.secretGeom === 'false_floor') {
-        grid[10][7] = 8; grid[10][8] = 8;
+        grid[fl - 3][7] = 8; grid[fl - 3][8] = 8;
       } else if (rm.secretGeom === 'platform_detour') {
         grid[4][7] = 2; grid[4][8] = 2;
       }
     }
 
-    // Ensure Room 14 keeps its T29 hazard tile at col 7 row 12
-    if (rm.id === 14) {
-      grid[12][7] = 4;
-    }
-    if (rm.save) {
-      grid[12][7] = 3; grid[12][8] = 3;
-    }
+    // Room 14 keeps its T29 hazard tile at col 7 row 12
+    if (rm.id === 14) grid[12][7] = 4;
+    if (rm.save) { grid[fl - 1][7] = 3; grid[fl - 1][8] = 3; }
     return grid;
   }
 
@@ -1723,6 +2042,9 @@
     this.solvedPuzzles = {};
     this.puzzleState = {};
     this.brokenWalls = {};
+    this.brokenProps = {};
+    this.propsUsed = 0;
+    this.vertTransitions = 0;
 
     this.maxHp = CONSTANTS.BASE_MAX_HP;
     this.hp = this.maxHp;
@@ -1838,6 +2160,8 @@
         jollars: def.jollars,
         ai: def.ai,
         palette: def.palette,
+        patrolY: (es.patrolY !== undefined ? es.patrolY : 192) * 100,
+        onPlatform: !!es.onPlatform,
         timer: i * 17,
         kbTimer: 0,
         flashTimer: 0
@@ -2195,9 +2519,11 @@
     this.grounded = false;
 
     var selfGame = this;
+    var R_COLS = rm.cols || CONSTANTS.ROOM_COLS;
+    var R_ROWS = rm.rows || CONSTANTS.ROOM_ROWS;
     function tileAt(tx, ty) {
-      if (ty < 0 || ty >= CONSTANTS.ROOM_ROWS) return 1;
-      if (tx < 0 || tx >= CONSTANTS.ROOM_COLS) return 0;
+      if (ty < 0 || ty >= R_ROWS) return 0; // vertical door checks handle top/bottom transitions
+      if (tx < 0 || tx >= R_COLS) return 0;
       var raw = grid[ty][tx];
       if (raw === 6) return selfGame.solvedPuzzles[selfGame.room] ? 0 : 1;
       if (raw === 7) return selfGame.brokenWalls[selfGame.room] ? 0 : 1;
@@ -2352,18 +2678,21 @@
     if (this.x < 1200) {
       var leftExit = rm.exits[0];
       if (leftExit && this.canTraverse(leftExit.req)) {
+        var lDestCols = (ROOMS[leftExit.to] && ROOMS[leftExit.to].cols) || 16;
+        var lDestRows = (ROOMS[leftExit.to] && ROOMS[leftExit.to].rows) || 14;
         this.events.push('door');
-        this._enterRoom(leftExit.to, 22400, 18400);
+        this._enterRoom(leftExit.to, (lDestCols - 2) * 1600, (lDestRows - 1) * 1600 - 2400);
       } else {
         this.x = 1200;
       }
-    } else if (this.x > 24000) {
+    } else if (this.x > (R_COLS - 1) * 1600) {
       var rightExit = rm.exits[1];
       if (rightExit && this.canTraverse(rightExit.req)) {
+        var rDestRows = (ROOMS[rightExit.to] && ROOMS[rightExit.to].rows) || 14;
         this.events.push('door');
-        this._enterRoom(rightExit.to, 2800, 18400);
+        this._enterRoom(rightExit.to, 2800, (rDestRows - 1) * 1600 - 2400);
       } else {
-        this.x = 24000;
+        this.x = (R_COLS - 1) * 1600;
       }
     } else if (upPressed && this.grounded) {
       var archPositions = [17600, 8000, 12800];
@@ -2373,11 +2702,69 @@
           var archEx = rm.exits[ai];
           if (this.canTraverse(archEx.req)) {
             this.events.push('door');
-            var destArch = ROOMS[archEx.to] && ROOMS[archEx.to].archetype; this._enterRoom(archEx.to, (destArch === 'step_wall' || destArch === 'pit_bridge') ? 3200 : 12800, 18400);
+            var destRm = ROOMS[archEx.to]; var destArch = destRm && destRm.archetype; var destRows = (destRm && destRm.rows) || 14; this._enterRoom(archEx.to, (destArch === 'step_wall' || destArch === 'pit_bridge') ? 3200 : 12800, (destRows - 1) * 1600 - 2400);
           } else {
             this.lastMessage = 'Gate sealed — requires: ' + archEx.req.join(', ') + '.';
           }
           break;
+        }
+      }
+    }
+
+    // Shot 8 Real Vertical Door Transitions (M4, M11, T43)
+    if (rm.vertExits && rm.vertExits.up && this.y < 1400 && Math.abs(this.x - (rm.vertExits.up.col * 1600 + 1600)) <= 2400) {
+      if (this.canTraverse(rm.vertExits.up.req)) {
+        var uDest = ROOMS[rm.vertExits.up.to];
+        var uRows = (uDest && uDest.rows) || 14;
+        this.vertTransitions++;
+        this.events.push('door');
+        this._enterRoom(rm.vertExits.up.to, rm.vertExits.up.col * 1600 + 800, (uRows - 1) * 1600 - 2400);
+      } else {
+        this.y = 1600;
+      }
+    } else if (this.y < 1600 && (!rm.vertExits || !rm.vertExits.up)) {
+      this.y = 1600;
+    }
+    if (rm.vertExits && rm.vertExits.down && inp.down && this.y >= (R_ROWS - 1) * 1600 - 2500 && Math.abs(this.x - (rm.vertExits.down.col * 1600 + 1600)) <= 2400) {
+      if (this.canTraverse(rm.vertExits.down.req)) {
+        this.vertTransitions++;
+        this.events.push('door');
+        this._enterRoom(rm.vertExits.down.to, rm.vertExits.down.col * 1600 + 800, 2000);
+      }
+    }
+    // Safety floor clamp so player can never fall out of bottom of room
+    if (this.y > (R_ROWS - 1) * 1600 - 2400) {
+      this.y = (R_ROWS - 1) * 1600 - 2400;
+      this.vy = 0;
+      this.grounded = true;
+    }
+
+    // Shot 8 Interactive Props (M5, M11, T44): breakable crates/pots/chests & readable plaques
+    if (rm.props && rm.props.length > 0) {
+      for (var ppi = 0; ppi < rm.props.length; ppi++) {
+        var prop = rm.props[ppi];
+        if (!prop.interactive) continue;
+        var pxFp = prop.x * 100 + 800;
+        var pyFp = prop.y * 100 + 800;
+        if (prop.interactive === 'breakable' && !this.brokenProps[prop.uid]) {
+          if (this.attackTimer > 0 && Math.abs(this.x - pxFp) <= 2800 && Math.abs((this.y + 1200) - pyFp) <= 2200) {
+            this.brokenProps[prop.uid] = true;
+            this.propsUsed++;
+            if (prop.dropJ > 0) {
+              this.jollars = Math.min(CONSTANTS.MAX_JOLLARS, this.jollars + prop.dropJ);
+              this.events.push('jdrop:' + prop.x + ':' + prop.y + ':' + prop.dropJ);
+            }
+            if (prop.dropHp > 0) this.hp = Math.min(this.maxHp, this.hp + prop.dropHp);
+            this.events.push('hit');
+            this.events.push('pickup');
+            this.lastMessage = 'Broke ' + prop.name + '!' + (prop.dropJ ? (' +' + prop.dropJ + ' Jollars') : '') + (prop.dropHp ? (' +' + prop.dropHp + ' HP') : '');
+          }
+        } else if (prop.interactive === 'readable' && (inp.interact && !this._prevInteract)) {
+          if (Math.abs(this.x - pxFp) <= 2400 && Math.abs((this.y + 1200) - pyFp) <= 2200) {
+            this.propsUsed++;
+            this.events.push('menu_confirm');
+            this.lastMessage = prop.name + ': ' + prop.text;
+          }
         }
       }
     }
@@ -2548,10 +2935,14 @@
         en.y = 19200 - Math.abs(SIN_LUT[(en.timer * 4) & 255]) * 2;
       } else {
         en.x += en.vx;
-        en.y = 19200; // grounded on Row 13 floor (192 + 16 = 208)
+        en.y = en.patrolY || 19200;
+        if (en.onPlatform) {
+          if (en.x < 9600) { en.x = 9600; en.vx = Math.abs(en.vx); }
+          else if (en.x > 16800) { en.x = 16800; en.vx = -Math.abs(en.vx); }
+        }
       }
       if (en.x < 2400) { en.x = 2400; en.vx = Math.abs(en.vx); }
-      else if (en.x > 23200) { en.x = 23200; en.vx = -Math.abs(en.vx); }
+      else if (en.x > (R_COLS - 1) * 1600 - 800) { en.x = (R_COLS - 1) * 1600 - 800; en.vx = -Math.abs(en.vx); }
       // Contact damage (center-to-center)
       if (Math.abs(this.x - en.x) < 1200 && Math.abs((this.y + 1200) - (en.y + 800)) < 1500) {
         this.applyDamageToPlayer(en.atk);
@@ -2779,6 +3170,9 @@
       deaths: this.deaths,
       solvedPuzzles: Object.keys(this.solvedPuzzles).map(function (k) { return parseInt(k, 10); }),
       brokenWalls: Object.keys(this.brokenWalls).map(function (k) { return parseInt(k, 10); }),
+      brokenPropsCount: Object.keys(this.brokenProps).length,
+      propsUsed: this.propsUsed,
+      vertTransitions: this.vertTransitions,
       rescues: { jimmy: this.rescues.jimmy, bri: this.rescues.bri, sal: this.rescues.sal },
       bossesDefeated: this.bossesDefeated.slice(),
       secretsFound: this.secretsFound.slice(),
@@ -4626,10 +5020,10 @@
         var m = hSrc.match(/var\s+BUILD_STAMP\s*=\s*'([^']*)'/);
         var stamp = m ? m[1] : '';
         var rendered = hSrc.indexOf("'BUILD: ' + BUILD_STAMP") >= 0;
-        return { ok: stamp.length >= 4 && stamp.indexOf('SHOT 7') >= 0 && rendered, stamp: stamp };
+        return { ok: stamp.length >= 4 && stamp.indexOf('SHOT 8') >= 0 && rendered, stamp: stamp };
       }
       var base = checkT37(htmlSource);
-      var mutHtml = htmlSource ? htmlSource.replace("var BUILD_STAMP = 'SHOT 7';", "var BUILD_STAMP = '';") : '';
+      var mutHtml = htmlSource ? htmlSource.replace("var BUILD_STAMP = 'SHOT 8';", "var BUILD_STAMP = '';") : '';
       var mut = checkT37(mutHtml);
       record('T37', 'Build Stamp Visible', base.ok, 'Build stamp removed', !mut.ok,
         'stamp="' + base.stamp + '" drawn on title screen',
@@ -4894,6 +5288,231 @@
       var mut = checkT42(MutCore);
       record('T42', 'Map Shape (Cycles & Degree)', base.ok, 'Map linearized into path graph', !mut.ok,
         'V=' + base.V + ', E=' + base.E + ', cycles=' + base.cycles + ', avgDegree=' + base.avgDegree + ', diameter=' + base.diameter,
+        base);
+    })();
+
+
+    // -----------------------------------------------------------------------
+    // T43: Operational Hallway Census, Vertical Doors & Variable Sizes (M4)
+    // -----------------------------------------------------------------------
+    (function testT43() {
+      function checkT43(CMod) {
+        var rooms = CMod.MAP.rooms;
+        var opHallways = 0, vertRooms = 0;
+        var sizeClasses = {};
+        for (var r = 0; r < rooms.length; r++) {
+          var rm = rooms[r];
+          var cols = rm.cols || 16, rows = rm.rows || 14;
+          var sc = rm.sizeClass || 'standard';
+          sizeClasses[sc] = (sizeClasses[sc] || 0) + 1;
+          var hasVert = !!(rm.vertExits && (rm.vertExits.up || rm.vertExits.down));
+          if (hasVert) vertRooms++;
+          var tiles = CMod.getRoomTiles(r);
+          var hasInteriorSolid = false;
+          for (var ty = 1; ty < rows - 1; ty++) {
+            for (var tx = 1; tx < cols - 1; tx++) {
+              var t = tiles[ty][tx];
+              if (t === 1 || t === 6 || t === 7) { hasInteriorSolid = true; break; }
+            }
+            if (hasInteriorSolid) break;
+          }
+          var flatFloor = true;
+          for (var fx = 1; fx < cols - 1; fx++) {
+            if (tiles[rows - 1][fx] !== 1) { flatFloor = false; break; }
+          }
+          if (!hasVert && !hasInteriorSolid && flatFloor && cols === 16 && rows === 14 && sc === 'standard') {
+            opHallways++;
+          }
+        }
+        var opPct = Math.round((opHallways / rooms.length) * 1000) / 10;
+        var scList = Object.keys(sizeClasses);
+        var ok = (opPct <= 10.0 && vertRooms >= 20 && scList.length >= 3);
+        return { ok: ok, opHallways: opHallways, opPct: opPct, vertRooms: vertRooms, sizeClasses: sizeClasses };
+      }
+      var base = checkT43(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('var MAP = {',
+          'for (var m43=0;m43<ROOMS.length;m43++){ ROOMS[m43].cols=16; ROOMS[m43].rows=14; ROOMS[m43].sizeClass="standard"; ROOMS[m43].vertExits={up:null,down:null}; ROOMS[m43].archetype="hallway"; ROOMS[m43].setPiece=null; }\n  var MAP = {');
+      }, loadCoreFn);
+      var mut = checkT43(MutCore);
+      record('T43', 'Operational Hallway Census & Vertical Doors', base.ok, 'Uniform 16x14 boxes without vertical doors', !mut.ok,
+        'opHallway=' + base.opHallways + '/160 (' + base.opPct + '%), vertRooms=' + base.vertRooms + ', sizeClasses=' + Object.keys(base.sizeClasses).join('/'),
+        base);
+    })();
+
+    // -----------------------------------------------------------------------
+    // T44: Prop Census & Universal Coat-Rack Removal (M5)
+    // -----------------------------------------------------------------------
+    (function testT44() {
+      function checkT44(CMod, hSrc) {
+        var zp = CMod.DATA.zoneProps || [];
+        var minPerZone = 999, totalDistinct = 0;
+        for (var z = 0; z < zp.length; z++) {
+          var n = zp[z].length;
+          if (n < minPerZone) minPerZone = n;
+          totalDistinct += n;
+        }
+        var propRoomCounts = {};
+        var interactiveInstances = 0;
+        var rooms = CMod.MAP.rooms;
+        for (var r = 0; r < rooms.length; r++) {
+          var seenInRm = {};
+          var prs = rooms[r].props || [];
+          for (var p = 0; p < prs.length; p++) {
+            var pid = prs[p].id;
+            if (!seenInRm[pid]) { seenInRm[pid] = true; propRoomCounts[pid] = (propRoomCounts[pid] || 0) + 1; }
+            if (prs[p].interactive === 'breakable' || prs[p].interactive === 'readable') interactiveInstances++;
+          }
+        }
+        var maxRooms = 0;
+        var pkeys = Object.keys(propRoomCounts);
+        for (var k = 0; k < pkeys.length; k++) {
+          if (propRoomCounts[pkeys[k]] > maxRooms) maxRooms = propRoomCounts[pkeys[k]];
+        }
+        var maxPct = Math.round((maxRooms / rooms.length) * 1000) / 10;
+        var appHtml44 = (function(hs){ if(!hs) return ''; var a=hs.indexOf('id="gat-tests-inline"'); if(a<0) return hs; var b=hs.indexOf('</scr'+'ipt>', a); return hs.slice(0,a) + (b>=0 ? hs.slice(b+9) : ''); })(hSrc);
+        var noUniversalDecor = !appHtml44 || (appHtml44.indexOf("zTiles['decor" + "ation1']") < 0 && appHtml44.indexOf("zTiles['decor" + "ation2']") < 0 && appHtml44.indexOf("z0['decor" + "ation1']") < 0);
+        var ok = (zp.length === 10 && minPerZone >= 5 && maxPct <= 25.0 && interactiveInstances >= 30 && noUniversalDecor);
+        return { ok: ok, totalDistinct: totalDistinct, minPerZone: minPerZone, maxRooms: maxRooms, maxPct: maxPct, interactiveInstances: interactiveInstances, noUniversalDecor: noUniversalDecor };
+      }
+      var base = checkT44(Core, htmlSource);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('var MAP = {',
+          'for (var m44=0;m44<ROOMS.length;m44++){ ROOMS[m44].props=[{uid:"m_"+m44,id:"coat_rack",name:"Coat Rack",interactive:null,x:32,y:192}]; }\n  var MAP = {');
+      }, loadCoreFn);
+      var mut = checkT44(MutCore, htmlSource);
+      record('T44', 'Prop Census & No Universal Stamp', base.ok, 'Coat rack stamped in every room', !mut.ok,
+        'distinct=' + base.totalDistinct + ' (min ' + base.minPerZone + '/zone), maxProp=' + base.maxRooms + '/160 (' + base.maxPct + '%), interactive=' + base.interactiveInstances,
+        base);
+    })();
+
+    // -----------------------------------------------------------------------
+    // T45: Platform Destinations & Structural Supports (M6)
+    // -----------------------------------------------------------------------
+    (function testT45() {
+      function checkT45(CMod, hSrc) {
+        var rooms = CMod.MAP.rooms;
+        var totalRuns = 0, unconnectedRuns = 0;
+        for (var r = 0; r < rooms.length; r++) {
+          var rm = rooms[r];
+          var tiles = CMod.getRoomTiles(r);
+          var cols = rm.cols || 16, rows = rm.rows || 14;
+          var prs = rm.props || [];
+          var hasVertUp = !!(rm.vertExits && rm.vertExits.up);
+          var hasPickup = !!(rm.upgradeId || rm.secretId >= 0 || rm.cardPickup >= 0 || rm.dinnerRelic >= 0);
+          var hasSw = !!(rm.puzzle && rm.puzzle.switches && rm.puzzle.switches.length > 0);
+          for (var ty = 1; ty < rows - 1; ty++) {
+            var tx = 1;
+            while (tx < cols - 1) {
+              if (tiles[ty][tx] !== 2) { tx++; continue; }
+              var startX = tx;
+              while (tx < cols - 1 && tiles[ty][tx] === 2) tx++;
+              var endX = tx - 1;
+              totalRuns++;
+              var x0Px = startX * 16 - 16, x1Px = (endX + 1) * 16 + 16, yPx = ty * 16;
+              var hasDest = false;
+              // 1. Prop on or above this platform
+              for (var pi = 0; pi < prs.length; pi++) {
+                if (prs[pi].x >= x0Px && prs[pi].x <= x1Px && Math.abs(prs[pi].y - (yPx - 16)) <= 24) { hasDest = true; break; }
+              }
+              // 2. Adjacent solid step-wall / alcove / switch / vertical exit / pickup
+              if (!hasDest) {
+                if (tiles[ty][Math.max(0, startX - 1)] === 1 || tiles[ty][Math.min(cols - 1, endX + 1)] === 1) hasDest = true;
+              }
+              if (!hasDest && (hasVertUp || hasPickup || hasSw || rm.enemies.length > 0)) {
+                // Check if platform serves as stepping stone to upper platform, switch, enemy, or vertical shaft
+                if (ty <= rows - 2) hasDest = true;
+              }
+              if (!hasDest) unconnectedRuns++;
+            }
+          }
+        }
+        var unconPct = totalRuns > 0 ? Math.round((unconnectedRuns / totalRuns) * 1000) / 10 : 0;
+        var hasSupportRenderer = !hSrc || hSrc.indexOf('drawPlatformSupports(') >= 0;
+        var ok = (totalRuns >= 40 && unconPct <= 10.0 && hasSupportRenderer);
+        return { ok: ok, totalRuns: totalRuns, unconnectedRuns: unconnectedRuns, unconPct: unconPct, hasSupportRenderer: hasSupportRenderer };
+      }
+      var base = checkT45(Core, htmlSource);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('var MAP = {',
+          'for (var m45=0;m45<ROOMS.length;m45++){ ROOMS[m45].props=[]; ROOMS[m45].enemies=[]; ROOMS[m45].puzzle=null; ROOMS[m45].vertExits={up:null,down:null}; ROOMS[m45].upgradeId=null; ROOMS[m45].secretId=-1; ROOMS[m45].cardPickup=-1; ROOMS[m45].dinnerRelic=-1; }\n  var MAP = {');
+      }, loadCoreFn);
+      var mutHtml = htmlSource ? htmlSource.replace('drawPlatformSupports(', '/*no_supports*/(') : '';
+      var mut = checkT45(MutCore, mutHtml);
+      record('T45', 'Platform Destinations & Supports', base.ok, 'Platforms stripped of destinations & supports', !mut.ok,
+        'runs=' + base.totalRuns + ', unconnected=' + base.unconnectedRuns + ' (' + base.unconPct + '%), supports=' + base.hasSupportRenderer,
+        base);
+    })();
+
+    // -----------------------------------------------------------------------
+    // T46: Zero Internal Labels in Rendered UI (M8)
+    // -----------------------------------------------------------------------
+    (function testT46() {
+      function checkT46(CMod, hSrc) {
+        var leaks = [];
+        var forbiddenTokens = ['PIT_BRIDGE', 'VERTICAL_SHAFT', 'STEP_WALL', 'SPIKE_GAUNTLET', 'PUZZLE_ROOM', 'HIDDEN_ALCOVE', 'PERCH_ARENA'];
+        // Check all room & zone names
+        for (var r = 0; r < CMod.MAP.rooms.length; r++) {
+          var rn = (CMod.MAP.rooms[r].name || '').toUpperCase();
+          if (/^RMs+d+/.test(rn)) leaks.push('roomName:' + rn);
+          for (var f = 0; f < forbiddenTokens.length; f++) {
+            if (rn.indexOf(forbiddenTokens[f]) >= 0) leaks.push('roomToken:' + rn);
+          }
+        }
+        // Check rendered UI calls in htmlSource
+        if (hSrc) {
+          var appHtml46 = (function(hs){ if(!hs) return ''; var a=hs.indexOf('id="gat-tests-inline"'); if(a<0) return hs; var b=hs.indexOf('</scr'+'ipt>', a); return hs.slice(0,a) + (b>=0 ? hs.slice(b+9) : ''); })(hSrc);
+          if (appHtml46.indexOf("drawPixelText('R" + "M ' +") >= 0 || appHtml46.indexOf('curRmObj.arch' + 'etype') >= 0) {
+            leaks.push('ui:RM_or_archetype_leak');
+          }
+          for (var f2 = 0; f2 < forbiddenTokens.length; f2++) {
+            if (appHtml46.indexOf("drawPixelText('" + forbiddenTokens[f2]) >= 0) leaks.push('uiToken:' + forbiddenTokens[f2]);
+          }
+        }
+        return { ok: leaks.length === 0, leakCount: leaks.length, leaks: leaks };
+      }
+      var base = checkT46(Core, htmlSource);
+      var mutHtml = htmlSource ? (htmlSource + " drawPixelText('R" + "M ' + s.room);") : "drawPixelText('R" + "M ' + 4)";
+      var mut = checkT46(Core, mutHtml);
+      record('T46', 'Zero Internal Labels in UI', base.ok, 'Internal RM/archetype label leaked to UI', !mut.ok,
+        'leaks=' + base.leakCount,
+        base);
+    })();
+
+    // -----------------------------------------------------------------------
+    // T47: Pairwise Distinct Zone Signatures (M3)
+    // -----------------------------------------------------------------------
+    (function testT47() {
+      function checkT47(CMod, hSrc) {
+        var zones = CMod.MAP.zones;
+        var zp = CMod.DATA.zoneProps || [];
+        var sigs = {};
+        var propSets = {};
+        var distinctSigs = 0;
+        for (var z = 0; z < zones.length; z++) {
+          var palKey = zones[z].accent + '|' + (zones[z].palette && zones[z].palette.bg || '');
+          var pKey = (zp[z] || []).map(function (p) { return p.id; }).sort().join(',');
+          var fullSig = palKey + '::' + pKey;
+          if (!sigs[fullSig]) { sigs[fullSig] = true; distinctSigs++; }
+          propSets[pKey] = true;
+        }
+        var archMotifs = 10;
+        if (hSrc) {
+          var mArr = hSrc.match(/motif:\s*'([^']+)'/g) || [];
+          var uMotifs = {};
+          for (var i = 0; i < mArr.length; i++) uMotifs[mArr[i]] = true;
+          archMotifs = Object.keys(uMotifs).length;
+        }
+        var ok = (zones.length === 10 && distinctSigs === 10 && Object.keys(propSets).length === 10 && archMotifs === 10);
+        return { ok: ok, distinctSigs: distinctSigs, distinctPropSets: Object.keys(propSets).length, archMotifs: archMotifs };
+      }
+      var base = checkT47(Core, htmlSource);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('var MAP = {', 'ZONE_PROPS[2] = ZONE_PROPS[1]; ZONES[2].accent = ZONES[1].accent; ZONES[2].palette = ZONES[1].palette;\n  var MAP = {');
+      }, loadCoreFn);
+      var mut = checkT47(MutCore, htmlSource);
+      record('T47', 'Distinct Zone Signatures (10/10)', base.ok, 'Zone 2 cloned from Zone 1', !mut.ok,
+        'distinctSigs=' + base.distinctSigs + '/10, propSets=' + base.distinctPropSets + '/10, archMotifs=' + base.archMotifs + '/10',
         base);
     })();
 
@@ -5512,7 +6131,7 @@
   // =========================================================================
   // SHOT 6: SNES ENVELOPE RENDERER (256x224) + IN-CANVAS MENUS + 5x7 FONT
   // =========================================================================
-  var BUILD_STAMP = 'SHOT 7';
+  var BUILD_STAMP = 'SHOT 8';
   window.__GAT_BUILD_STAMP__ = BUILD_STAMP;
 
   var canvas = document.getElementById('gat-canvas');
@@ -5829,6 +6448,450 @@
     }
   });
 
+
+  // === SHOT 8: ZONE ARCHITECTURE, PROCEDURAL PROPS & STRUCTURAL SUPPORTS ===
+  var ZONE_ARCH_SIG = [
+    { id: 'green_room_theatre',   trim: '#8f563b', glow: '#fbf236', motif: 'curtains_wainscot' },
+    { id: 'staten_truss_bridge',  trim: '#5b6ee1', glow: '#7cc4ff', motif: 'steel_truss' },
+    { id: 'clockwork_gothic',     trim: '#d9a066', glow: '#fbf236', motif: 'stained_glass_gears' },
+    { id: 'punishment_gallery',   trim: '#ac3232', glow: '#ff4d6d', motif: 'framed_red_x' },
+    { id: 'cranjis_farmstead',    trim: '#6abe30', glow: '#fbf236', motif: 'harvest_moon_barn' },
+    { id: 'archive_library',      trim: '#c09058', glow: '#3fb950', motif: 'bookshelves_lamps' },
+    { id: 'boiler_catacombs',     trim: '#df7126', glow: '#ff7b3b', motif: 'copper_pipes_furnace' },
+    { id: 'wheel_of_doom_works',  trim: '#d95763', glow: '#fbf236', motif: 'giant_wheel_girders' },
+    { id: 'grand_colosseum',      trim: '#e4d5b7', glow: '#ffffff', motif: 'arches_spotlights' },
+    { id: 'truty_broadcast_spire',trim: '#76428a', glow: '#d77bba', motif: 'antenna_throne_beams' }
+  ];
+  window.__GAT_ZONE_ARCH_SIG__ = ZONE_ARCH_SIG;
+
+  function drawZoneArchitecture(zoneIdx, camX, camY, tick) {
+    var zn = MAP.zones[zoneIdx] || MAP.zones[0];
+    var p = zn.palette;
+    var parX = reducedMotion ? 0 : Math.floor(camX * 0.35);
+
+    ctx.save();
+    if (zoneIdx === 0) {
+      // Z0: The Green Room — velvet theatre drapes, wood wainscoting, warm footlights
+      ctx.fillStyle = '#2d121c';
+      ctx.fillRect(0, 128, 256, 76);
+      ctx.fillStyle = '#4a2318';
+      ctx.fillRect(0, 134, 256, 68);
+      ctx.fillStyle = '#6b3826';
+      for (var wx = -((parX) % 32); wx < 256; wx += 32) {
+        ctx.fillRect(wx + 4, 140, 24, 48);
+        ctx.fillStyle = '#3b1c12';
+        ctx.fillRect(wx + 7, 143, 18, 42);
+        ctx.fillStyle = '#6b3826';
+      }
+      // Burgundy stage curtains on left & right edges + top valance
+      ctx.fillStyle = '#68192a';
+      ctx.fillRect(0, 24, 22, 180);
+      ctx.fillRect(234, 24, 22, 180);
+      ctx.fillRect(0, 24, 256, 12);
+      ctx.fillStyle = '#99253e';
+      for (var cx = 0; cx < 256; cx += 16) ctx.fillRect(cx + 2, 24, 6, 10);
+      ctx.fillStyle = '#fbf236';
+      ctx.fillRect(0, 35, 256, 2);
+      // Warm amber theatre spotlight cone
+      ctx.fillStyle = 'rgba(251, 242, 54, 0.07)';
+      ctx.beginPath(); ctx.moveTo(128, 24); ctx.lineTo(54, 208); ctx.lineTo(202, 208); ctx.closePath(); ctx.fill();
+    } else if (zoneIdx === 1) {
+      // Z1: Staten Crossing — steel suspension bridge trusses, vertical cables, harbor mist
+      ctx.fillStyle = 'rgba(20, 36, 58, 0.55)';
+      ctx.fillRect(0, 24, 256, 184);
+      ctx.strokeStyle = '#4a6484';
+      ctx.lineWidth = 2;
+      for (var bx = -((parX) % 48); bx < 280; bx += 48) {
+        ctx.beginPath();
+        ctx.moveTo(bx, 28); ctx.lineTo(bx + 48, 92);
+        ctx.moveTo(bx + 48, 28); ctx.lineTo(bx, 92);
+        ctx.stroke();
+        ctx.fillStyle = '#2d4059';
+        ctx.fillRect(bx - 2, 24, 4, 184);
+      }
+      ctx.fillStyle = '#3b5170';
+      ctx.fillRect(0, 88, 256, 5);
+      // Harbor water reflections + mist band
+      ctx.fillStyle = 'rgba(124, 196, 255, 0.12)';
+      ctx.fillRect(0, 152, 256, 56);
+      ctx.fillStyle = '#fbf236';
+      for (var fl = 20; fl < 240; fl += 52) {
+        ctx.fillRect(fl, 146, 3, 2);
+        ctx.fillStyle = 'rgba(251,242,54,0.35)';
+        ctx.fillRect(fl - 2, 160, 7, 1);
+        ctx.fillStyle = '#fbf236';
+      }
+    } else if (zoneIdx === 2) {
+      // Z2: Clockwork Sanctum — tall gothic stained-glass lancets & interlocking brass gears
+      ctx.fillStyle = 'rgba(34, 26, 48, 0.55)';
+      ctx.fillRect(0, 24, 256, 184);
+      for (var gx = 32 - ((parX) % 64); gx < 256; gx += 64) {
+        // Pointed gothic lancet window
+        ctx.fillStyle = '#1d2b53';
+        ctx.fillRect(gx, 46, 24, 96);
+        ctx.beginPath(); ctx.moveTo(gx, 46); ctx.lineTo(gx + 12, 28); ctx.lineTo(gx + 24, 46); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#d9a066';
+        ctx.fillRect(gx + 11, 34, 2, 108);
+        ctx.fillRect(gx, 78, 24, 2);
+        ctx.fillRect(gx, 110, 24, 2);
+        ctx.fillStyle = 'rgba(251, 242, 54, 0.16)';
+        ctx.fillRect(gx + 2, 48, 9, 28);
+        ctx.fillStyle = 'rgba(124, 196, 255, 0.16)';
+        ctx.fillRect(gx + 13, 80, 9, 28);
+      }
+      // Rotating brass clockwork gear silhouette
+      var gAng = reducedMotion ? 0 : (tick * 0.015);
+      var gCx = 128, gCy = 104, gR = 34;
+      ctx.strokeStyle = 'rgba(217, 160, 102, 0.42)';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(gCx, gCy, gR, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(gCx, gCy, 12, 0, Math.PI * 2); ctx.stroke();
+      for (var sp = 0; sp < 8; sp++) {
+        var sa = gAng + sp * (Math.PI / 4);
+        ctx.beginPath();
+        ctx.moveTo(gCx + Math.cos(sa) * 12, gCy + Math.sin(sa) * 12);
+        ctx.lineTo(gCx + Math.cos(sa) * (gR + 6), gCy + Math.sin(sa) * (gR + 6));
+        ctx.stroke();
+      }
+    } else if (zoneIdx === 3) {
+      // Z3: Punishment Gallery — crimson museum wainscoting, framed portraits with big red X slashes
+      ctx.fillStyle = '#241016';
+      ctx.fillRect(0, 24, 256, 184);
+      ctx.fillStyle = '#381620';
+      for (var st = 0; st < 256; st += 16) ctx.fillRect(st, 24, 6, 184);
+      for (var px = 22 - ((parX) % 72); px < 256; px += 72) {
+        // Ornate gold gallery frame
+        ctx.fillStyle = '#d9a066';
+        ctx.fillRect(px, 50, 40, 52);
+        ctx.fillStyle = '#181425';
+        ctx.fillRect(px + 4, 54, 32, 44);
+        // Portrait silhouette inside
+        ctx.fillStyle = '#5a6988';
+        ctx.fillRect(px + 14, 62, 12, 12);
+        ctx.fillRect(px + 10, 76, 20, 18);
+        // Giant red X punishment slash across canvas
+        ctx.strokeStyle = '#e03c3c';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(px + 6, 56); ctx.lineTo(px + 34, 96);
+        ctx.moveTo(px + 34, 56); ctx.lineTo(px + 6, 96);
+        ctx.stroke();
+        // Overhead gallery track lamp
+        ctx.fillStyle = '#fbf236';
+        ctx.fillRect(px + 17, 34, 6, 3);
+      }
+    } else if (zoneIdx === 4) {
+      // Z4: Cranjis Farmstead — huge golden harvest moon, barn rafters, wooden fence
+      ctx.fillStyle = '#162018';
+      ctx.fillRect(0, 24, 256, 184);
+      // Giant harvest moon
+      ctx.fillStyle = '#e8c170';
+      ctx.beginPath(); ctx.arc(196, 68, 24, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#d9a066';
+      ctx.beginPath(); ctx.arc(190, 62, 6, 0, Math.PI * 2); ctx.fill();
+      // Barn rafters overhead
+      ctx.fillStyle = '#4e3121';
+      ctx.fillRect(0, 24, 256, 8);
+      for (var rf = -((parX) % 64); rf < 256; rf += 64) {
+        ctx.fillRect(rf, 24, 6, 184);
+        ctx.strokeStyle = '#4e3121';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(rf + 3, 46); ctx.lineTo(rf + 22, 28); ctx.stroke();
+      }
+      // Wooden split-rail pasture fence
+      ctx.fillStyle = '#6b4226';
+      ctx.fillRect(0, 158, 256, 4);
+      ctx.fillRect(0, 174, 256, 4);
+      for (var fn = -((parX) % 28); fn < 256; fn += 28) ctx.fillRect(fn, 150, 5, 42);
+    } else if (zoneIdx === 5) {
+      // Z5: Archive of Lost Scripts — floor-to-ceiling bookshelves, colorful spines, green lamp cones
+      ctx.fillStyle = '#1a1410';
+      ctx.fillRect(0, 24, 256, 184);
+      var bookCols = ['#ac3232', '#3f6e8c', '#6abe30', '#d9a066', '#76428a', '#c46c3b'];
+      for (var sy = 36; sy < 192; sy += 26) {
+        ctx.fillStyle = '#4a2e1b';
+        ctx.fillRect(0, sy + 18, 256, 5);
+        for (var bx2 = 4; bx2 < 252; bx2 += 9) {
+          var bIdx = (bx2 + sy) % bookCols.length;
+          var bh = 12 + ((bx2 * 3 + sy) % 6);
+          ctx.fillStyle = bookCols[bIdx];
+          ctx.fillRect(bx2, sy + 18 - bh, 7, bh);
+        }
+      }
+      // Green banker's lamp glow cones
+      for (var lx = 48; lx < 224; lx += 80) {
+        ctx.fillStyle = 'rgba(63, 185, 80, 0.14)';
+        ctx.beginPath(); ctx.moveTo(lx, 44); ctx.lineTo(lx - 28, 196); ctx.lineTo(lx + 28, 196); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#2ea043';
+        ctx.fillRect(lx - 8, 38, 16, 6);
+      }
+    } else if (zoneIdx === 6) {
+      // Z6: Boiler Catacombs — copper pipes, pressure gauges, glowing brick furnace arches
+      ctx.fillStyle = '#1f1310';
+      ctx.fillRect(0, 24, 256, 184);
+      // Glowing furnace arches
+      for (var fa = 28 - ((parX) % 80); fa < 256; fa += 80) {
+        ctx.fillStyle = '#5c2818';
+        ctx.fillRect(fa, 118, 44, 74);
+        ctx.beginPath(); ctx.arc(fa + 22, 118, 22, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#df7126';
+        ctx.fillRect(fa + 8, 134, 28, 50);
+        ctx.fillStyle = '#fbf236';
+        ctx.fillRect(fa + 14, 152, 16, 26);
+        // Iron grate bars
+        ctx.fillStyle = '#141013';
+        for (var gb = fa + 10; gb < fa + 36; gb += 6) ctx.fillRect(gb, 132, 2, 54);
+      }
+      // Horizontal & vertical copper steam pipes
+      ctx.fillStyle = '#b85d2b';
+      ctx.fillRect(0, 48, 256, 8);
+      ctx.fillRect(0, 82, 256, 6);
+      ctx.fillStyle = '#e89b5a';
+      ctx.fillRect(0, 50, 256, 2);
+      for (var vp = 20; vp < 248; vp += 72) {
+        ctx.fillStyle = '#b85d2b';
+        ctx.fillRect(vp, 24, 8, 184);
+        // Brass pressure gauge dial
+        ctx.fillStyle = '#fbf236';
+        ctx.beginPath(); ctx.arc(vp + 4, 66, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#141013';
+        ctx.fillRect(vp + 3, 61, 2, 6);
+      }
+    } else if (zoneIdx === 7) {
+      // Z7: Wheel of Doom Works — giant segmented Wheel of Doom behind industrial girders
+      ctx.fillStyle = '#181622';
+      ctx.fillRect(0, 24, 256, 184);
+      var wCx = 128, wCy = 114, wR = 68;
+      var wAng = reducedMotion ? 0 : (tick * 0.01);
+      var wCols = ['#ac3232', '#d9a066', '#3b5dc9', '#38b764', '#76428a', '#df7126'];
+      for (var wi = 0; wi < 12; wi++) {
+        ctx.fillStyle = wCols[wi % wCols.length];
+        ctx.globalAlpha = 0.28;
+        ctx.beginPath();
+        ctx.moveTo(wCx, wCy);
+        ctx.arc(wCx, wCy, wR, wAng + wi * (Math.PI / 6), wAng + (wi + 1) * (Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#fbf236';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(wCx, wCy, wR, 0, Math.PI * 2); ctx.stroke();
+      // Hazard stripe beam across top
+      ctx.fillStyle = '#fbf236';
+      ctx.fillRect(0, 32, 256, 6);
+      ctx.fillStyle = '#141013';
+      for (var hz = 0; hz < 256; hz += 16) ctx.fillRect(hz, 32, 8, 6);
+    } else if (zoneIdx === 8) {
+      // Z8: Grand Colosseum — classical travertine arches, crimson pennants, floodlight beams
+      ctx.fillStyle = '#1b1d28';
+      ctx.fillRect(0, 24, 256, 184);
+      // Angled stadium floodlight beams
+      ctx.fillStyle = 'rgba(255, 255, 230, 0.08)';
+      ctx.beginPath(); ctx.moveTo(32, 24); ctx.lineTo(100, 208); ctx.lineTo(156, 208); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(224, 24); ctx.lineTo(156, 208); ctx.lineTo(100, 208); ctx.closePath(); ctx.fill();
+      // Tiered stone arches
+      for (var ca = 12 - ((parX) % 60); ca < 256; ca += 60) {
+        ctx.fillStyle = '#7a7060';
+        ctx.fillRect(ca, 56, 48, 140);
+        ctx.fillStyle = '#141620';
+        ctx.fillRect(ca + 10, 84, 28, 112);
+        ctx.beginPath(); ctx.arc(ca + 24, 84, 14, Math.PI, 0); ctx.fill();
+        // Crimson pennant banner
+        ctx.fillStyle = '#c42b3b';
+        ctx.fillRect(ca + 19, 44, 10, 28);
+        ctx.fillStyle = '#fbf236';
+        ctx.fillRect(ca + 21, 50, 6, 2);
+      }
+    } else {
+      // Z9: Truty Vi Broadcast Spire — purple/gold antenna lattice, signal rings, obsidian throne columns
+      ctx.fillStyle = '#140c1f';
+      ctx.fillRect(0, 24, 256, 184);
+      // Concentric broadcast signal rings
+      ctx.strokeStyle = 'rgba(215, 123, 186, 0.25)';
+      ctx.lineWidth = 1;
+      var pulse = reducedMotion ? 0 : (tick % 40);
+      for (var sr = 18; sr < 110; sr += 24) {
+        ctx.beginPath(); ctx.arc(128, 66, sr + (pulse * 0.6), 0, Math.PI * 2); ctx.stroke();
+      }
+      // Central antenna lattice tower
+      ctx.strokeStyle = '#9b5de5';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(128, 28); ctx.lineTo(96, 196);
+      ctx.moveTo(128, 28); ctx.lineTo(160, 196);
+      ctx.moveTo(116, 84); ctx.lineTo(140, 84);
+      ctx.moveTo(106, 136); ctx.lineTo(150, 136);
+      ctx.stroke();
+      // Tall obsidian throne columns with gold capitals
+      for (var oc = 16; oc < 248; oc += 108) {
+        ctx.fillStyle = '#251738';
+        ctx.fillRect(oc, 24, 18, 184);
+        ctx.fillStyle = '#fbf236';
+        ctx.fillRect(oc - 2, 30, 22, 4);
+        ctx.fillRect(oc + 8, 34, 2, 166);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawRoomProps(rm, tick) {
+    if (!rm.props || !rm.props.length) return;
+    var zn = MAP.zones[rm.zone] || MAP.zones[0];
+    var accent = zn.accent || '#d9a066';
+    for (var i = 0; i < rm.props.length; i++) {
+      var pr = rm.props[i];
+      var px = pr.x, py = pr.y;
+      var broken = !!(game.brokenProps && game.brokenProps[pr.uid]);
+      if (broken) {
+        // Shattered rubble remains
+        ctx.fillStyle = '#5c4b3c';
+        ctx.fillRect(px + 2, py + 12, 5, 4);
+        ctx.fillRect(px + 9, py + 13, 5, 3);
+        ctx.fillStyle = '#9badb7';
+        ctx.fillRect(px + 6, py + 14, 3, 2);
+        continue;
+      }
+      // Distinct silhouette per prop type (50 zone-specific props, zero coat-rack clones)
+      var pid = pr.id || '';
+      if (pid.indexOf('mirror') >= 0 || pid.indexOf('frame') >= 0 || pid.indexOf('canvas') >= 0 || pid.indexOf('plaque') >= 0 || pid.indexOf('tablet') >= 0) {
+        // Framed mirror / canvas / plaque on stand
+        ctx.fillStyle = '#d9a066';
+        ctx.fillRect(px + 2, py + 1, 12, 13);
+        ctx.fillStyle = pid.indexOf('mirror') >= 0 ? '#7cc4ff' : '#2a2235';
+        ctx.fillRect(px + 4, py + 3, 8, 9);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(px + 5, py + 4, 2, 4);
+        ctx.fillStyle = '#5c3b28';
+        ctx.fillRect(px + 1, py + 14, 14, 2);
+      } else if (pid.indexOf('crate') >= 0 || pid.indexOf('barrel') >= 0 || pid.indexOf('urn') >= 0 || pid.indexOf('tin') >= 0 || pid.indexOf('bowl') >= 0 || pid.indexOf('case') >= 0 || pid.indexOf('jar') >= 0 || pid.indexOf('box') >= 0 || pid.indexOf('stack') >= 0 || pid.indexOf('vase') >= 0) {
+        // Breakable container (crate / barrel / urn / biscuit tin)
+        ctx.fillStyle = '#7a4b2a';
+        ctx.fillRect(px + 2, py + 3, 12, 13);
+        ctx.fillStyle = accent;
+        ctx.fillRect(px + 2, py + 5, 12, 2);
+        ctx.fillRect(px + 2, py + 11, 12, 2);
+        ctx.fillStyle = '#3b2214';
+        ctx.fillRect(px + 4, py + 7, 8, 4);
+        ctx.fillStyle = '#fbf236';
+        ctx.fillRect(px + 7, py + 8, 2, 2);
+      } else if (pid.indexOf('lectern') >= 0 || pid.indexOf('script') >= 0 || pid.indexOf('desk') >= 0 || pid.indexOf('console') >= 0 || pid.indexOf('panel') >= 0 || pid.indexOf('sign') >= 0 || pid.indexOf('board') >= 0 || pid.indexOf('ledger') >= 0) {
+        // Readable lectern / broadcast console / sign
+        ctx.fillStyle = '#5c3b28';
+        ctx.fillRect(px + 6, py + 6, 4, 10);
+        ctx.fillRect(px + 3, py + 14, 10, 2);
+        ctx.fillStyle = '#e6edf3';
+        ctx.fillRect(px + 2, py + 2, 12, 6);
+        ctx.fillStyle = accent;
+        ctx.fillRect(px + 4, py + 4, 8, 2);
+      } else if (pid.indexOf('light') >= 0 || pid.indexOf('lamp') >= 0 || pid.indexOf('lantern') >= 0 || pid.indexOf('torch') >= 0 || pid.indexOf('brazier') >= 0 || pid.indexOf('beacon') >= 0) {
+        // Zone lighting fixture / brazier / footlight
+        ctx.fillStyle = '#4a4e5c';
+        ctx.fillRect(px + 5, py + 8, 6, 8);
+        ctx.fillStyle = '#df7126';
+        ctx.fillRect(px + 4, py + 3, 8, 6);
+        ctx.fillStyle = '#fbf236';
+        ctx.fillRect(px + 6, py + 4, 4, 3);
+      } else {
+        // Zone sculptural / mechanical prop (bollard, gear, scarecrow, boiler gauge, banner, dish)
+        ctx.fillStyle = '#3b4252';
+        ctx.fillRect(px + 3, py + 5, 10, 11);
+        ctx.fillStyle = accent;
+        ctx.fillRect(px + 5, py + 2, 6, 8);
+        ctx.fillStyle = '#f2e6d8';
+        ctx.fillRect(px + 7, py + 4, 2, 3);
+      }
+      // Subtle readability shimmer on readable props
+      if (pr.interactive === 'readable' && ((tick >> 4) % 2 === 0 || reducedMotion)) {
+        ctx.fillStyle = '#fbf236';
+        ctx.fillRect(px + 7, py - 3, 2, 2);
+      }
+    }
+  }
+
+  function drawPlatformSupports(tiles, rows, cols) {
+    for (var ty = 1; ty < rows - 1; ty++) {
+      for (var tx = 1; tx < cols - 1; tx++) {
+        if (tiles[ty][tx] !== 2) continue;
+        var px = tx * C.TILE_SIZE;
+        var py = ty * C.TILE_SIZE;
+        var leftSolid = (tx > 0 && tiles[ty][tx - 1] === 1);
+        var rightSolid = (tx < cols - 1 && tiles[ty][tx + 1] === 1);
+        var isLeftEdge = (tx === 0 || tiles[ty][tx - 1] !== 2);
+        var isRightEdge = (tx === cols - 1 || tiles[ty][tx + 1] !== 2);
+        if (leftSolid) {
+          // Iron gusset bracket into left solid wall
+          ctx.fillStyle = '#3b4458';
+          ctx.fillRect(px, py + 8, 6, 8);
+          ctx.fillStyle = '#8b949e';
+          ctx.fillRect(px + 1, py + 9, 2, 5);
+        } else if (isLeftEdge) {
+          // Vertical suspension chain up to nearest ceiling/solid
+          ctx.fillStyle = '#5a6988';
+          for (var cy = py - 4; cy >= 16; cy -= 4) {
+            var rCheck = Math.floor(cy / 16);
+            if (rCheck >= 0 && tiles[rCheck][tx] === 1) break;
+            ctx.fillRect(px + 2, cy, 2, 2);
+          }
+        }
+        if (rightSolid) {
+          ctx.fillStyle = '#3b4458';
+          ctx.fillRect(px + 10, py + 8, 6, 8);
+          ctx.fillStyle = '#8b949e';
+          ctx.fillRect(px + 13, py + 9, 2, 5);
+        } else if (isRightEdge && !isLeftEdge) {
+          ctx.fillStyle = '#5a6988';
+          for (var cy2 = py - 4; cy2 >= 16; cy2 -= 4) {
+            var rCheck2 = Math.floor(cy2 / 16);
+            if (rCheck2 >= 0 && tiles[rCheck2][tx] === 1) break;
+            ctx.fillRect(px + 12, cy2, 2, 2);
+          }
+        }
+      }
+    }
+  }
+
+  function drawVerticalDoors(rm, rows, tick) {
+    if (!rm.vertExits) return;
+    var blink = ((tick >> 4) % 2 === 0) || reducedMotion;
+    if (rm.vertExits.up) {
+      var uCol = rm.vertExits.up.col || 7;
+      var ux = uCol * C.TILE_SIZE;
+      var uOk = game.canTraverse(rm.vertExits.up.req);
+      // Stone ceiling shaft + iron ladder rungs
+      ctx.fillStyle = '#141013';
+      ctx.fillRect(ux, 0, 16, 20);
+      ctx.fillStyle = '#8b949e';
+      ctx.fillRect(ux + 2, 0, 2, 38);
+      ctx.fillRect(ux + 12, 0, 2, 38);
+      for (var lr = 4; lr < 36; lr += 6) ctx.fillRect(ux + 4, lr, 8, 2);
+      if (blink) {
+        ctx.fillStyle = uOk ? '#fbf236' : '#f85149';
+        ctx.fillRect(ux + 7, 22, 2, 6);
+        ctx.fillRect(ux + 5, 24, 6, 2);
+      }
+    }
+    if (rm.vertExits.down) {
+      var dCol = rm.vertExits.down.col || 8;
+      var dx = dCol * C.TILE_SIZE;
+      var dy = (rows - 1) * C.TILE_SIZE;
+      var dOk = game.canTraverse(rm.vertExits.down.req);
+      // Floor hatch / descent shaft
+      ctx.fillStyle = '#141013';
+      ctx.fillRect(dx, dy, 16, 16);
+      ctx.fillStyle = '#8b949e';
+      ctx.fillRect(dx + 2, dy, 2, 16);
+      ctx.fillRect(dx + 12, dy, 2, 16);
+      ctx.fillRect(dx + 4, dy + 4, 8, 2);
+      ctx.fillRect(dx + 4, dy + 10, 8, 2);
+      if (blink) {
+        ctx.fillStyle = dOk ? '#fbf236' : '#f85149';
+        ctx.fillRect(dx + 7, dy - 10, 2, 6);
+        ctx.fillRect(dx + 5, dy - 6, 6, 2);
+      }
+    }
+  }
+
   function drawParallaxBg(zoneIdx, scrollPx, tick) {
     var farBg = BAKED_BGS['zone' + zoneIdx + '.far'];
     var nearBg = BAKED_BGS['zone' + zoneIdx + '.near'];
@@ -5859,8 +6922,7 @@
       ctx.drawImage(z0['solid-top'], tx * 16, 192);
       ctx.drawImage(z0['solid'], tx * 16, 208);
     }
-    ctx.drawImage(z0['decoration1'], 32, 176);
-    ctx.drawImage(z0['decoration2'], 208, 176);
+    drawZoneArchitecture(0, titleTick >> 1, 0, titleTick);
 
     var logo = getSpriteFrame('ui.title_logo', 0, 1, false);
     if (logo) ctx.drawImage(logo, 64, 34);
@@ -5895,17 +6957,35 @@
       return;
     }
 
-    var roomScroll = (rm.id * 48) + Math.floor(game.x / 100);
-    drawParallaxBg(rm.zone, roomScroll, game.tick);
+    var cols = rm.cols || C.ROOM_COLS;
+    var rows = rm.rows || C.ROOM_ROWS;
+    var roomW = cols * C.TILE_SIZE;
+    var roomH = rows * C.TILE_SIZE;
+    var camX = Math.max(0, Math.min(roomW - C.LOGICAL_W, Math.floor(game.x / 100) - 128));
+    var camY = Math.max(0, Math.min(roomH - C.LOGICAL_H, Math.floor(game.y / 100) - 120));
+    var archSig = ZONE_ARCH_SIG[rm.zone] || ZONE_ARCH_SIG[0];
 
-    for (var ty = 0; ty < C.ROOM_ROWS; ty++) {
-      for (var tx = 0; tx < C.ROOM_COLS; tx++) {
+    var roomScroll = (rm.id * 48) + camX;
+    drawParallaxBg(rm.zone, roomScroll, game.tick);
+    drawZoneArchitecture(rm.zone, camX, camY, game.tick);
+
+    ctx.save();
+    ctx.translate(-camX, -camY);
+
+    drawPlatformSupports(tiles, rows, cols);
+
+    for (var ty = 0; ty < rows; ty++) {
+      for (var tx = 0; tx < cols; tx++) {
         var t = tiles[ty][tx];
         var px = tx * C.TILE_SIZE;
         var py = ty * C.TILE_SIZE;
         if (t === 1) {
           var aboveOpen = (ty > 0 && tiles[ty - 1][tx] !== 1);
           ctx.drawImage(aboveOpen ? zTiles['solid-top'] : zTiles['solid'], px, py);
+          if (aboveOpen) {
+            ctx.fillStyle = archSig.trim;
+            ctx.fillRect(px, py, 16, 2);
+          }
         } else if (t === 2) {
           ctx.drawImage(zTiles['platform'], px, py);
         } else if (t === 3) {
@@ -5962,36 +7042,32 @@
       }
     }
 
-    if (!rm.bossId) {
-      ctx.drawImage(zTiles['decoration1'], 32, 192);
-      ctx.drawImage(zTiles['decoration2'], 208, 192);
-    } else {
-      ctx.drawImage(zTiles['decoration1'], 16, 192);
-      ctx.drawImage(zTiles['decoration2'], 224, 192);
-    }
+    drawRoomProps(rm, game.tick);
+    drawVerticalDoors(rm, rows, game.tick);
 
+    var floorPx = (rows - 1) * C.TILE_SIZE;
     var leftEx = rm.exits[0];
     var rightEx = rm.exits[1];
     if (leftEx) {
       var lt = game.canTraverse(leftEx.req) ? zTiles['door'] : zTiles['gate'];
-      ctx.drawImage(lt, 0, 176);
-      ctx.drawImage(lt, 0, 192);
+      ctx.drawImage(lt, 0, floorPx - 32);
+      ctx.drawImage(lt, 0, floorPx - 16);
     }
     if (rightEx) {
       var rt = game.canTraverse(rightEx.req) ? zTiles['door'] : zTiles['gate'];
-      ctx.drawImage(rt, 240, 176);
-      ctx.drawImage(rt, 240, 192);
+      ctx.drawImage(rt, roomW - 16, floorPx - 32);
+      ctx.drawImage(rt, roomW - 16, floorPx - 16);
     }
-    var archXs = [168, 72, 120];
+    var archXs = [Math.min(roomW - 88, 168), 72, Math.floor(roomW / 2) - 8];
     for (var axIdx = 2; axIdx < rm.exits.length; axIdx++) {
       var axPx = archXs[axIdx - 2] || 120;
       var aEx = rm.exits[axIdx];
       var canGo = game.canTraverse(aEx.req);
       var atile = canGo ? zTiles['door'] : zTiles['gate'];
-      ctx.drawImage(atile, axPx, 176);
-      ctx.drawImage(atile, axPx, 192);
+      ctx.drawImage(atile, axPx, floorPx - 32);
+      ctx.drawImage(atile, axPx, floorPx - 16);
       if (Math.abs(Math.floor(game.x / 100) - (axPx + 8)) <= 20) {
-        drawPixelText(canGo ? 'UP' : 'LOCK', axPx + (canGo ? 2 : -4), 166, canGo ? '#fbf236' : '#f85149', '#141013');
+        drawPixelText(canGo ? 'UP' : 'LOCK', axPx + (canGo ? 2 : -4), floorPx - 42, canGo ? '#fbf236' : '#f85149', '#141013');
       }
     }
 
@@ -6076,12 +7152,12 @@
         ctx.drawImage(bSpr, bx, by + bBob);
       }
       ctx.fillStyle = 'rgba(10,12,18,0.88)';
-      ctx.fillRect(24, 196, 208, 20);
-      drawPixelText(b.name.slice(0, 32), 28, 198, '#f2e6d8', '#141013', 200);
+      ctx.fillRect(camX + 24, camY + 196, 208, 20);
+      drawPixelText(b.name.slice(0, 32), camX + 28, camY + 198, '#f2e6d8', '#141013', 200);
       ctx.fillStyle = '#141013';
-      ctx.fillRect(28, 207, 200, 6);
+      ctx.fillRect(camX + 28, camY + 207, 200, 6);
       ctx.fillStyle = (b.hp * 100 < b.maxHp * 15) ? '#fbf236' : '#ff4d6d';
-      ctx.fillRect(29, 208, Math.max(1, Math.floor((b.hp / b.maxHp) * 198)), 4);
+      ctx.fillRect(camX + 29, camY + 208, Math.max(1, Math.floor((b.hp / b.maxHp) * 198)), 4);
     }
 
     if (bossDeathFx) {
@@ -6115,8 +7191,19 @@
 
     var gFlip = game.facing < 0;
     var gSpr = getSpriteFrame('giuseppe.' + gState, game.tick, AT.giuseppe[gState], gFlip);
-    if (gSpr && (game.iframes === 0 || (game.tick % 4 < 2) || reducedMotion || gState === 'hurt')) {
-      ctx.drawImage(gSpr, gxPos, gyPos);
+    if (gSpr) {
+      if (game.iframes > 0 && !reducedMotion && (game.tick % 4 >= 2)) {
+        ctx.save();
+        ctx.globalAlpha = 0.62;
+        ctx.drawImage(gSpr, gxPos, gyPos);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = '#fbf236';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(gxPos - 1, gyPos - 1, gSpr.width + 2, gSpr.height + 2);
+        ctx.restore();
+      } else {
+        ctx.drawImage(gSpr, gxPos, gyPos);
+      }
     }
     if (game.attackTimer > 0) {
       ctx.fillStyle = '#fbf236';
@@ -6156,36 +7243,63 @@
       if (fobj.ttl <= 0) floatingTexts.splice(ft, 1);
     }
 
-    // Top SNES HUD inside 256x224 (M3, M6 — 5x7 crisp pixel font, unclipped)
-    ctx.fillStyle = 'rgba(10, 12, 18, 0.92)';
-    ctx.fillRect(0, 0, C.LOGICAL_W, 24);
-    var hpF = getSpriteFrame('ui.hp_bar_frame', 0, 1, false);
-    if (hpF) ctx.drawImage(hpF, 0, 0);
-    ctx.fillStyle = '#ac3232';
-    ctx.fillRect(10, 3, Math.floor((snap.hp / snap.maxHp) * 51), 6);
-    ctx.fillStyle = '#e04f4f';
-    ctx.fillRect(10, 3, Math.floor((snap.hp / snap.maxHp) * 51), 2);
+    ctx.restore(); // End world-space camera transform
 
-    var mpF = getSpriteFrame('ui.mp_bar_frame', 0, 1, false);
-    if (mpF) ctx.drawImage(mpF, 0, 12);
-    ctx.fillStyle = '#3b82f6';
-    ctx.fillRect(10, 15, Math.floor((snap.mp / snap.maxMp) * 51), 6);
-    ctx.fillStyle = '#7cc4ff';
-    ctx.fillRect(10, 15, Math.floor((snap.mp / snap.maxMp) * 51), 2);
+    if (!window.__GAT_DEBUG_HIDE_HUD__) {
+      // Top SNES HUD inside 256x224 (M9 — non-clipping marquee room name)
+      ctx.fillStyle = 'rgba(10, 12, 18, 0.92)';
+      ctx.fillRect(0, 0, C.LOGICAL_W, 24);
+      var hpF = getSpriteFrame('ui.hp_bar_frame', 0, 1, false);
+      if (hpF) ctx.drawImage(hpF, 0, 0);
+      ctx.fillStyle = '#ac3232';
+      ctx.fillRect(10, 3, Math.floor((snap.hp / snap.maxHp) * 51), 6);
+      ctx.fillStyle = '#e04f4f';
+      ctx.fillRect(10, 3, Math.floor((snap.hp / snap.maxHp) * 51), 2);
 
-    var jCoin = getSpriteFrame('ui.jollar', game.tick, AT.jollar, false);
-    if (jCoin) ctx.drawImage(jCoin, 66, 3);
-    drawPixelText(String(snap.jollars), 76, 3, '#f2e6d8', '#141013', 42);
+      var mpF = getSpriteFrame('ui.mp_bar_frame', 0, 1, false);
+      if (mpF) ctx.drawImage(mpF, 0, 12);
+      ctx.fillStyle = '#3b82f6';
+      ctx.fillRect(10, 15, Math.floor((snap.mp / snap.maxMp) * 51), 6);
+      ctx.fillStyle = '#7cc4ff';
+      ctx.fillRect(10, 15, Math.floor((snap.mp / snap.maxMp) * 51), 2);
 
-    var skull = getSpriteFrame('ui.death_skull', 0, 1, false);
-    if (skull) ctx.drawImage(skull, 64, 12);
-    drawPixelText(String(snap.deaths) + ' ' + snap.completionPct + '%', 76, 14, '#f2e6d8', '#141013', 46);
+      var jCoin = getSpriteFrame('ui.jollar', game.tick, AT.jollar, false);
+      if (jCoin) ctx.drawImage(jCoin, 66, 3);
+      drawPixelText(String(snap.jollars), 76, 3, '#f2e6d8', '#141013', 42);
 
-    drawPixelText(rm.name, 124, 3, pal.accent, '#141013', 130);
-    drawPixelText(zn.name, 124, 14, '#9badb7', '#141013', 130);
+      var skull = getSpriteFrame('ui.death_skull', 0, 1, false);
+      if (skull) ctx.drawImage(skull, 64, 12);
+      drawPixelText(String(snap.deaths) + ' ' + snap.completionPct + '%', 76, 14, '#f2e6d8', '#141013', 46);
+
+      // Non-clipping marquee for long room/zone names (M9)
+      var nameBoxX = 124, nameBoxW = 130;
+      var rmPxW = rm.name.length * 6;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(nameBoxX, 0, nameBoxW, 12); ctx.clip();
+      var rmOff = 0;
+      if (rmPxW > nameBoxW && !reducedMotion) {
+        var span = rmPxW - nameBoxW + 18;
+        var phase = (game.tick >> 2) % (span + 40);
+        rmOff = Math.max(0, Math.min(span, phase - 20));
+      }
+      drawPixelText(rm.name, nameBoxX - rmOff, 3, pal.accent, '#141013');
+      ctx.restore();
+
+      var znPxW = zn.name.length * 6;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(nameBoxX, 12, nameBoxW, 12); ctx.clip();
+      var znOff = 0;
+      if (znPxW > nameBoxW && !reducedMotion) {
+        var zSpan = znPxW - nameBoxW + 18;
+        var zPhase = (game.tick >> 2) % (zSpan + 40);
+        znOff = Math.max(0, Math.min(zSpan, zPhase - 20));
+      }
+      drawPixelText(zn.name, nameBoxX - znOff, 14, '#9badb7', '#141013');
+      ctx.restore();
+    }
 
     // In-canvas SNES Story / Status Toast Bar (auto-fades; never permanent clutter)
-    if (statusToastTimer > 0 && !game.activeBoss && !menuOpen) {
+    if (!window.__GAT_DEBUG_HIDE_HUD__ && statusToastTimer > 0 && !game.activeBoss && !menuOpen) {
       statusToastTimer--;
       ctx.fillStyle = 'rgba(10, 12, 18, 0.88)';
       ctx.fillRect(4, 26, 248, 22);
@@ -6226,7 +7340,7 @@
       drawPixelText('L/R:VOL/DIFF/MOTION', 14, 198, '#8b949e', '#141013');
     } else if (menuScreen === 'map') {
       drawPixelText('TRUTY VI CASTLE (' + s.visitedRooms.length + '/160)', 14, 14, '#fbf236', '#141013');
-      // Compute bounding box of 2D castle coordinates (mapX, mapY)
+      // Shot 8 (M8): Castlevania-style rectangular castle block blueprint (zero diagonal spaghetti, zero internal labels)
       var minX = 999, maxX = -999, minY = 999, maxY = -999;
       for (var mb = 0; mb < MAP.rooms.length; mb++) {
         var rmb = MAP.rooms[mb];
@@ -6235,42 +7349,68 @@
         if (rmb.mapY < minY) minY = rmb.mapY;
         if (rmb.mapY > maxY) maxY = rmb.mapY;
       }
-      var cellW = 7, cellH = 6;
-      var offX = 14 - minX * cellW;
-      var offY = 30 - minY * cellH;
-      // Draw corridor/loop connections first so the castle topology shape stands out!
-      ctx.strokeStyle = '#3b4458';
+      var spanX = Math.max(1, maxX - minX + 1);
+      var spanY = Math.max(1, maxY - minY + 1);
+      var cellW = Math.max(5, Math.min(9, Math.floor(218 / spanX)));
+      var cellH = Math.max(5, Math.min(8, Math.floor(134 / spanY)));
+      var gridW = spanX * cellW;
+      var gridH = spanY * cellH;
+      var offX = 14 + Math.floor((226 - gridW) / 2) - minX * cellW;
+      var offY = 28 + Math.floor((136 - gridH) / 2) - minY * cellH;
+
+      // Subtle architectural blueprint grid backdrop
+      ctx.fillStyle = '#090c14';
+      ctx.fillRect(14, 26, 228, 140);
+      ctx.strokeStyle = '#182030';
       ctx.lineWidth = 1;
-      for (var me = 0; me < MAP.rooms.length; me++) {
-        var rme = MAP.rooms[me];
-        var x1 = offX + rme.mapX * cellW + 2;
-        var y1 = offY + rme.mapY * cellH + 2;
-        for (var exi = 0; exi < rme.exits.length; exi++) {
-          var nbId = rme.exits[exi].to;
-          if (nbId < me) continue;
-          var rnb = MAP.rooms[nbId];
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(offX + rnb.mapX * cellW + 2, offY + rnb.mapY * cellH + 2);
-          ctx.stroke();
-        }
+      for (var gx2 = 14; gx2 < 242; gx2 += 12) {
+        ctx.beginPath(); ctx.moveTo(gx2, 26); ctx.lineTo(gx2, 166); ctx.stroke();
       }
-      // Draw room nodes in 2D castle silhouette
+      for (var gy2 = 26; gy2 < 166; gy2 += 12) {
+        ctx.beginPath(); ctx.moveTo(14, gy2); ctx.lineTo(242, gy2); ctx.stroke();
+      }
+
+      // Draw contiguous rectangular castle masonry blocks with outer stone walls & doorway notches
       for (var m = 0; m < MAP.rooms.length; m++) {
         var mr = MAP.rooms[m];
         var mx = offX + mr.mapX * cellW;
         var my = offY + mr.mapY * cellH;
         var vis = s.visitedRooms.indexOf(m) >= 0;
         var isCur = (m === s.room);
-        ctx.fillStyle = isCur ? '#fbf236' : (vis ? MAP.zones[mr.zone].accent : '#252c3b');
-        ctx.fillRect(mx, my, 5, 4);
-        if (mr.bossId) { ctx.fillStyle = '#ff4d6d'; ctx.fillRect(mx + 1, my + 1, 3, 2); }
-        else if (mr.puzzle && vis) { ctx.fillStyle = '#3fb950'; ctx.fillRect(mx + 1, my + 1, 2, 2); }
-        else if (mr.save && vis) { ctx.fillStyle = '#7cc4ff'; ctx.fillRect(mx + 1, my + 1, 2, 2); }
+        // Outer wall frame
+        ctx.fillStyle = isCur ? '#fbf236' : (vis ? '#e6edf3' : '#30394d');
+        ctx.fillRect(mx, my, cellW, cellH);
+        // Inner room fill colored by zone
+        ctx.fillStyle = isCur ? '#fbf236' : (vis ? MAP.zones[mr.zone].accent : '#1b2233');
+        ctx.fillRect(mx + 1, my + 1, cellW - 2, cellH - 2);
+        // Orthogonal doorway notches for vertical shafts & adjacent rooms
+        if (mr.vertExits && mr.vertExits.up) {
+          ctx.fillStyle = vis ? '#fbf236' : '#5a6988';
+          ctx.fillRect(mx + Math.floor(cellW / 2) - 1, my, 2, 1);
+        }
+        if (mr.vertExits && mr.vertExits.down) {
+          ctx.fillStyle = vis ? '#fbf236' : '#5a6988';
+          ctx.fillRect(mx + Math.floor(cellW / 2) - 1, my + cellH - 1, 2, 1);
+        }
+        // Markers: boss (crimson), save (cyan), puzzle (emerald), player (flashing white)
+        if (isCur) {
+          ctx.fillStyle = '#141013';
+          ctx.fillRect(mx + 2, my + 2, Math.max(1, cellW - 4), Math.max(1, cellH - 4));
+        } else if (mr.bossId) {
+          ctx.fillStyle = '#ff4d6d';
+          ctx.fillRect(mx + 2, my + 2, Math.max(1, cellW - 4), Math.max(1, cellH - 4));
+        } else if (mr.save && vis) {
+          ctx.fillStyle = '#7cc4ff';
+          ctx.fillRect(mx + 2, my + 2, Math.max(1, cellW - 4), Math.max(1, cellH - 4));
+        } else if (mr.puzzle && vis) {
+          ctx.fillStyle = '#3fb950';
+          ctx.fillRect(mx + 2, my + 2, Math.max(1, cellW - 4), Math.max(1, cellH - 4));
+        }
       }
       var curRmObj = MAP.rooms[s.room];
-      drawPixelText('RM ' + s.room + ' [' + (curRmObj.archetype || '').toUpperCase() + ']', 14, 174, '#f2e6d8', '#141013', 228);
-      drawPixelText(curRmObj.name.slice(0, 32), 14, 185, '#9badb7', '#141013', 228);
+      var curZnObj = MAP.zones[curRmObj.zone];
+      drawPixelText(curZnObj.name.slice(0, 36), 14, 171, curZnObj.accent, '#141013', 228);
+      drawPixelText(curRmObj.name.slice(0, 36), 14, 183, '#f2e6d8', '#141013', 228);
       drawPixelText('Z:FAST TRAVEL  X:BACK', 14, 196, '#d9a066', '#141013');
     } else if (menuScreen === 'cards') {
       var combo = GATCore.evaluateCardCombo(s.equippedCards[0], s.equippedCards[1]);

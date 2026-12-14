@@ -12,7 +12,7 @@ picks the earpiece back up.
 - **Bri Cat**: likewise, with cats
 - **Sal Vulture**: likewise, with germs, heights, and cats (ailurophobia is canon)
 
-**Status:** shot 7 delivered, audited (`A MAP`, see `AUDIT.md`) and playable: **https://consciousnode.github.io/Gattonia/**
+**Status:** shot 8 delivered, audited (`A PLACE`, see `AUDIT.md`) and playable: **https://consciousnode.github.io/Gattonia/**
 160 rooms, 10 zones, 7 bosses, 36 cards, 108 placed references, 237 text beats, three endings, honest password (shot 1 passwords still restore). The spec asks for a full-ass,
 complete, full-length metroidvania at Castlevania: Circle of the Moon scope: interconnected castle, ability gating,
 dual-card combos fed by a Triple Triad card table, three endings, grid + string passwords, hidden Easter eggs,
@@ -34,7 +34,7 @@ inside the game: folks can enjoy the game without ever reading it. Spoilers live
 | `delivery/shot1/` | shot 1, manifest-true (transit-stripped trailing newlines restored) |
 | `versions/v1-delivered/` | shot 1 exactly as received, byte-for-byte, before audit handling |
 | `AUDIT.md`, `audit/` | the audit, bench results, playtest script and screenshots |
-| `index.html` | the game: shot 7 (map design: shaped rooms, gating, puzzles, secrets) as delivered by Gemini Neon, published for GitHub Pages |
+| `index.html` | the game: shot 8 (zone architecture, living props, set-pieces) as delivered by Gemini Neon, published for GitHub Pages |
 | `delivery/shot2/`, `versions/v2-delivered/` | shot 2 manifest-true and as-received |
 
 Builds are committed as delivered, then audited, then published (patched and labelled if needed) as `index.html`
