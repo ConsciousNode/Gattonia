@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  GATTONIA — A Complete Metroidvania in One HTML File (Shot 4: Visual & Audio Asset Integration)
+  GATTONIA — A Complete Metroidvania in One HTML File (Shot 5: Playability, Collision, Enemies & Crisp Typography)
   ConsciousNode SoftWorks ("Xinu") — MIT License.
   Zero external dependencies. Works completely offline.
 -->
@@ -12,14 +12,20 @@
 <style>
   * { box-sizing: border-box; }
   body {
-    margin: 0; padding: 12px;
+    margin: 0; padding: 8px 12px;
     background: #0d1117; color: #e6edf3;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
   }
   header { text-align: center; }
-  header h1 { margin: 0; font-size: 20px; letter-spacing: 3px; color: #d9a066; }
-  header p { margin: 2px 0 0; font-size: 11px; color: #8b949e; }
+  header h1 { margin: 0; font-size: 18px; letter-spacing: 3px; color: #d9a066; }
+  header p { margin: 2px 0 0; font-size: 12px; color: #b1bac4; }
+  #gat-hud-bar {
+    width: 768px; max-width: 96vw;
+    background: #161b22; border: 1px solid #30363d; border-bottom: none;
+    padding: 4px 8px; font-size: 12px; line-height: 1.35; color: #f2e6d8;
+    text-align: center; white-space: normal;
+  }
   #viewport-wrap {
     border: 3px solid #8f563b; background: #000;
     box-shadow: 0 0 24px rgba(0,0,0,0.8);
@@ -32,13 +38,14 @@
     display: block;
     cursor: pointer;
   }
-  @media (max-width: 820px) {
-    #gat-canvas { width: 512px; height: 448px; } /* exact 2x integer scale */
+  @media (max-height: 860px), (max-width: 820px) {
+    #gat-canvas { width: 512px; height: 448px; } /* exact 2x integer scale for 1280x720 / 1366x768 laptops */
+    #gat-hud-bar, #gat-status, .toolbar { width: 512px; }
   }
   #gat-status {
-    width: 768px; max-width: 96vw; min-height: 36px;
+    width: 768px; max-width: 96vw; min-height: 32px;
     background: #161b22; border: 1px solid #30363d; border-left: 4px solid #d9a066;
-    padding: 8px 10px; font-size: 12px; color: #f2e6d8;
+    padding: 6px 10px; font-size: 13px; color: #f2e6d8;
   }
   .toolbar {
     display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
@@ -87,9 +94,10 @@
 <body>
   <header>
     <h1>GATTONIA</h1>
-    <p>Fortress Truty Vi — Arrows: Move | Z: Jump | X: Cane | C: Tool | V: Summon | E: Interact | Esc: Pause</p>
+    <p>Fortress Truty Vi — Arrows: Move/Arch | Z: Jump | X: Cane | C: Tool | V: Summon | E: Interact | Esc: Pause</p>
   </header>
 
+  <div id="gat-hud-bar">GATTONIA — Fortress Truty Vi | Press Any Key or Click to Begin</div>
   <div id="viewport-wrap">
     <canvas id="gat-canvas" width="256" height="224"></canvas>
   </div>
@@ -169,8 +177,11 @@
     GRAVITY: 22,           // fixed-point 1/100 px per tick^2
     MAX_FALL: 420,
     RUN_SPEED: 155,
-    JUMP_VEL: -420,
-    HIGH_JUMP_VEL: -520,
+    JUMP_VEL: -510,
+    HIGH_JUMP_VEL: -630,
+    PLAYER_W: 1200,
+    PLAYER_H: 2400,
+    FLOOR_Y: 18400,
     DASH_SPEED: 340,
     DASH_TICKS: 12,
     DASH_COOLDOWN: 26,
@@ -741,8 +752,8 @@
 
   // --- Wire up intra-zone spines & branches with ability gates ---
   // Zone 0: Green Room Sanctum (0..15)
+  addLink(0, 12, []); // Left of Green Room Hearth: Empty Supper Table
   for (var r0 = 0; r0 < 7; r0++) addLink(r0, r0 + 1, []);
-  addLink(0, 12, []); // Empty Supper Table room off main hearth
   addLink(3, 8, ['dash']);
   addLink(8, 9, ['dash']);
   addLink(9, 10, ['double_jump']);
@@ -878,17 +889,34 @@
     ['loser_acolyte', 'doom_wheel', 'time_thug', 'brass_centaur']
   ];
 
+  var CARD_OPP_ROOMS = {};
+  for (var coi = 0; coi < CARD_OPPONENTS.length; coi++) CARD_OPP_ROOMS[CARD_OPPONENTS[coi].room] = true;
+
+  function getRoomSafeReason(rid) {
+    var r = ROOMS[rid];
+    if (!r) return null;
+    if (r.save) return 'save_room';
+    if (r.shop) return 'shop_room';
+    if (r.bossId) return 'boss_arena';
+    if (rid === 12) return 'story_landmark';
+    if (CARD_OPP_ROOMS[rid]) return 'card_table_room';
+    return null;
+  }
+
   for (var er = 0; er < ROOMS.length; er++) {
     var rm = ROOMS[er];
-    if (rm.save || rm.shop || rm.bossId || er <= 6 || er === 12) continue;
+    rm.safeReason = getRoomSafeReason(er);
+    if (rm.safeReason) continue;
     var pool = ZONE_ENEMY_POOLS[rm.zone];
     var eCount = 1 + (er % 2);
     for (var ec = 0; ec < eCount; ec++) {
       var eType = pool[(er + ec * 3) % pool.length];
+      var isFloat = false;
+      for (var ej = 0; ej < ENEMIES.length; ej++) if (ENEMIES[ej].id === eType && ENEMIES[ej].ai === 'float') { isFloat = true; break; }
       rm.enemies.push({
         type: eType,
-        x: 64 + ec * 96 + ((er * 13) % 24),
-        y: 160
+        x: 76 + ec * 88 + ((er * 13) % 20),
+        y: isFloat ? 140 : 192
       });
     }
   }
@@ -1473,35 +1501,35 @@
       }
       grid.push(row);
     }
-    // Open left/right doorways at rows 10..12
-    grid[10][0] = 0; grid[11][0] = 0; grid[12][0] = 0;
-    grid[10][15] = 0; grid[11][15] = 0; grid[12][15] = 0;
-    // Open ceiling/floor shafts if room has >2 exits
-    if (rm.exits.length >= 3) {
-      grid[0][7] = 0; grid[0][8] = 0;
-    }
-    // Deterministic platforms for interesting Metroidvania traversal (no unavoidable lethal pits!)
+    // Open left/right doorways at rows 10..12 only where exits exist
+    if (rm.exits.length >= 1) { grid[10][0] = 0; grid[11][0] = 0; grid[12][0] = 0; }
+    if (rm.exits.length >= 2) { grid[10][15] = 0; grid[11][15] = 0; grid[12][15] = 0; }
+    // Deterministic jumpable one-way platforms (all vertical steps <= 3 tiles, cleared by JUMP_VEL=-510)
     if (!rm.bossId) {
       var pat = rm.id % 4;
       if (pat === 0) {
-        grid[9][4] = 2; grid[9][5] = 2; grid[9][6] = 2;
-        grid[9][9] = 2; grid[9][10] = 2; grid[9][11] = 2;
-        grid[6][6] = 2; grid[6][7] = 2; grid[6][8] = 2; grid[6][9] = 2;
+        grid[10][4] = 2; grid[10][5] = 2; grid[10][6] = 2;
+        grid[10][9] = 2; grid[10][10] = 2; grid[10][11] = 2;
+        grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2; grid[7][9] = 2;
       } else if (pat === 1) {
         grid[10][3] = 2; grid[10][4] = 2; grid[10][5] = 2;
         grid[7][6] = 2; grid[7][7] = 2; grid[7][8] = 2;
         grid[5][10] = 2; grid[5][11] = 2; grid[5][12] = 2;
       } else if (pat === 2) {
-        grid[9][2] = 2; grid[9][3] = 2; grid[9][12] = 2; grid[9][13] = 2;
-        grid[6][5] = 2; grid[6][6] = 2; grid[6][9] = 2; grid[6][10] = 2;
+        grid[10][2] = 2; grid[10][3] = 2; grid[10][12] = 2; grid[10][13] = 2;
+        grid[7][5] = 2; grid[7][6] = 2; grid[7][9] = 2; grid[7][10] = 2;
       } else {
         grid[10][6] = 2; grid[10][7] = 2; grid[10][8] = 2; grid[10][9] = 2;
         grid[7][3] = 2; grid[7][4] = 2; grid[7][11] = 2; grid[7][12] = 2;
       }
+      // Real floor hazard tile (code 4) in designated non-safe rooms, clear of doorways & spawn
+      if (!rm.safeReason && rm.id > 12 && (rm.id % 5 === 4)) {
+        grid[12][7] = 4;
+      }
     } else {
       // Boss arena: clean elevated platforms for dodging
-      grid[9][3] = 2; grid[9][4] = 2; grid[9][11] = 2; grid[9][12] = 2;
-      grid[6][7] = 2; grid[6][8] = 2;
+      grid[10][3] = 2; grid[10][4] = 2; grid[10][11] = 2; grid[10][12] = 2;
+      grid[7][7] = 2; grid[7][8] = 2;
     }
     if (rm.save) {
       grid[12][7] = 3; grid[12][8] = 3;
@@ -1577,6 +1605,7 @@
     };
 
     this._input = { left: false, right: false, up: false, down: false, jump: false, attack: false, tool: false, summon: false, interact: false };
+    this._prevUp = false;
     this._prevJump = false;
     this._prevAttack = false;
     this._prevTool = false;
@@ -1670,7 +1699,7 @@
           id: bDef.id,
           name: bDef.name,
           x: 18000,
-          y: 16800,
+          y: 20800,
           vx: -70,
           vy: 0,
           hp: bHp,
@@ -1929,7 +1958,8 @@
     // Brief hit-stop freeze on melee impact (M14)
     if (this.hitstopTimer > 0) {
       this.hitstopTimer--;
-      this._prevJump = inp.jump;
+      this._prevUp = inp.up;
+    this._prevJump = inp.jump;
       this._prevAttack = inp.attack;
       this._prevTool = inp.tool;
       this._prevSummon = inp.summon;
@@ -2001,31 +2031,133 @@
     }
     this.vy = Math.min(maxFall, this.vy + grav);
 
-    // Apply velocity
-    var prevY = this.y;
+    // Swept AABB Tile Collision against getRoomTiles(this.room) (M3, M4, M5)
+    var grid = getRoomTiles(this.room);
+    var HALF_W = 600;   // 6 px half-width (12 px total hitbox width)
+    var PL_H = 2400;    // 24 px tall hitbox: this.y = top, this.y + PL_H = feet
+    var T_FP = 1600;    // 16 px tile in 1/100 px fixed-point
     var wasGrounded = this.grounded;
-    this.x += this.vx;
-    this.y += this.vy;
     this.grounded = false;
 
-    // Floor & ceiling collision (floor at y=18400, ceiling at y=1600)
-    if (this.y >= 18400) {
-      this.y = 18400;
-      this.vy = 0;
-      this.grounded = true;
-      this.jumpsLeft = this.hasAbility('double_jump') ? 2 : 1;
-    } else if (this.y < 1600) {
-      this.y = 1600;
-      this.vy = 0;
+    function tileAt(tx, ty) {
+      if (ty < 0 || ty >= CONSTANTS.ROOM_ROWS) return 1;
+      if (tx < 0 || tx >= CONSTANTS.ROOM_COLS) return 0; // doorways handled at room boundaries
+      return grid[ty][tx];
     }
 
-    // Elevated one-way platform at y=13600 (x in 4800..20800)
-    if (!this.grounded && this.vy >= 0 && !inp.down) {
-      if (prevY <= 13650 && this.y >= 13550 && this.x >= 4800 && this.x <= 20800) {
-        this.y = 13600;
-        this.vy = 0;
+    // Sub-stepped horizontal sweep (prevents tunneling at dash/knockback speed)
+    var remX = this.vx;
+    while (remX !== 0) {
+      var stepX = remX > 400 ? 400 : (remX < -400 ? -400 : remX);
+      remX -= stepX;
+      var nx = this.x + stepX;
+      var tyTop = Math.floor((this.y + 100) / T_FP);
+      var tyBot = Math.floor((this.y + PL_H - 100) / T_FP);
+      var hitWall = false;
+      if (stepX > 0) {
+        var txR = Math.floor((nx + HALF_W) / T_FP);
+        for (var wy = tyTop; wy <= tyBot; wy++) {
+          if (tileAt(txR, wy) === 1) {
+            nx = txR * T_FP - HALF_W - 1;
+            this.vx = 0;
+            hitWall = true;
+            break;
+          }
+        }
+      } else {
+        var txL = Math.floor((nx - HALF_W) / T_FP);
+        for (var wy2 = tyTop; wy2 <= tyBot; wy2++) {
+          if (tileAt(txL, wy2) === 1) {
+            nx = (txL + 1) * T_FP + HALF_W + 1;
+            this.vx = 0;
+            hitWall = true;
+            break;
+          }
+        }
+      }
+      this.x = nx;
+      if (hitWall) break;
+    }
+
+    // Sub-stepped vertical sweep (solid floors/ceilings + one-way platforms)
+    var remY = this.vy;
+    if (remY === 0) {
+      // Standing support check so walking off a platform edge drops cleanly
+      var curFeet = this.y + PL_H;
+      var fRow = Math.floor((curFeet + 10) / T_FP);
+      var tL = Math.floor((this.x - HALF_W + 100) / T_FP);
+      var tR = Math.floor((this.x + HALF_W - 100) / T_FP);
+      var hasSupport = false;
+      for (var sx = tL; sx <= tR; sx++) {
+        var st = tileAt(sx, fRow);
+        if (st === 1 || (st === 2 && !inp.down && Math.abs(curFeet - fRow * T_FP) <= 50)) {
+          hasSupport = true;
+          break;
+        }
+      }
+      if (hasSupport) {
+        this.y = fRow * T_FP - PL_H;
         this.grounded = true;
         this.jumpsLeft = this.hasAbility('double_jump') ? 2 : 1;
+      }
+    }
+    while (remY !== 0) {
+      var stepY = remY > 400 ? 400 : (remY < -400 ? -400 : remY);
+      remY -= stepY;
+      var prevFeet = this.y + PL_H;
+      var ny = this.y + stepY;
+      var txL2 = Math.floor((this.x - HALF_W + 100) / T_FP);
+      var txR2 = Math.floor((this.x + HALF_W - 100) / T_FP);
+      var hitVert = false;
+      if (stepY > 0) {
+        var newFeet = ny + PL_H;
+        var tyFoot = Math.floor(newFeet / T_FP);
+        for (var fx = txL2; fx <= txR2; fx++) {
+          var ft = tileAt(fx, tyFoot);
+          var tileTop = tyFoot * T_FP;
+          if (ft === 1 && newFeet >= tileTop) {
+            ny = tileTop - PL_H;
+            this.vy = 0;
+            this.grounded = true;
+            this.jumpsLeft = this.hasAbility('double_jump') ? 2 : 1;
+            hitVert = true;
+            break;
+          } else if (ft === 2 && !inp.down && prevFeet <= tileTop + 50 && newFeet >= tileTop) {
+            ny = tileTop - PL_H;
+            this.vy = 0;
+            this.grounded = true;
+            this.jumpsLeft = this.hasAbility('double_jump') ? 2 : 1;
+            hitVert = true;
+            break;
+          }
+        }
+      } else {
+        // Rising: only solid tiles (1) bonk head; one-way platforms (2) pass through!
+        var tyHead = Math.floor(ny / T_FP);
+        for (var hx = txL2; hx <= txR2; hx++) {
+          if (tileAt(hx, tyHead) === 1) {
+            ny = (tyHead + 1) * T_FP;
+            this.vy = 0;
+            hitVert = true;
+            break;
+          }
+        }
+      }
+      this.y = ny;
+      if (hitVert) break;
+    }
+
+    // Hazard tile collision (code 4)
+    var hTyTop = Math.floor((this.y + 300) / T_FP);
+    var hTyBot = Math.floor((this.y + PL_H - 100) / T_FP);
+    var hTxL = Math.floor((this.x - HALF_W + 150) / T_FP);
+    var hTxR = Math.floor((this.x + HALF_W - 150) / T_FP);
+    for (var hy = hTyTop; hy <= hTyBot; hy++) {
+      for (var hx2 = hTxL; hx2 <= hTxR; hx2++) {
+        if (tileAt(hx2, hy) === 4) {
+          this.applyDamageToPlayer(8);
+          break;
+        }
       }
     }
 
@@ -2055,7 +2187,8 @@
     else if (this.vx !== 0) this.animState = 'run';
     else this.animState = 'idle';
 
-    // Room transitions at left/right boundaries
+    // Room transitions at left/right doorways + background archways (exits[2], exits[3])
+    var upPressed = inp.up && !this._prevUp;
     if (this.x < 1200) {
       var leftExit = rm.exits[0];
       if (leftExit && this.canTraverse(leftExit.req)) {
@@ -2065,12 +2198,27 @@
         this.x = 1200;
       }
     } else if (this.x > 24000) {
-      var rightExit = rm.exits[1] || rm.exits[0];
+      var rightExit = rm.exits[1];
       if (rightExit && this.canTraverse(rightExit.req)) {
         this.events.push('door');
         this._enterRoom(rightExit.to, 2800, 18400);
       } else {
         this.x = 24000;
+      }
+    } else if (upPressed && this.grounded) {
+      var archPositions = [17600, 8000, 12800];
+      for (var ai = 2; ai < rm.exits.length; ai++) {
+        var ax = archPositions[ai - 2] || 12800;
+        if (Math.abs(this.x - ax) <= 1800) {
+          var archEx = rm.exits[ai];
+          if (this.canTraverse(archEx.req)) {
+            this.events.push('door');
+            this._enterRoom(archEx.to, 12800, 18400);
+          } else {
+            this.lastMessage = 'Gate sealed — requires: ' + archEx.req.join(', ') + '.';
+          }
+          break;
+        }
       }
     }
 
@@ -2097,7 +2245,7 @@
         var toolAtk = CONSTANTS.BASE_ATK + this.bonusAtk + combo.toolBonus + (this.hasAbility('heavy_tool') ? 10 : 0);
         this.projectiles.push({
           x: this.x + this.facing * 1200,
-          y: this.y - 600,
+          y: this.y + 1000,
           vx: this.facing * 320,
           atk: toolAtk,
           ttl: 50
@@ -2131,7 +2279,7 @@
       var hit = false;
       for (var ei = this.activeEnemies.length - 1; ei >= 0; ei--) {
         var e = this.activeEnemies[ei];
-        if (Math.abs(p.x - e.x) < 1600 && Math.abs(p.y - e.y) < 1800) {
+        if (Math.abs(p.x - e.x) < 1600 && Math.abs(p.y - (e.y + 800)) < 1800) {
           var dmg = computeDamage(p.atk, e.def, 1, 1, 0);
           e.hp -= dmg;
           hit = true;
@@ -2145,7 +2293,7 @@
       }
       if (!hit && this.activeBoss) {
         var b = this.activeBoss;
-        if (Math.abs(p.x - b.x) < 2400 && Math.abs(p.y - b.y) < 2800) {
+        if (Math.abs(p.x - b.x) < 2400 && Math.abs(p.y - (b.y - 1600)) < 2800) {
           var bDmg = computeDamage(p.atk, b.def, 1, 1, 0);
           b.hp -= bDmg;
           hit = true;
@@ -2164,18 +2312,25 @@
       en.timer++;
       if (en.flashTimer > 0) en.flashTimer--;
       if (en.kbTimer > 0) { en.kbTimer--; continue; }
+      // Turn toward player when within 64px aggro range
+      var distToPlayer = this.x - en.x;
+      if (Math.abs(distToPlayer) < 6400 && Math.abs(distToPlayer) > 800 && (en.timer % 20 === 0)) {
+        en.vx = (distToPlayer > 0 ? 1 : -1) * 75;
+      }
       if (en.ai === 'float') {
         en.x += en.vx;
         en.y = 14000 + SIN_LUT[(en.timer * 3) & 255] * 2;
       } else if (en.ai === 'hopper') {
         en.x += en.vx;
-        en.y = 18400 - Math.abs(SIN_LUT[(en.timer * 4) & 255]) * 2;
+        en.y = 19200 - Math.abs(SIN_LUT[(en.timer * 4) & 255]) * 2;
       } else {
         en.x += en.vx;
+        en.y = 19200; // grounded on Row 13 floor (192 + 16 = 208)
       }
-      if (en.x < 3200 || en.x > 22400) en.vx = -en.vx;
-      // Contact damage
-      if (Math.abs(this.x - en.x) < 1300 && Math.abs(this.y - en.y) < 1400) {
+      if (en.x < 2400) { en.x = 2400; en.vx = Math.abs(en.vx); }
+      else if (en.x > 23200) { en.x = 23200; en.vx = -Math.abs(en.vx); }
+      // Contact damage (center-to-center)
+      if (Math.abs(this.x - en.x) < 1200 && Math.abs((this.y + 1200) - (en.y + 800)) < 1500) {
         this.applyDamageToPlayer(en.atk);
       }
     }
@@ -2200,8 +2355,8 @@
         bs.x = Math.max(4800, Math.min(21600, bs.x));
         bs.vx = -bs.vx;
       }
-      bs.y = 16800 + Math.floor(SIN_LUT[(bs.timer * 2) & 255] * 1.2);
-      if (Math.abs(this.x - bs.x) < 2000 && Math.abs(this.y - bs.y) < 2200) {
+      bs.y = 20800; // Boss feet grounded on Row 13 floor (208 px)
+      if (Math.abs(this.x - bs.x) < 1800 && Math.abs((this.y + 1200) - (bs.y - 1600)) < 2200) {
         this.applyDamageToPlayer(bs.atk);
       }
     }
@@ -2224,7 +2379,7 @@
     for (var i = this.activeEnemies.length - 1; i >= 0; i--) {
       var e = this.activeEnemies[i];
       var dx = (e.x - this.x) * this.facing;
-      if (dx >= -600 && dx <= reach && Math.abs(e.y - this.y) < 2000) {
+      if (dx >= -600 && dx <= reach && Math.abs((e.y + 800) - (this.y + 1200)) < 2200) {
         var dmg = computeDamage(atk, e.def, multNum, multDen, 0);
         e.hp -= dmg;
         e.kbTimer = 10;
@@ -2233,9 +2388,12 @@
         this.hitstopTimer = CONSTANTS.HITSTOP_TICKS;
         if (combo.lifesteal > 0) this.hp = Math.min(this.maxHp, this.hp + combo.lifesteal);
         this.events.push('hit');
+        this.events.push('dmg:' + Math.floor(e.x / 100) + ':' + Math.floor(e.y / 100) + ':' + dmg);
         if (e.hp <= 0) {
+          var dropJ = e.jollars + combo.jollarBonus;
           this.events.push('enemy_die');
-          this.jollars = Math.min(CONSTANTS.MAX_JOLLARS, this.jollars + e.jollars + combo.jollarBonus);
+          this.events.push('jdrop:' + Math.floor(e.x / 100) + ':' + Math.floor(e.y / 100) + ':' + dropJ);
+          this.jollars = Math.min(CONSTANTS.MAX_JOLLARS, this.jollars + dropJ);
           this.activeEnemies.splice(i, 1);
         }
       }
@@ -2243,13 +2401,14 @@
     if (this.activeBoss) {
       var b = this.activeBoss;
       var bdx = (b.x - this.x) * this.facing;
-      if (bdx >= -800 && bdx <= reach + 800 && Math.abs(b.y - this.y) < 2600) {
+      if (bdx >= -800 && bdx <= reach + 800 && Math.abs((b.y - 1600) - (this.y + 1200)) < 2800) {
         var bDmg = computeDamage(atk, b.def, multNum, multDen, 0);
         b.hp -= bDmg;
         b.flashTimer = 8;
         this.hitstopTimer = CONSTANTS.HITSTOP_TICKS;
         if (combo.lifesteal > 0) this.hp = Math.min(this.maxHp, this.hp + combo.lifesteal);
         this.events.push('boss_hit');
+        this.events.push('dmg:' + Math.floor(b.x / 100) + ':' + Math.floor((b.y - 2800) / 100) + ':' + bDmg);
         if (b.hp <= 0) this._defeatBoss(b, false);
       }
     }
@@ -3994,6 +4153,211 @@
         { songsWired: base.songsWired, songsTotal: base.songsTotal, sfxWired: base.sfxWired, sfxTotal: base.sfxTotal, unwiredCount: base.unwiredSongs.length + base.unwiredSfx.length });
     })();
 
+
+    // -----------------------------------------------------------------------
+    // T29: Grounded & Collision Everywhere (10 Sampled Rooms Across All Zones)
+    // -----------------------------------------------------------------------
+    (function testT29() {
+      function checkT29(CMod) {
+        var sampled = [0, 17, 33, 51, 69, 87, 103, 119, 133, 147]; // 1 per zone (0..9)
+        var floorFeetExpected = 13 * 1600; // 20800 (top of Row 13 floor tile)
+        var playerH = CMod.CONSTANTS.PLAYER_H || 2400;
+        var expectedY = floorFeetExpected - playerH; // 18400
+        var roomsOk = 0;
+
+        for (var i = 0; i < sampled.length; i++) {
+          var g = new CMod.Game({ seed: 290 + i });
+          g._enterRoom(sampled[i], 2400, 12000); g.activeEnemies = []; // drop at col 1 (clear of platforms/enemies)
+          g.grounded = false;
+          for (var t = 0; t < 80; t++) { g.input({}); g.step(); }
+          var landedOnFloor = (g.grounded && g.y === expectedY && (g.y + playerH) === floorFeetExpected);
+          // Walk right for 20 ticks and confirm stays grounded on floor
+          var stayedGrounded = true;
+          for (var w = 0; w < 20; w++) {
+            g.input({ right: true }); g.step();
+            if (!g.grounded || g.y !== expectedY) { stayedGrounded = false; break; }
+          }
+          if (landedOnFloor && stayedGrounded) roomsOk++;
+        }
+
+        // Ceiling bonk check
+        var gc = new CMod.Game({ seed: 299 });
+        gc._enterRoom(0, 6400, 2000);
+        gc.vy = -500; gc.grounded = false;
+        for (var ct = 0; ct < 5; ct++) { gc.input({}); gc.step(); }
+        var ceilingOk = (gc.y >= 1600);
+
+        // Wall block check at dash speed (Room 12 has no right exit or Room 0 blocked wall at top)
+        var gw = new CMod.Game({ seed: 298 });
+        gw._enterRoom(1, 22400, 4000); // high against solid right wall col 15
+        gw.vx = 340; gw.vy = 0; gw.grounded = false;
+        for (var wt = 0; wt < 15; wt++) { gw.input({ right: true }); gw.step(); }
+        var wallOk = (gw.x <= 24000);
+
+        // Hazard damage check (Room 19: 19 % 5 === 4, has hazard tile at col 7 row 12)
+        var gh = new CMod.Game({ seed: 297 });
+        gh._enterRoom(14, 12000, 18400);
+        var hpBefore = gh.hp;
+        gh.input({}); gh.step();
+        var hazardOk = (gh.hp < hpBefore);
+
+        return { ok: roomsOk === sampled.length && ceilingOk && wallOk && hazardOk, roomsOk: roomsOk, total: sampled.length, ceilingOk: ceilingOk, wallOk: wallOk, hazardOk: hazardOk };
+      }
+
+      var base = checkT29(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('var PL_H = 2400;', 'var PL_H = 4000;'); // off by 1 full tile (1600)
+      }, loadCoreFn);
+      var mut = checkT29(MutCore);
+      record('T29', 'Grounded & Collision', base.ok, 'Collision off by 1 tile (PL_H=4000)', !mut.ok,
+        'grounded=' + base.roomsOk + '/' + base.total + ' zones, ceiling=' + base.ceilingOk + ', wall=' + base.wallOk + ', hazard=' + base.hazardOk,
+        { roomsOk: base.roomsOk, total: base.total, ceilingOk: base.ceilingOk, wallOk: base.wallOk, hazardOk: base.hazardOk });
+    })();
+
+    // -----------------------------------------------------------------------
+    // T30: Platform Traversal (Jump Onto, Stand, Walk Off, Land Below)
+    // -----------------------------------------------------------------------
+    (function testT30() {
+      function checkT30(CMod) {
+        // Test all 4 non-boss platform patterns (rooms 0, 1, 2, 3) + boss arena (room 48)
+        var cases = [
+          { room: 0, startX: 8000, platRow: 10, walkDir: 'right' }, // pat 0: row 10 cols 4..6 (x=6400..11200)
+          { room: 1, startX: 6400, platRow: 10, walkDir: 'right' }, // pat 1: row 10 cols 3..5 (x=4800..9600)
+          { room: 2, startX: 4800, platRow: 10, walkDir: 'right' }, // pat 2: row 10 cols 2..3 (x=3200..6400)
+          { room: 3, startX: 11200, platRow: 10, walkDir: 'right' }, // pat 3: row 10 cols 6..9 (x=9600..16000)
+          { room: 48, startX: 5600, platRow: 10, walkDir: 'right' }  // boss: row 10 cols 3..4 (x=4800..8000)
+        ];
+        var passed = 0;
+        for (var i = 0; i < cases.length; i++) {
+          var c = cases[i];
+          var g = new CMod.Game({ seed: 300 + i });
+          g._enterRoom(c.room, c.startX, 18400);
+          g.activeEnemies = []; g.activeBoss = null; // isolate platform physics
+          var targetY = c.platRow * 1600 - 2400; // 13600 for row 10
+
+          // 1. Jump straight up through one-way platform from below and land on top
+          var landedOnPlat = false;
+          for (var t = 0; t < 45; t++) {
+            g.input({ jump: (t < 18) });
+            g.step();
+            if (g.grounded && g.y === targetY) { landedOnPlat = true; break; }
+          }
+          if (!landedOnPlat) continue;
+
+          // 2. Stand stably on platform for 10 ticks
+          var stoodStable = true;
+          for (var s = 0; s < 10; s++) {
+            g.input({}); g.step();
+            if (!g.grounded || g.y !== targetY) { stoodStable = false; break; }
+          }
+          if (!stoodStable) continue;
+
+          // 3. Walk off edge and land back on floor (18400)
+          var walkedOffAndLanded = false;
+          for (var w = 0; w < 90; w++) {
+            g.input({ right: (g.y === targetY) });
+            g.step();
+            if (g.grounded && g.y === 18400) { walkedOffAndLanded = true; break; }
+          }
+          if (walkedOffAndLanded) passed++;
+        }
+        return { ok: passed === cases.length, passed: passed, total: cases.length };
+      }
+
+      var base = checkT30(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('else if (ft === 2 && !inp.down', 'else if (ft === 99 && !inp.down');
+      }, loadCoreFn);
+      var mut = checkT30(MutCore);
+      record('T30', 'Platform Traversal', base.ok, 'One-way platform collision removed', !mut.ok,
+        'patterns=' + base.passed + '/' + base.total + ' (jump-through, land, stand, walk-off)',
+        { passed: base.passed, total: base.total });
+    })();
+
+    // -----------------------------------------------------------------------
+    // T31: Enemies Alive Across All 10 Zones + Combat Loop (Move, Hit, Kill, Hurt/Respawn)
+    // -----------------------------------------------------------------------
+    (function testT31() {
+      function checkT31(CMod) {
+        var zonesWithAliveEnemies = 0;
+        var unexcusedEmpty = 0;
+        var rooms = CMod.MAP.rooms;
+        for (var r = 0; r < rooms.length; r++) {
+          if (rooms[r].enemies.length === 0 && !rooms[r].safeReason) unexcusedEmpty++;
+        }
+
+        // Sample 1 non-safe room per zone (0..9), verify spawn, movement over 600 ticks, and damage
+        for (var z = 0; z < 10; z++) {
+          var sampleRoom = null;
+          for (var ri = 0; ri < rooms.length; ri++) {
+            if (rooms[ri].zone === z && !rooms[ri].safeReason) { sampleRoom = rooms[ri]; break; }
+          }
+          if (!sampleRoom) continue;
+          var g = new CMod.Game({ seed: 310 + z });
+          g._enterRoom(sampleRoom.id, 3200, 18400);
+          if (g.activeEnemies.length === 0) continue;
+
+          var e0 = g.activeEnemies[0];
+          var startX = e0.x;
+          var moved = false;
+          // Move enemy over 600 ticks (keep player safe via iframes)
+          for (var t = 0; t < 600; t++) {
+            g.iframes = 10;
+            g.input({});
+            g.step();
+            if (g.activeEnemies[0] && g.activeEnemies[0].x !== startX) moved = true;
+          }
+          if (!moved) continue;
+
+          // Position Giuseppe next to enemy and strike with cane until damaged/killed
+          var target = g.activeEnemies[0];
+          var hpStart = target.hp;
+          var jStart = g.jollars;
+          var damaged = false, killed = false;
+          for (var a = 0; a < 120; a++) {
+            if (g.activeEnemies.length === 0) { killed = true; break; }
+            var cur = g.activeEnemies[0];
+            g.x = Math.max(2400, cur.x - 1600);
+            g.y = (cur.ai === 'float') ? (cur.y - 600) : 18400;
+            g.facing = 1;
+            g.iframes = 10;
+            g.input({ attack: (a % 2 === 0) });
+            g.step();
+            if (g.activeEnemies.length === 0) { killed = true; damaged = true; break; }
+            if (g.activeEnemies[0].hp < hpStart) damaged = true;
+          }
+          if (damaged && killed && g.jollars > jStart) zonesWithAliveEnemies++;
+        }
+
+        // Verify player hurt -> death -> respawn at save room with deaths +1 (M9)
+        var gd = new CMod.Game({ seed: 319 });
+        gd._enterRoom(1, 6400, 18400);
+        var deathsBefore = gd.deaths;
+        while (gd.deaths === deathsBefore && gd.tick < 50) {
+          gd.iframes = 0;
+          gd.applyDamageToPlayer(999);
+          gd.tick++;
+        }
+        var respawnOk = (gd.deaths === deathsBefore + 1 && gd.room === gd.lastSaveRoom && gd.hp === gd.maxHp);
+
+        return {
+          ok: zonesWithAliveEnemies === 10 && unexcusedEmpty === 0 && respawnOk,
+          zonesAlive: zonesWithAliveEnemies,
+          unexcusedEmpty: unexcusedEmpty,
+          respawnOk: respawnOk
+        };
+      }
+
+      var base = checkT31(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('rm.enemies.push({', 'if (false) rm.enemies.push({');
+      }, loadCoreFn);
+      var mut = checkT31(MutCore);
+      record('T31', 'Enemies Alive & Combat Loop', base.ok, 'Enemy spawn table emptied', !mut.ok,
+        'zonesAlive=' + base.zonesAlive + '/10, unexcusedEmpty=' + base.unexcusedEmpty + ', respawnOk=' + base.respawnOk,
+        { zonesAlive: base.zonesAlive, unexcusedEmpty: base.unexcusedEmpty, respawnOk: base.respawnOk });
+    })();
+
     return results;
   }
 
@@ -4610,6 +4974,65 @@
   // =========================================================================
   var canvas = document.getElementById('gat-canvas');
   var ctx = canvas.getContext('2d');
+  // =========================================================================
+  // CRISP 4x5 PIXEL BITMAP FONT (Zero subpixel antialiasing / zero garbling)
+  // =========================================================================
+  var PX_FONT = {
+    'A':['0110','1001','1111','1001','1001'], 'B':['1110','1001','1110','1001','1110'],
+    'C':['0111','1000','1000','1000','0111'], 'D':['1110','1001','1001','1001','1110'],
+    'E':['1111','1000','1110','1000','1111'], 'F':['1111','1000','1110','1000','1000'],
+    'G':['0111','1000','1011','1001','0111'], 'H':['1001','1001','1111','1001','1001'],
+    'I':['1110','0100','0100','0100','1110'], 'J':['0011','0001','0001','1001','0110'],
+    'K':['1001','1010','1100','1010','1001'], 'L':['1000','1000','1000','1000','1111'],
+    'M':['1001','1111','1111','1001','1001'], 'N':['1001','1101','1111','1011','1001'],
+    'O':['0110','1001','1001','1001','0110'], 'P':['1110','1001','1110','1000','1000'],
+    'Q':['0110','1001','1001','1011','0111'], 'R':['1110','1001','1110','1010','1001'],
+    'S':['0111','1000','0110','0001','1110'], 'T':['1111','0100','0100','0100','0100'],
+    'U':['1001','1001','1001','1001','0110'], 'V':['1001','1001','1001','0110','0110'],
+    'W':['1001','1001','1111','1111','1001'], 'X':['1001','0110','0110','1001','1001'],
+    'Y':['1001','1001','0110','0100','0100'], 'Z':['1111','0010','0100','1000','1111'],
+    '0':['0110','1011','1101','1001','0110'], '1':['0100','1100','0100','0100','1110'],
+    '2':['1110','0001','0110','1000','1111'], '3':['1110','0001','0110','0001','1110'],
+    '4':['1001','1001','1111','0001','0001'], '5':['1111','1000','1110','0001','1110'],
+    '6':['0111','1000','1110','1001','0110'], '7':['1111','0001','0010','0100','0100'],
+    '8':['0110','1001','0110','1001','0110'], '9':['0110','1001','0111','0001','1110'],
+    ':':['0000','0100','0000','0100','0000'], '.':['0000','0000','0000','0000','0100'],
+    ',':['0000','0000','0000','0100','1000'], '-':['0000','0000','1110','0000','0000'],
+    '+':['0000','0100','1110','0100','0000'], '!':['0100','0100','0100','0000','0100'],
+    '?':['1110','0001','0110','0000','0100'], '/':['0001','0010','0100','1000','0000'],
+    '%':['1001','0010','0100','1001','0000'], '(' :['0010','0100','0100','0100','0010'],
+    ')':['0100','0010','0010','0010','0100'], "'":['0100','0100','0000','0000','0000'],
+    '#':['0101','1111','0101','1111','0101'], '&':['0110','1001','0110','1010','0101'], ' ':['0000','0000','0000','0000','0000']
+  };
+  function drawPixelText(text, x, y, color, shadowColor) {
+    var s = String(text || '').toUpperCase();
+    var ix = Math.floor(x), iy = Math.floor(y);
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      if (ch === '\u2014' || ch === '\u2013') ch = '-';
+      var g = PX_FONT[ch] || PX_FONT[' '];
+      if (shadowColor) {
+        ctx.fillStyle = shadowColor;
+        for (var r = 0; r < 5; r++) {
+          for (var c = 0; c < 4; c++) {
+            if (g[r][c] === '1') ctx.fillRect(ix + c + 1, iy + r + 1, 1, 1);
+          }
+        }
+      }
+      ctx.fillStyle = color;
+      for (var r2 = 0; r2 < 5; r2++) {
+        for (var c2 = 0; c2 < 4; c2++) {
+          if (g[r2][c2] === '1') ctx.fillRect(ix + c2, iy + r2, 1, 1);
+        }
+      }
+      ix += 5;
+      if (ix > 252) break;
+    }
+  }
+  var floatingTexts = []; // { x, y, text, col, ttl }
+  var hudBarEl = document.getElementById('gat-hud-bar');
+  var lastHudBarText = '';
+
   ctx.imageSmoothingEnabled = false;
 
   canvas.addEventListener('click', function () {
@@ -4721,14 +5144,11 @@
       ctx.drawImage(zTiles['decoration1'], 16, 192);
       ctx.drawImage(zTiles['decoration2'], 224, 192);
     }
-    if (rm.id % 5 === 4 || rm.bossId) {
-      ctx.drawImage(zTiles['hazard'], 48, 208);
-      ctx.drawImage(zTiles['hazard'], 192, 208);
-    }
+    // Real colliding hazard tiles are rendered from getRoomTiles(game.room) code 4 above.
 
-    // M6 & M9: Readable Door / Gate Tiles on Left & Right Exits
+    // M6 & M9: Readable Door / Gate Tiles on Left, Right, and Background Archways (exits[2], exits[3])
     var leftEx = rm.exits[0];
-    var rightEx = rm.exits[1] || rm.exits[0];
+    var rightEx = rm.exits[1];
     if (leftEx) {
       var lt = game.canTraverse(leftEx.req) ? zTiles['door'] : zTiles['gate'];
       ctx.drawImage(lt, 0, 176);
@@ -4738,6 +5158,18 @@
       var rt = game.canTraverse(rightEx.req) ? zTiles['door'] : zTiles['gate'];
       ctx.drawImage(rt, 240, 176);
       ctx.drawImage(rt, 240, 192);
+    }
+    var archXs = [168, 72, 120];
+    for (var axIdx = 2; axIdx < rm.exits.length; axIdx++) {
+      var axPx = archXs[axIdx - 2] || 120;
+      var aEx = rm.exits[axIdx];
+      var canGo = game.canTraverse(aEx.req);
+      var atile = canGo ? zTiles['door'] : zTiles['gate'];
+      ctx.drawImage(atile, axPx, 176);
+      ctx.drawImage(atile, axPx, 192);
+      if (Math.abs(Math.floor(game.x / 100) - (axPx + 8)) <= 20) {
+        drawPixelText(canGo ? 'UP' : 'LOCK', axPx + (canGo ? 3 : -2), 168, canGo ? '#fbf236' : '#f85149', '#141013');
+      }
     }
 
     // M6 & M9: In-World Card Table Tile if an opponent sits in this room
@@ -4792,7 +5224,7 @@
     for (var i = 0; i < game.activeEnemies.length; i++) {
       var e = game.activeEnemies[i];
       var ex = Math.floor(e.x / 100) - 8;
-      var ey = Math.floor(e.y / 100) - 8;
+      var ey = Math.floor(e.y / 100);
       var distPx = Math.abs(e.x - game.x);
       var eState = 'idle';
       if (e.flashTimer > 0) eState = 'hurt';
@@ -4814,7 +5246,7 @@
       if (dEntry) {
         var dIdx = Math.min(dEntry.r.length - 1, Math.floor(fx.age / AT.enemy.death));
         var dCv = fx.flip ? dEntry.l[dIdx] : dEntry.r[dIdx];
-        ctx.drawImage(dCv, Math.floor(fx.x / 100) - 8, Math.floor(fx.y / 100) - 8);
+        ctx.drawImage(dCv, Math.floor(fx.x / 100) - 8, Math.floor(fx.y / 100));
       }
       fx.age++;
       if (fx.age >= AT.enemy.death * 3) enemyDeathFx.splice(df, 1);
@@ -4832,7 +5264,7 @@
       var bSpr = getSpriteFrame(bPrefix + '.' + bState, game.tick, AT.boss[bState], bFlip);
       if (bSpr) {
         var bx = Math.floor(b.x / 100) - Math.floor(bSpr.width / 2);
-        var by = Math.floor(b.y / 100) - bSpr.height + 16;
+        var by = Math.floor(b.y / 100) - bSpr.height + 3;
         var bBob = reducedMotion ? 0 : Math.floor(C.SIN_LUT[(game.tick * 4) & 255] / 400);
         if (b.telegraphTimer > 0 && (game.tick % 4 < 2) && !reducedMotion) {
           ctx.strokeStyle = '#fbf236';
@@ -4844,9 +5276,7 @@
       // Boss Name & HP Bar
       ctx.fillStyle = 'rgba(10,12,18,0.88)';
       ctx.fillRect(24, 198, 208, 18);
-      ctx.fillStyle = '#f2e6d8';
-      ctx.font = '6px monospace';
-      ctx.fillText(b.name, 28, 205);
+      drawPixelText(b.name.slice(0, 38), 28, 200, '#f2e6d8', '#141013');
       ctx.fillStyle = '#141013';
       ctx.fillRect(28, 207, 200, 6);
       ctx.fillStyle = (b.hp * 100 < b.maxHp * 15) ? '#fbf236' : '#ff4d6d';
@@ -4860,7 +5290,7 @@
       if (bdEntry) {
         var bdIdx = Math.min(bdEntry.r.length - 1, Math.floor(bossDeathFx.age / AT.boss.defeat));
         var bdCv = bossDeathFx.flip ? bdEntry.l[bdIdx] : bdEntry.r[bdIdx];
-        ctx.drawImage(bdCv, Math.floor(bossDeathFx.x / 100) - Math.floor(bdCv.width / 2), Math.floor(bossDeathFx.y / 100) - bdCv.height + 16);
+        ctx.drawImage(bdCv, Math.floor(bossDeathFx.x / 100) - Math.floor(bdCv.width / 2), Math.floor(bossDeathFx.y / 100) - bdCv.height + 3);
       }
       bossDeathFx.age++;
       if (bossDeathFx.age >= AT.boss.defeat * 4) bossDeathFx = null;
@@ -4875,7 +5305,7 @@
 
     // M5, M7, M8: Animated Giuseppe Neko (16x24, all 8 gameplay states + facing flip)
     var gxPos = Math.floor(game.x / 100) - 8;
-    var gyPos = Math.floor(game.y / 100) - 16;
+    var gyPos = Math.floor(game.y / 100) + 1;
     var gState = 'idle';
     if (deathAnimTimer > 0 || game.hp <= 0) gState = 'death';
     else if (dinnerBannerTimer > 0) gState = 'summon';
@@ -4922,6 +5352,15 @@
       if (pc.ttl <= 0) particles.splice(pt, 1);
     }
 
+    // M9: Floating Damage Numbers & Jollar Popups
+    for (var ft = floatingTexts.length - 1; ft >= 0; ft--) {
+      var fobj = floatingTexts[ft];
+      fobj.y -= 0.45;
+      fobj.ttl--;
+      drawPixelText(fobj.text, fobj.x, fobj.y, fobj.col, '#141013');
+      if (fobj.ttl <= 0) floatingTexts.splice(ft, 1);
+    }
+
     // M5: Top SNES HUD with ui.hp_bar_frame, ui.mp_bar_frame, animated ui.jollar, ui.death_skull
     ctx.fillStyle = 'rgba(10, 12, 18, 0.90)';
     ctx.fillRect(0, 0, C.LOGICAL_W, 24);
@@ -4945,20 +5384,26 @@
     // Animated Jollar coin + count
     var jCoin = getSpriteFrame('ui.jollar', game.tick, AT.jollar, false);
     if (jCoin) ctx.drawImage(jCoin, 68, 3);
-    ctx.fillStyle = '#f2e6d8';
-    ctx.font = '7px monospace';
-    ctx.fillText(String(snap.jollars), 78, 10);
+    drawPixelText(String(snap.jollars), 78, 4, '#f2e6d8', '#141013');
 
     // Death Skull + count
     var skull = getSpriteFrame('ui.death_skull', 0, 1, false);
     if (skull) ctx.drawImage(skull, 66, 12);
-    ctx.fillText(String(snap.deaths) + ' ' + snap.completionPct + '%', 79, 21);
+    drawPixelText(String(snap.deaths) + ' ' + snap.completionPct + '%', 78, 15, '#f2e6d8', '#141013');
 
-    // Zone & Room label
-    ctx.fillStyle = pal.accent;
-    ctx.fillText(rm.name.slice(0, 19), 122, 10);
-    ctx.fillStyle = '#9badb7';
-    ctx.fillText(zn.name.slice(0, 19), 122, 20);
+    // Zone & Room label (max 26 chars at 5px pitch = 130px, fits cleanly inside x=122..252!)
+    drawPixelText(rm.name.slice(0, 26), 122, 4, pal.accent, '#141013');
+    drawPixelText(zn.name.slice(0, 26), 122, 15, '#9badb7', '#141013');
+
+    // Sync crisp native-font HTML HUD bar for full unclipped laptop legibility (M7)
+    if (hudBarEl) {
+      var hudStr = rm.name + '  [' + zn.name + ']  |  HP ' + snap.hp + '/' + snap.maxHp +
+        '  MP ' + snap.mp + '/' + snap.maxMp + '  J:' + snap.jollars + '  Deaths:' + snap.deaths + '  ' + snap.completionPct + '%';
+      if (hudStr !== lastHudBarText) {
+        lastHudBarText = hudStr;
+        hudBarEl.textContent = hudStr;
+      }
+    }
   }
 
   // M5, M7, M12: Secret Ending with 4-hero *.highfive asset sprites frozen at clapTick (frame 2) + clap_sting
@@ -5020,15 +5465,13 @@
         var scrollY = 224 - Math.floor((endingTimer - clapTick) * 0.4);
         for (var i = 0; i < creditLines.length; i++) {
           var cy = scrollY + i * 16;
-          if (cy > 34 && cy < 220) ctx.fillText(creditLines[i], 14, cy);
+          if (cy > 34 && cy < 214) drawPixelText(creditLines[i].slice(0, 46), 10, cy, '#f2e6d8', '#141013');
         }
       }
     } else {
       ctx.fillStyle = 'rgba(13,16,23,0.82)';
       ctx.fillRect(0, 0, C.LOGICAL_W, C.LOGICAL_H);
-      ctx.fillStyle = '#fbf236';
-      ctx.font = '9px monospace';
-      ctx.fillText(kind === 'best' ? 'BEST ENDING: DINNER PARTY VICTORY' : 'STANDARD ENDING: TRUTY VI FALLS', 14, 48);
+      drawPixelText(kind === 'best' ? 'BEST ENDING: DINNER PARTY VICTORY' : 'STANDARD ENDING: TRUTY VI FALLS', 14, 44, '#fbf236', '#141013');
       var gR = getSpriteFrame('giuseppe.idle', endingTimer, AT.giuseppe.idle, false);
       var jR = getSpriteFrame('jimmy.rescued', endingTimer, AT.friend.rescued, false);
       var bR = getSpriteFrame('bri.rescued', endingTimer, AT.friend.rescued, true);
@@ -5037,10 +5480,8 @@
       if (jR) ctx.drawImage(jR, 102, 132);
       if (bR) ctx.drawImage(bR, 134, 130);
       if (sR) ctx.drawImage(sR, 160, 130);
-      ctx.fillStyle = '#f2e6d8';
-      ctx.font = '7px monospace';
-      ctx.fillText('Giuseppe, Jimmy, Bri, and Sal walk out of Truty Vi.', 16, 86);
-      ctx.fillText('Deaths: ' + game.deaths + '   Completion: ' + game.snapshot().completionPct + '%', 16, 104);
+      drawPixelText('GIUSEPPE, JIMMY, BRI, SAL EXIT TRUTY VI.', 16, 82, '#f2e6d8', '#141013');
+      drawPixelText('DEATHS: ' + game.deaths + '  COMPLETION: ' + game.snapshot().completionPct + '%', 16, 98, '#d9a066', '#141013');
     }
   }
 
@@ -5380,6 +5821,16 @@
         }
         for (var e = 0; e < game.events.length; e++) {
           var ev = game.events[e];
+          if (ev.indexOf('dmg:') === 0) {
+            var dp = ev.split(':');
+            floatingTexts.push({ x: parseInt(dp[1], 10) - 4, y: parseInt(dp[2], 10) - 6, text: '-' + dp[3], col: '#fbf236', ttl: 28 });
+            continue;
+          }
+          if (ev.indexOf('jdrop:') === 0) {
+            var jp = ev.split(':');
+            floatingTexts.push({ x: parseInt(jp[1], 10) - 6, y: parseInt(jp[2], 10) - 14, text: '+' + jp[3] + 'J', col: '#3fb950', ttl: 34 });
+            continue;
+          }
           if (ev === 'jump' && !prevGrounded) AudioEngine.playSfx('double_jump');
           else AudioEngine.playSfx(ev);
           if (ev === 'hit' || ev === 'boss_hit') spawnParticles(game.x / 100 + game.facing * 18, game.y / 100, '#fbf236', 6);
