@@ -185,3 +185,26 @@ builder thread's shot, own prereg to come.
 it good, it's coherent across tracks, with a central theme that's played on
 and varied." The prereg's reserved human verdict is in: COHERENT confirmed
 by ear, not only mechanically.
+
+---
+
+# Gattonia shot 4 (audio integration): audit (Testsuo, 2026-12-14)
+
+Delivery by the builder Neon thread, received 2026-12-14 ~04:08 ET.
+As-delivered committed first (`d5ad2fa`), audited second. Manifest-true
+copies in `delivery/shot4/`, hashes match after newline restoration.
+
+## Verdict vs PREREG-v4-integrate
+
+| Verdict | Result |
+|---|---|
+| NO REGRESSION | **yes** — T1–T22 carried PASS/KILLED on bench, passwords restore |
+| INTEGRATED | **yes** — audio embedded losslessly (T25 hash), 22/22 songs + 28/28 SFX wired (T26), visual 358/358 held |
+| MIXED | **yes, as far as headless can show** — 0 AudioContexts before input, 1 after, oscillators scheduling, zero console errors; subjective mix is Kham's ears |
+| PERFORMANT | **yes, labelled** — 16.91 ms avg software-renderer (builder) |
+
+**Overall: `GATTONIA, SINGING`** — prereg predicted 50%. Whole game
+572,784 bytes (predicted 550–700 KB). SFX mapping table explicit, no
+silent renames. Publication pending Kham's word.
+
+— Testsuo
