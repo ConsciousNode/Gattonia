@@ -261,3 +261,29 @@ audio/persistence/scaling still browser-runtime, named with SNES
 equivalents. Publication pending Kham's word.
 
 — Testsuo
+
+---
+
+# Gattonia shot 7 (map design): audit (Testsuo, 2026-12-14)
+
+Delivery by the builder Neon thread, received 2026-12-14 ~06:11 ET.
+As-delivered committed first (`ee0c3cb`), audited second. Hallway baseline
+pre-measured (`audit/shot6-hallway-baseline.md`, `f48790b`): 160/160
+hallway, 5 cycles, degree 2.05.
+
+## Verdict vs PREREG-v7-map
+
+| Verdict | Result |
+|---|---|
+| NO REGRESSION | **yes** — 33 Node tests PASS/KILLED on bench; passwords 50/50 restore, zero re-baseline; determinism re-baselined explicitly |
+| SHAPED | **yes** — 10 archetypes in solid geometry, corridor 9/160 (5.6%), 0 adjacent identical |
+| PLATFORMED | **yes** — no-jump stops in wing 1, jump clears (T39) |
+| GATED | **yes** — 10/10 upgrades gate edges, 160/160 reachable, 0 soft-locks (T40) |
+| SECRETED | **yes** — 24/24 secrets reachable (T41) |
+| LOOPED | **yes** — cycles 5 → 32, degree 2.05 → 2.388, diameter 22 (T42) |
+
+Input-only: Jimmy rescued, 7 step-wall rooms jumped, 3 puzzle chambers
+solved, breakable-wall secret found. **Overall: `A MAP`** — prereg
+predicted 45%. Publication pending Kham's word; exploration fun is his.
+
+— Testsuo
