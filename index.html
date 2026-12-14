@@ -90,6 +90,8 @@
     WALL_SLIDE_FALL: 90,
     COYOTE_TICKS: 6,
     JUMP_BUFFER_TICKS: 6,
+    LAND_RECOVERY_TICKS: 4,
+    ENEMY_TELEGRAPH_TICKS: 16,
     JUMP_CUT_NUM: 1,
     JUMP_CUT_DEN: 2,
     GROUND_ACCEL: 55,
@@ -1349,6 +1351,29 @@
   // =========================================================================
   // MAP OBJECT (M5, M6)
   // =========================================================================
+  // =========================================================================
+  // SHOT 9: WITHIN-ZONE BACKDROP VARIETY (M7, T52) & SILENT-TEACHING GYMS (M6)
+  // =========================================================================
+  for (var bvi = 0; bvi < ROOMS.length; bvi++) {
+    ROOMS[bvi].backdropVariant = (bvi * 7 + ROOMS[bvi].zone) % 3;
+  }
+  // Ensure no two adjacent rooms in the same zone share the same backdropVariant
+  for (var bpass = 0; bpass < 2; bpass++) {
+    for (var bri = 0; bri < ROOMS.length; bri++) {
+      var brm = ROOMS[bri];
+      for (var bei = 0; bei < brm.exits.length; bei++) {
+        var bnb = ROOMS[brm.exits[bei].to];
+        if (bnb && bnb.id > brm.id && bnb.zone === brm.zone && bnb.backdropVariant === brm.backdropVariant) {
+          bnb.backdropVariant = (bnb.backdropVariant + 1) % 3;
+        }
+      }
+    }
+  }
+  var GYM_ROOMS = {
+    18: { ability: 'dash',        roomId: 18, zone: 1, signifier: 'dash_gap_chevrons' },
+    26: { ability: 'double_jump', roomId: 26, zone: 1, signifier: 'double_jump_alcoves' },
+    49: { ability: 'glide',       roomId: 49, zone: 2, signifier: 'glide_updraft_canyon' }
+  };
   var MAP = {
     zones: ZONES,
     rooms: ROOMS,
@@ -1360,6 +1385,7 @@
     puzzleConfig: PUZZLE_CONFIG,
     archetypes: ARCHETYPES,
     setPieces: SET_PIECES,
+    gymRooms: GYM_ROOMS,
     milestoneRooms: MILESTONE_ROOMS
   };
 
@@ -2025,6 +2051,7 @@
     this.grounded = true;
     this.jumpsLeft = 1;
     this.coyoteTimer = 0;
+    this.landRecoveryTimer = 0;
     this.jumpBufferTimer = 0;
     this.hitstopTimer = 0;
     this.animState = 'idle';
@@ -2647,8 +2674,13 @@
       }
     }
 
-    // Update coyote timer
+    if (this.landRecoveryTimer > 0) this.landRecoveryTimer--;
+    // Update coyote timer & landing recovery (M4, T49)
     if (this.grounded) {
+      if (!wasGrounded) {
+        this.landRecoveryTimer = CONSTANTS.LAND_RECOVERY_TICKS;
+        this.events.push('land');
+      }
       this.coyoteTimer = CONSTANTS.COYOTE_TICKS;
       // Execute buffered jump immediately on landing tick!
       if (this.jumpBufferTimer > 0 && this.jumpsLeft > 0) {
@@ -2921,6 +2953,10 @@
       var en = this.activeEnemies[k];
       en.timer++;
       if (en.flashTimer > 0) en.flashTimer--;
+      if (en.telegraphTimer > 0) en.telegraphTimer--;
+      else if (Math.abs(en.x - this.x) < 3600 && Math.abs(en.x - this.x) > 1800 && (this.tick % 45 === 0)) {
+        en.telegraphTimer = CONSTANTS.ENEMY_TELEGRAPH_TICKS;
+      }
       if (en.kbTimer > 0) { en.kbTimer--; continue; }
       // Turn toward player when within 64px aggro range
       var distToPlayer = this.x - en.x;
@@ -2954,10 +2990,10 @@
       var bs = this.activeBoss;
       bs.timer++;
       if (bs.flashTimer > 0) bs.flashTimer--;
-      // Telegraphed lunge cycle every 120 ticks (M14)
+      // Telegraphed lunge cycle every 120 ticks (M5, T50): boss pauses during charge telegraph so player can read & dodge!
       var phaseTick = bs.timer % 120;
       if (phaseTick >= (96 - CONSTANTS.BOSS_TELEGRAPH_TICKS) && phaseTick < 96) {
-        bs.telegraphTimer = 96 - phaseTick; // visibly charging before lunge
+        bs.telegraphTimer = 96 - phaseTick; // visibly charging before lunge (holds position)
       } else if (phaseTick >= 96) {
         bs.telegraphTimer = 0;
         bs.x += bs.vx * 2; // telegraphed fast lunge
@@ -2970,7 +3006,7 @@
         bs.vx = -bs.vx;
       }
       bs.y = 20800; // Boss feet grounded on Row 13 floor (208 px)
-      if (Math.abs(this.x - bs.x) < 1800 && Math.abs((this.y + 1200) - (bs.y - 1600)) < 2200) {
+      if (Math.abs(this.x - bs.x) < 1500 && Math.abs((this.y + 1200) - (bs.y - 1400)) < 1700) {
         this.applyDamageToPlayer(bs.atk);
       }
     }
@@ -5020,10 +5056,10 @@
         var m = hSrc.match(/var\s+BUILD_STAMP\s*=\s*'([^']*)'/);
         var stamp = m ? m[1] : '';
         var rendered = hSrc.indexOf("'BUILD: ' + BUILD_STAMP") >= 0;
-        return { ok: stamp.length >= 4 && stamp.indexOf('SHOT 8') >= 0 && rendered, stamp: stamp };
+        return { ok: stamp.length >= 4 && stamp.indexOf('SHOT 9') >= 0 && rendered, stamp: stamp };
       }
       var base = checkT37(htmlSource);
-      var mutHtml = htmlSource ? htmlSource.replace("var BUILD_STAMP = 'SHOT 8';", "var BUILD_STAMP = '';") : '';
+      var mutHtml = htmlSource ? htmlSource.replace("var BUILD_STAMP = 'SHOT 9';", "var BUILD_STAMP = '';") : '';
       var mut = checkT37(mutHtml);
       record('T37', 'Build Stamp Visible', base.ok, 'Build stamp removed', !mut.ok,
         'stamp="' + base.stamp + '" drawn on title screen',
@@ -5513,6 +5549,277 @@
       var mut = checkT47(MutCore, htmlSource);
       record('T47', 'Distinct Zone Signatures (10/10)', base.ok, 'Zone 2 cloned from Zone 1', !mut.ok,
         'distinctSigs=' + base.distinctSigs + '/10, propSets=' + base.distinctPropSets + '/10, archMotifs=' + base.archMotifs + '/10',
+        base);
+    })();
+
+
+    // -----------------------------------------------------------------------
+    // T48: No Clipped Text — Longest Room/Zone/Card/Intro Strings Fit Whole (M3, B1, B2)
+    // -----------------------------------------------------------------------
+    (function testT48() {
+      function stripTests48(hs) {
+        if (!hs) return '';
+        var a = hs.indexOf('id="gat-tests-inline"');
+        if (a < 0) return hs;
+        var b = hs.indexOf('</scr' + 'ipt>', a);
+        return hs.slice(0, a) + (b >= 0 ? hs.slice(b + 9) : '');
+      }
+      function checkT48(CMod, hSrc) {
+        var appHtml = stripTests48(hSrc);
+        var hasMicroFont = !appHtml || (appHtml.indexOf('PX_FONT_MICRO') >= 0 && appHtml.indexOf('drawPixelTextFit(') >= 0);
+        var noCardSlice14 = !appHtml || (appHtml.indexOf("hc.name.sli" + "ce(0, 14)") < 0);
+        var pitch = hasMicroFont ? 4 : 6;
+        var maxRmPx = 0, maxZnPx = 0, maxCdPx = 0, clippedCount = 0;
+        for (var r = 0; r < CMod.MAP.rooms.length; r++) {
+          var w = CMod.MAP.rooms[r].name.length * pitch;
+          if (w > maxRmPx) maxRmPx = w;
+          if (w > 130) clippedCount++;
+        }
+        for (var z = 0; z < CMod.MAP.zones.length; z++) {
+          var zw = CMod.MAP.zones[z].name.length * pitch;
+          if (zw > maxZnPx) maxZnPx = zw;
+          if (zw > 130) clippedCount++;
+        }
+        for (var c = 0; c < CMod.DATA.cards.length; c++) {
+          var cw = (CMod.DATA.cards[c].name.length + 1) * pitch;
+          if (cw > maxCdPx) maxCdPx = cw;
+          if (cw > 106) clippedCount++;
+        }
+        var maxIntroLines = 0;
+        var maxCharsPerLine = Math.floor(224 / pitch);
+        for (var o = 0; o < CMod.DATA.cardOpponents.length; o++) {
+          var intro = (CMod.DATA.cardOpponents[o].tableTalk && CMod.DATA.cardOpponents[o].tableTalk.intro) || '';
+          var words = intro.split(/\s+/);
+          var lines = 1, cur = 0;
+          for (var wi = 0; wi < words.length; wi++) {
+            var wl = words[wi].length;
+            if (cur === 0) cur = wl;
+            else if (cur + 1 + wl <= maxCharsPerLine) cur += 1 + wl;
+            else { lines++; cur = wl; }
+          }
+          if (lines > maxIntroLines) maxIntroLines = lines;
+          if (lines > 3) clippedCount++;
+        }
+        var ok = hasMicroFont && noCardSlice14 && clippedCount === 0;
+        return { ok: ok, hasMicroFont: hasMicroFont, noCardSlice14: noCardSlice14, clippedCount: clippedCount, maxRmPx: maxRmPx, maxZnPx: maxZnPx, maxCdPx: maxCdPx, maxIntroLines: maxIntroLines };
+      }
+      var base = checkT48(Core, htmlSource);
+      var mutHtml = htmlSource ? htmlSource.replace(/PX_FONT_MICRO/g, 'NO_MICRO_FONT').replace(/drawPixelTextFit\(/g, 'drawPixelText(') : '';
+      var mut = checkT48(Core, mutHtml);
+      record('T48', 'No Clipped Text (B1 & B2)', base.ok, 'Fixed 6px slot restored (micro font removed)', !mut.ok,
+        'clipped=' + base.clippedCount + ', maxRm=' + base.maxRmPx + 'px/130, maxZn=' + base.maxZnPx + 'px/130, maxCard=' + base.maxCdPx + 'px/106, introLines<=' + base.maxIntroLines,
+        base);
+    })();
+
+    // -----------------------------------------------------------------------
+    // T49: Movement Forgiveness Ticks Measured (M4: Coyote, Buffer, Var-Jump, Landing)
+    // -----------------------------------------------------------------------
+    (function testT49() {
+      function checkT49(CMod) {
+        var cSpec = CMod.CONSTANTS.COYOTE_TICKS;
+        var bSpec = CMod.CONSTANTS.JUMP_BUFFER_TICKS;
+        var lSpec = CMod.CONSTANTS.LAND_RECOVERY_TICKS || 0;
+
+        // 1. Measure live coyote time: stand on platform in Rm 0 (row 10, cols 4..6 -> y=13600), walk right off edge, jump 4 ticks after leaving
+        var gc = new CMod.Game({ seed: 490 });
+        gc._enterRoom(0, 10800, 13600);
+        gc.grounded = true; gc.vy = 0; gc.activeEnemies = [];
+        var offTicks = 0, coyoteWorked = false;
+        for (var t = 0; t < 40; t++) {
+          var tryJump = (!gc.grounded && offTicks === 4);
+          gc.input({ right: true, jump: tryJump });
+          gc.step();
+          if (!gc.grounded) offTicks++;
+          if (tryJump && gc.vy < 0) { coyoteWorked = true; break; }
+        }
+
+        // 2. Measure live jump buffer: airborne 5 ticks above floor, press jump early -> executes on touchdown
+        var gb = new CMod.Game({ seed: 491 });
+        gb._enterRoom(0, 6400, 17400);
+        gb.grounded = false; gb.vy = 200; gb.jumpsLeft = 0; gb.activeEnemies = [];
+        var bufWorked = false;
+        for (var tb = 0; tb < 20; tb++) {
+          gb.input({ jump: (tb === 1) });
+          gb.step();
+          if (tb >= 2 && gb.vy < 0) { bufWorked = true; break; }
+        }
+
+        // 3. Measure variable jump height: 2-tick short tap vs 18-tick full hold
+        var gs = new CMod.Game({ seed: 492 });
+        gs._enterRoom(0, 6400, 18400); gs.grounded = true; gs.activeEnemies = [];
+        var shortMinY = 18400;
+        for (var ts = 0; ts < 30; ts++) { gs.input({ jump: (ts < 2) }); gs.step(); if (gs.y < shortMinY) shortMinY = gs.y; }
+        var gf = new CMod.Game({ seed: 493 });
+        gf._enterRoom(0, 6400, 18400); gf.grounded = true; gf.activeEnemies = [];
+        var fullMinY = 18400;
+        for (var tf = 0; tf < 30; tf++) { gf.input({ jump: (tf < 18) }); gf.step(); if (gf.y < fullMinY) fullMinY = gf.y; }
+        var varJumpDiffPx = Math.round((shortMinY - fullMinY) / 100);
+
+        // 4. Measure landing recovery trigger on touchdown
+        var gl = new CMod.Game({ seed: 494 });
+        gl._enterRoom(0, 6400, 17200); gl.grounded = false; gl.vy = 250; gl.activeEnemies = [];
+        var landTriggered = false;
+        for (var tl = 0; tl < 20; tl++) {
+          gl.input({}); gl.step();
+          if (gl.landRecoveryTimer > 0) { landTriggered = true; break; }
+        }
+
+        var ok = (cSpec >= 6 && bSpec >= 6 && lSpec >= 3 && coyoteWorked && bufWorked && varJumpDiffPx >= 10 && landTriggered);
+        return { ok: ok, coyote: cSpec, buffer: bSpec, landRecovery: lSpec, coyoteWorked: coyoteWorked, bufWorked: bufWorked, varJumpDiffPx: varJumpDiffPx, landTriggered: landTriggered };
+      }
+      var base = checkT49(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('COYOTE_TICKS: 6,', 'COYOTE_TICKS: 0,').replace('JUMP_BUFFER_TICKS: 6,', 'JUMP_BUFFER_TICKS: 0,');
+      }, loadCoreFn);
+      var mut = checkT49(MutCore);
+      record('T49', 'Movement Forgiveness Ticks Measured', base.ok, 'Coyote & jump buffer zeroed', !mut.ok,
+        'coyote=' + base.coyote + 't(live:' + base.coyoteWorked + '), buf=' + base.buffer + 't(live:' + base.bufWorked + '), varJump=' + base.varJumpDiffPx + 'px, land=' + base.landRecovery + 't',
+        base);
+    })();
+
+    // -----------------------------------------------------------------------
+    // T50: Dodging-Bot Boss Fairness at 100 HP (M5: survives >=30s & wins at 100 HP)
+    // -----------------------------------------------------------------------
+    (function testT50() {
+      function runDodgingBot(CMod, attackBoss, maxTicks) {
+        var g = new CMod.Game({ seed: 500 });
+        g.upgrades = ['dash', 'double_jump'];
+        g.maxHp = 100; g.hp = 100;
+        g._enterRoom(48, 3600, 18400);
+        var survived = 0;
+        for (var t = 0; t < maxTicks; t++) {
+          if (g.deaths > 0 || g.hp <= 0) break;
+          if (!g.activeBoss) break;
+          var b = g.activeBoss;
+          var dx = b.x - g.x;
+          var absDx = Math.abs(dx);
+          var right = false, left = false, jump = false, atk = false, tool = false;
+          if (b.telegraphTimer > 0 || absDx < 2400) {
+            jump = (t % 16 < 12);
+            if (g.x < 6000) right = true;
+            else if (g.x > 19600) left = true;
+            else { right = (dx < 0); left = (dx > 0); }
+          } else if (attackBoss) {
+            if (absDx > 2700) { right = (dx > 0); left = (dx < 0); }
+            else { g.facing = dx >= 0 ? 1 : -1; atk = (t % 4 === 0); tool = (t % 12 === 0 && g.mp >= 8); }
+          } else {
+            if (absDx < 4500) { right = (dx < 0); left = (dx > 0); }
+            if (g.x < 4000) { right = true; left = false; }
+            if (g.x > 21000) { left = true; right = false; }
+          }
+          g.input({ right: right, left: left, jump: jump, attack: atk, tool: tool });
+          g.step();
+          survived = t + 1;
+        }
+        return { survived: survived, hp: g.hp, deaths: g.deaths, won: g.bossesDefeated.indexOf('count_ferretula') >= 0 };
+      }
+      function checkT50(CMod) {
+        var surv = runDodgingBot(CMod, false, 1860);
+        var fight = runDodgingBot(CMod, true, 3600);
+        var ok = (surv.survived >= 1800 && surv.deaths === 0 && fight.won && fight.deaths === 0 && fight.hp > 0);
+        return { ok: ok, survivedTicks: surv.survived, survHp: surv.hp, fightWon: fight.won, fightTicks: fight.survived, fightHp: fight.hp };
+      }
+      var base = checkT50(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('BOSS_TELEGRAPH_TICKS: 24,', 'BOSS_TELEGRAPH_TICKS: 0,')
+                .replace('if (Math.abs(this.x - bs.x) < 1500 && Math.abs((this.y + 1200) - (bs.y - 1400)) < 1700) {',
+                         'if (Math.abs(this.x - bs.x) < 9500) { this.iframes = 0;');
+      }, loadCoreFn);
+      var mut = checkT50(MutCore);
+      record('T50', 'Dodging-Bot Boss Fairness (100 HP)', base.ok, 'Boss telegraph removed & unavoidable hit', !mut.ok,
+        'survive=' + base.survivedTicks + 't(hp=' + base.survHp + '), fightWon=' + base.fightWon + ' in ' + base.fightTicks + 't (hp=' + base.fightHp + '/100)',
+        base);
+    })();
+
+    // -----------------------------------------------------------------------
+    // T51: World Dependency Graph Validator (M8: 160/160 reachable, goal reached, 0 soft-locks)
+    // -----------------------------------------------------------------------
+    (function testT51() {
+      function checkT51(CMod) {
+        var rooms = CMod.MAP.rooms;
+        var bossesById = {};
+        for (var bi = 0; bi < CMod.DATA.bosses.length; bi++) bossesById[CMod.DATA.bosses[bi].id] = CMod.DATA.bosses[bi];
+        var abilities = {};
+        var visitedEver = {};
+        var waves = 0;
+        while (true) {
+          waves++;
+          var vis = { 0: true };
+          var q = [0], head = 0, newlyGained = [];
+          while (head < q.length) {
+            var u = q[head++];
+            var rm = rooms[u];
+            if (rm.upgradeId && !abilities[rm.upgradeId]) newlyGained.push(rm.upgradeId);
+            if (rm.bossId && bossesById[rm.bossId]) {
+              var b = bossesById[rm.bossId];
+              if (b.grantsUpgrade && !abilities[b.grantsUpgrade]) newlyGained.push(b.grantsUpgrade);
+              if (b.rescues && !abilities['rescue_' + b.rescues]) newlyGained.push('rescue_' + b.rescues);
+            }
+            for (var ei = 0; ei < rm.exits.length; ei++) {
+              var ex = rm.exits[ei];
+              var req = ex.req || [];
+              var can = true;
+              for (var ri = 0; ri < req.length; ri++) if (!abilities[req[ri]]) { can = false; break; }
+              if (can && !vis[ex.to]) { vis[ex.to] = true; q.push(ex.to); }
+            }
+          }
+          var vkeys = Object.keys(vis);
+          for (var vk = 0; vk < vkeys.length; vk++) visitedEver[vkeys[vk]] = true;
+          var gained = false;
+          for (var ng = 0; ng < newlyGained.length; ng++) { if (!abilities[newlyGained[ng]]) { abilities[newlyGained[ng]] = true; gained = true; } }
+          if (!gained || waves > 20) break;
+        }
+        var reached = Object.keys(visitedEver).length;
+        var goalReached = !!visitedEver[159];
+        var ok = (reached === rooms.length && goalReached && waves >= 4);
+        return { ok: ok, reached: reached, total: rooms.length, goalReached: goalReached, waves: waves };
+      }
+      var base = checkT51(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('var MAP = {', 'for (var m51=0;m51<ROOMS.length;m51++){ for (var e51=0;e51<ROOMS[m51].exits.length;e51++){ if (ROOMS[m51].exits[e51].to===159) ROOMS[m51].exits[e51].req=["sealed_mutant_gate"]; } } var MAP = {');
+      }, loadCoreFn);
+      var mut = checkT51(MutCore);
+      record('T51', 'World Dependency Graph Validator', base.ok, 'Goal gate sealed with unobtainable key', !mut.ok,
+        'reachable=' + base.reached + '/' + base.total + ', goalReached=' + base.goalReached + ', waves=' + base.waves,
+        base);
+    })();
+
+    // -----------------------------------------------------------------------
+    // T52: Within-Zone Variety Census (M7: >=3 backdrop variants & layouts per zone)
+    // -----------------------------------------------------------------------
+    (function testT52() {
+      function checkT52(CMod, hSrc) {
+        var rooms = CMod.MAP.rooms;
+        var minVariants = 99, minArchs = 99, adjSameBoth = 0;
+        for (var z = 0; z < 10; z++) {
+          var vSet = {}, aSet = {};
+          for (var r = 0; r < rooms.length; r++) {
+            if (rooms[r].zone !== z) continue;
+            vSet[rooms[r].backdropVariant] = true;
+            aSet[rooms[r].archetype] = true;
+            for (var e = 0; e < rooms[r].exits.length; e++) {
+              var nb = rooms[rooms[r].exits[e].to];
+              if (nb && nb.id > r && nb.zone === z && nb.backdropVariant === rooms[r].backdropVariant && nb.archetype === rooms[r].archetype) {
+                adjSameBoth++;
+              }
+            }
+          }
+          var vc = Object.keys(vSet).length;
+          var ac = Object.keys(aSet).length;
+          if (vc < minVariants) minVariants = vc;
+          if (ac < minArchs) minArchs = ac;
+        }
+        var rendererBranches = !hSrc || (hSrc.indexOf('variant === 1') >= 0 && hSrc.indexOf('variant === 2') >= 0);
+        var ok = (minVariants >= 3 && minArchs >= 3 && adjSameBoth === 0 && rendererBranches);
+        return { ok: ok, minVariants: minVariants, minArchs: minArchs, adjSameBoth: adjSameBoth, rendererBranches: rendererBranches };
+      }
+      var base = checkT52(Core, htmlSource);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('var MAP = {', 'for (var m52=0;m52<ROOMS.length;m52++) ROOMS[m52].backdropVariant = 0; var MAP = {');
+      }, loadCoreFn);
+      var mut = checkT52(MutCore, htmlSource);
+      record('T52', 'Within-Zone Variety Census', base.ok, 'One backdrop stamp forced per zone', !mut.ok,
+        'minBackdropVariants=' + base.minVariants + '/zone, minArchs=' + base.minArchs + '/zone, adjSameBoth=' + base.adjSameBoth,
         base);
     })();
 
@@ -6131,7 +6438,7 @@
   // =========================================================================
   // SHOT 6: SNES ENVELOPE RENDERER (256x224) + IN-CANVAS MENUS + 5x7 FONT
   // =========================================================================
-  var BUILD_STAMP = 'SHOT 8';
+  var BUILD_STAMP = 'SHOT 9';
   window.__GAT_BUILD_STAMP__ = BUILD_STAMP;
 
   var canvas = document.getElementById('gat-canvas');
@@ -6261,6 +6568,136 @@
     }
     return lim;
   }
+
+
+  // === SHOT 9: CRISP 3x5 MICRO PIXEL FONT (4px PITCH) & AUTO-FIT TEXT (M3, B1, B2, T48) ===
+  var PX_FONT_MICRO = {
+    ' ': ['000','000','000','000','000'],
+    'A': ['010','101','111','101','101'],
+    'B': ['110','101','110','101','110'],
+    'C': ['011','100','100','100','011'],
+    'D': ['110','101','101','101','110'],
+    'E': ['111','100','110','100','111'],
+    'F': ['111','100','110','100','100'],
+    'G': ['011','100','101','101','011'],
+    'H': ['101','101','111','101','101'],
+    'I': ['111','010','010','010','111'],
+    'J': ['001','001','001','101','010'],
+    'K': ['101','101','110','101','101'],
+    'L': ['100','100','100','100','111'],
+    'M': ['101','111','111','101','101'],
+    'N': ['110','101','101','101','101'],
+    'O': ['010','101','101','101','010'],
+    'P': ['110','101','110','100','100'],
+    'Q': ['010','101','101','011','001'],
+    'R': ['110','101','110','101','101'],
+    'S': ['011','100','010','001','110'],
+    'T': ['111','010','010','010','010'],
+    'U': ['101','101','101','101','111'],
+    'V': ['101','101','101','010','010'],
+    'W': ['101','101','111','111','101'],
+    'X': ['101','101','010','101','101'],
+    'Y': ['101','101','010','010','010'],
+    'Z': ['111','001','010','100','111'],
+    '0': ['111','101','101','101','111'],
+    '1': ['010','110','010','010','111'],
+    '2': ['110','001','010','100','111'],
+    '3': ['110','001','010','001','110'],
+    '4': ['101','101','111','001','001'],
+    '5': ['111','100','110','001','110'],
+    '6': ['011','100','111','101','111'],
+    '7': ['111','001','010','010','010'],
+    '8': ['111','101','111','101','111'],
+    '9': ['111','101','111','001','110'],
+    '-': ['000','000','111','000','000'],
+    ':': ['000','010','000','010','000'],
+    '.': ['000','000','000','000','010'],
+    ',': ['000','000','000','010','100'],
+    '!': ['010','010','010','000','010'],
+    '?': ['110','001','010','000','010'],
+    '/': ['001','001','010','100','100'],
+    '(': ['010','100','100','100','010'],
+    ')': ['010','001','001','001','010'],
+    '[': ['110','100','100','100','110'],
+    ']': ['011','001','001','001','011'],
+    '>': ['100','010','001','010','100'],
+    '<': ['001','010','100','010','001'],
+    '&': ['010','101','010','101','011'],
+    "'": ['010','010','000','000','000'],
+    '"': ['101','101','000','000','000'],
+    '%': ['101','001','010','100','101'],
+    '+': ['000','010','111','010','000'],
+    '#': ['101','111','101','111','101']
+  };
+
+  function drawPixelTextCompact(text, x, y, color, shadowColor, maxPx) {
+    var s = String(text || '').toUpperCase();
+    var ix = Math.floor(x), iy = Math.floor(y);
+    var limitX = maxPx ? (ix + maxPx - 3) : 253;
+    for (var i = 0; i < s.length; i++) {
+      if (ix > limitX) break;
+      var ch = s[i];
+      if (ch === '\u2014' || ch === '\u2013') ch = '-';
+      var g = PX_FONT_MICRO[ch] || PX_FONT_MICRO[' '];
+      if (shadowColor) {
+        ctx.fillStyle = shadowColor;
+        for (var r = 0; r < 5; r++) {
+          for (var c = 0; c < 3; c++) {
+            if (g[r][c] === '1') ctx.fillRect(ix + c + 1, iy + r + 1, 1, 1);
+          }
+        }
+      }
+      ctx.fillStyle = color;
+      for (var r2 = 0; r2 < 5; r2++) {
+        for (var c2 = 0; c2 < 3; c2++) {
+          if (g[r2][c2] === '1') ctx.fillRect(ix + c2, iy + r2, 1, 1);
+        }
+      }
+      ix += 4;
+    }
+  }
+
+  function drawPixelTextFit(text, x, y, maxPx, color, shadowColor) {
+    var s = String(text || '');
+    if (s.length * 6 <= maxPx) {
+      drawPixelText(s, x, y, color, shadowColor, maxPx);
+      return { font: '5x7', widthPx: s.length * 6, fits: true };
+    }
+    drawPixelTextCompact(s, x, y + 1, color, shadowColor, maxPx);
+    return { font: '3x5', widthPx: s.length * 4, fits: (s.length * 4 <= maxPx) };
+  }
+
+  function drawPixelTextWrapFit(text, x, y, maxPx, color, shadowColor, maxLines) {
+    var useCompact = (String(text || '').length * 6 > maxPx * (maxLines || 2));
+    var pitch = useCompact ? 4 : 6;
+    var lineH = useCompact ? 7 : 9;
+    var maxChars = Math.max(8, Math.floor(maxPx / pitch));
+    var words = String(text || '').split(/\s+/);
+    var lines = [];
+    var cur = '';
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      if (!cur) cur = w;
+      else if (cur.length + 1 + w.length <= maxChars) cur += ' ' + w;
+      else { lines.push(cur); cur = w; }
+    }
+    if (cur) lines.push(cur);
+    var lim = maxLines ? Math.min(lines.length, maxLines) : lines.length;
+    for (var l = 0; l < lim; l++) {
+      if (useCompact) drawPixelTextCompact(lines[l], x, y + l * lineH, color, shadowColor, maxPx);
+      else drawPixelText(lines[l], x, y + l * lineH, color, shadowColor, maxPx);
+    }
+    return lim;
+  }
+
+  window.__GAT_TEXT_AUDIT__ = {
+    measureFit: function (text, maxPx) {
+      var s = String(text || '');
+      var w6 = s.length * 6;
+      var w4 = s.length * 4;
+      return { text: s, chars: s.length, maxPx: maxPx, mode: (w6 <= maxPx ? '5x7' : '3x5'), renderedPx: (w6 <= maxPx ? w6 : w4), fits: (w6 <= maxPx || w4 <= maxPx) };
+    }
+  };
 
   function drawBox(x, y, w, h, bg, border) {
     ctx.fillStyle = bg || '#0b0e14';
@@ -6464,7 +6901,50 @@
   ];
   window.__GAT_ZONE_ARCH_SIG__ = ZONE_ARCH_SIG;
 
-  function drawZoneArchitecture(zoneIdx, camX, camY, tick) {
+  function drawGymSignifiers(rm, rows, tick) {
+    var gym = MAP.gymRooms && MAP.gymRooms[rm.id];
+    if (!gym) return;
+    var pulse = reducedMotion ? 1 : (0.55 + 0.45 * Math.sin(tick * 0.12));
+    var flPx = (rows - 1) * C.TILE_SIZE;
+    ctx.save();
+    ctx.globalAlpha = pulse;
+    if (gym.ability === 'dash') {
+      // Silent teaching: amber horizontal wind-chevrons showing safe dash corridor
+      ctx.fillStyle = '#fbf236';
+      for (var dc = 0; dc < 5; dc++) {
+        var cx = 96 + dc * 18 + (reducedMotion ? 0 : ((tick >> 1) % 12));
+        var cy = flPx - 26;
+        ctx.fillRect(cx, cy, 4, 2);
+        ctx.fillRect(cx + 3, cy + 2, 3, 2);
+        ctx.fillRect(cx, cy + 4, 4, 2);
+      }
+    } else if (gym.ability === 'double_jump') {
+      // Silent teaching: cyan double-updraft rings pointing toward elevated alcove
+      ctx.strokeStyle = '#7cc4ff';
+      ctx.lineWidth = 1;
+      for (var jc = 0; jc < 3; jc++) {
+        var jx = 128;
+        var jy = flPx - 36 - jc * 28 - (reducedMotion ? 0 : ((tick >> 2) % 8));
+        ctx.beginPath();
+        ctx.moveTo(jx - 6, jy + 4); ctx.lineTo(jx, jy); ctx.lineTo(jx + 6, jy + 4);
+        ctx.moveTo(jx - 6, jy + 9); ctx.lineTo(jx, jy + 5); ctx.lineTo(jx + 6, jy + 9);
+        ctx.stroke();
+      }
+    } else if (gym.ability === 'glide') {
+      // Silent teaching: gentle vertical feather/updraft streaks across safe glide span
+      ctx.fillStyle = '#3fb950';
+      for (var gc = 0; gc < 4; gc++) {
+        var gx = 72 + gc * 36;
+        var gy = flPx - 32 - ((tick + gc * 17) % 64);
+        ctx.fillRect(gx, gy, 2, 10);
+        ctx.fillRect(gx - 2, gy + 2, 6, 2);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawZoneArchitecture(zoneIdx, camX, camY, tick, rm) {
+    var variant = (rm && typeof rm.backdropVariant === 'number') ? rm.backdropVariant : 0;
     var zn = MAP.zones[zoneIdx] || MAP.zones[0];
     var p = zn.palette;
     var parX = reducedMotion ? 0 : Math.floor(camX * 0.35);
@@ -6732,6 +7212,34 @@
         ctx.fillRect(oc + 8, 34, 2, 166);
       }
     }
+    // Shot 9 (M7, T52): Distinct within-zone architectural sub-variants (variant 1 & 2) so consecutive rooms never repeat!
+    var vTrim = (ZONE_ARCH_SIG[zoneIdx] && ZONE_ARCH_SIG[zoneIdx].trim) || '#8f563b';
+    var vGlow = (ZONE_ARCH_SIG[zoneIdx] && ZONE_ARCH_SIG[zoneIdx].glow) || '#fbf236';
+    if (variant === 1) {
+      // Variant 1: Deep colonnade pilasters, arched clerestory alcoves & warm sconce brackets
+      ctx.fillStyle = 'rgba(10, 12, 18, 0.34)';
+      for (var vp1 = 20 - (parX % 84); vp1 < 256; vp1 += 84) {
+        ctx.fillRect(vp1, 24, 14, 184);
+        ctx.fillStyle = vTrim;
+        ctx.fillRect(vp1 - 2, 36, 18, 3);
+        ctx.fillRect(vp1 - 2, 178, 18, 3);
+        ctx.fillStyle = vGlow;
+        ctx.fillRect(vp1 + 5, 62, 4, 5);
+        ctx.fillStyle = 'rgba(10, 12, 18, 0.34)';
+      }
+    } else if (variant === 2) {
+      // Variant 2: Overhead vaulted gallery mezzanine beam, diagonal buttresses & skylight shafts
+      ctx.fillStyle = 'rgba(14, 16, 24, 0.42)';
+      ctx.fillRect(0, 24, 256, 22);
+      ctx.fillStyle = vTrim;
+      ctx.fillRect(0, 44, 256, 3);
+      ctx.fillStyle = 'rgba(255, 255, 230, 0.06)';
+      for (var vs2 = 34 - (parX % 96); vs2 < 256; vs2 += 96) {
+        ctx.beginPath();
+        ctx.moveTo(vs2, 46); ctx.lineTo(vs2 + 24, 46); ctx.lineTo(vs2 + 46, 208); ctx.lineTo(vs2 - 14, 208);
+        ctx.closePath(); ctx.fill();
+      }
+    }
     ctx.restore();
   }
 
@@ -6752,54 +7260,35 @@
         ctx.fillRect(px + 6, py + 14, 3, 2);
         continue;
       }
-      // Distinct silhouette per prop type (50 zone-specific props, zero coat-rack clones)
+      // Shot 9 (M7): Larger, outlined 18x20 pixel-art prop silhouettes (clear & readable at 1x/3x)
       var pid = pr.id || '';
       if (pid.indexOf('mirror') >= 0 || pid.indexOf('frame') >= 0 || pid.indexOf('canvas') >= 0 || pid.indexOf('plaque') >= 0 || pid.indexOf('tablet') >= 0) {
-        // Framed mirror / canvas / plaque on stand
-        ctx.fillStyle = '#d9a066';
-        ctx.fillRect(px + 2, py + 1, 12, 13);
-        ctx.fillStyle = pid.indexOf('mirror') >= 0 ? '#7cc4ff' : '#2a2235';
-        ctx.fillRect(px + 4, py + 3, 8, 9);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(px + 5, py + 4, 2, 4);
-        ctx.fillStyle = '#5c3b28';
-        ctx.fillRect(px + 1, py + 14, 14, 2);
+        ctx.fillStyle = '#141013'; ctx.fillRect(px - 1, py - 4, 18, 20);
+        ctx.fillStyle = '#d9a066'; ctx.fillRect(px, py - 3, 16, 17);
+        ctx.fillStyle = pid.indexOf('mirror') >= 0 ? '#7cc4ff' : '#2a2235'; ctx.fillRect(px + 2, py - 1, 12, 13);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(px + 4, py + 1, 2, 6); ctx.fillRect(px + 6, py, 2, 2);
+        ctx.fillStyle = '#5c3b28'; ctx.fillRect(px - 1, py + 14, 18, 2);
       } else if (pid.indexOf('crate') >= 0 || pid.indexOf('barrel') >= 0 || pid.indexOf('urn') >= 0 || pid.indexOf('tin') >= 0 || pid.indexOf('bowl') >= 0 || pid.indexOf('case') >= 0 || pid.indexOf('jar') >= 0 || pid.indexOf('box') >= 0 || pid.indexOf('stack') >= 0 || pid.indexOf('vase') >= 0) {
-        // Breakable container (crate / barrel / urn / biscuit tin)
-        ctx.fillStyle = '#7a4b2a';
-        ctx.fillRect(px + 2, py + 3, 12, 13);
-        ctx.fillStyle = accent;
-        ctx.fillRect(px + 2, py + 5, 12, 2);
-        ctx.fillRect(px + 2, py + 11, 12, 2);
-        ctx.fillStyle = '#3b2214';
-        ctx.fillRect(px + 4, py + 7, 8, 4);
-        ctx.fillStyle = '#fbf236';
-        ctx.fillRect(px + 7, py + 8, 2, 2);
+        ctx.fillStyle = '#141013'; ctx.fillRect(px - 1, py - 1, 18, 17);
+        ctx.fillStyle = '#8f563b'; ctx.fillRect(px, py, 16, 16);
+        ctx.fillStyle = accent; ctx.fillRect(px, py + 2, 16, 3); ctx.fillRect(px, py + 11, 16, 3);
+        ctx.fillStyle = '#4a2b18'; ctx.fillRect(px + 3, py + 5, 10, 6);
+        ctx.fillStyle = '#fbf236'; ctx.fillRect(px + 6, py + 6, 4, 4);
       } else if (pid.indexOf('lectern') >= 0 || pid.indexOf('script') >= 0 || pid.indexOf('desk') >= 0 || pid.indexOf('console') >= 0 || pid.indexOf('panel') >= 0 || pid.indexOf('sign') >= 0 || pid.indexOf('board') >= 0 || pid.indexOf('ledger') >= 0) {
-        // Readable lectern / broadcast console / sign
-        ctx.fillStyle = '#5c3b28';
-        ctx.fillRect(px + 6, py + 6, 4, 10);
-        ctx.fillRect(px + 3, py + 14, 10, 2);
-        ctx.fillStyle = '#e6edf3';
-        ctx.fillRect(px + 2, py + 2, 12, 6);
-        ctx.fillStyle = accent;
-        ctx.fillRect(px + 4, py + 4, 8, 2);
+        ctx.fillStyle = '#141013'; ctx.fillRect(px, py - 3, 16, 19);
+        ctx.fillStyle = '#6b4226'; ctx.fillRect(px + 5, py + 5, 6, 11); ctx.fillRect(px + 2, py + 14, 12, 2);
+        ctx.fillStyle = '#f2e6d8'; ctx.fillRect(px + 1, py - 2, 14, 8);
+        ctx.fillStyle = accent; ctx.fillRect(px + 3, py, 10, 2); ctx.fillRect(px + 3, py + 3, 7, 2);
       } else if (pid.indexOf('light') >= 0 || pid.indexOf('lamp') >= 0 || pid.indexOf('lantern') >= 0 || pid.indexOf('torch') >= 0 || pid.indexOf('brazier') >= 0 || pid.indexOf('beacon') >= 0) {
-        // Zone lighting fixture / brazier / footlight
-        ctx.fillStyle = '#4a4e5c';
-        ctx.fillRect(px + 5, py + 8, 6, 8);
-        ctx.fillStyle = '#df7126';
-        ctx.fillRect(px + 4, py + 3, 8, 6);
-        ctx.fillStyle = '#fbf236';
-        ctx.fillRect(px + 6, py + 4, 4, 3);
+        ctx.fillStyle = '#141013'; ctx.fillRect(px + 2, py - 2, 12, 18);
+        ctx.fillStyle = '#5a6988'; ctx.fillRect(px + 4, py + 7, 8, 9);
+        ctx.fillStyle = '#df7126'; ctx.fillRect(px + 3, py, 10, 8);
+        ctx.fillStyle = '#fbf236'; ctx.fillRect(px + 5, py + 1, 6, 5);
       } else {
-        // Zone sculptural / mechanical prop (bollard, gear, scarecrow, boiler gauge, banner, dish)
-        ctx.fillStyle = '#3b4252';
-        ctx.fillRect(px + 3, py + 5, 10, 11);
-        ctx.fillStyle = accent;
-        ctx.fillRect(px + 5, py + 2, 6, 8);
-        ctx.fillStyle = '#f2e6d8';
-        ctx.fillRect(px + 7, py + 4, 2, 3);
+        ctx.fillStyle = '#141013'; ctx.fillRect(px + 1, py - 2, 14, 18);
+        ctx.fillStyle = '#4a5568'; ctx.fillRect(px + 2, py + 4, 12, 12);
+        ctx.fillStyle = accent; ctx.fillRect(px + 4, py - 1, 8, 10);
+        ctx.fillStyle = '#f2e6d8'; ctx.fillRect(px + 6, py + 1, 4, 4);
       }
       // Subtle readability shimmer on readable props
       if (pr.interactive === 'readable' && ((tick >> 4) % 2 === 0 || reducedMotion)) {
@@ -6967,7 +7456,7 @@
 
     var roomScroll = (rm.id * 48) + camX;
     drawParallaxBg(rm.zone, roomScroll, game.tick);
-    drawZoneArchitecture(rm.zone, camX, camY, game.tick);
+    drawZoneArchitecture(rm.zone, camX, camY, game.tick, rm);
 
     ctx.save();
     ctx.translate(-camX, -camY);
@@ -7042,6 +7531,7 @@
       }
     }
 
+    drawGymSignifiers(rm, rows, game.tick);
     drawRoomProps(rm, game.tick);
     drawVerticalDoors(rm, rows, game.tick);
 
@@ -7117,6 +7607,11 @@
       ctx.fillRect(ex, ey - 4, 16, 2);
       ctx.fillStyle = '#f85149';
       ctx.fillRect(ex, ey - 4, Math.max(1, Math.floor((e.hp / e.maxHp) * 16)), 2);
+      if (e.telegraphTimer > 0 && (game.tick % 4 < 2) && !reducedMotion) {
+        ctx.fillStyle = '#fbf236';
+        ctx.fillRect(ex + 7, ey - 10, 2, 4);
+        ctx.fillRect(ex + 7, ey - 5, 2, 1);
+      }
     }
 
     for (var df = enemyDeathFx.length - 1; df >= 0; df--) {
@@ -7153,7 +7648,7 @@
       }
       ctx.fillStyle = 'rgba(10,12,18,0.88)';
       ctx.fillRect(camX + 24, camY + 196, 208, 20);
-      drawPixelText(b.name.slice(0, 32), camX + 28, camY + 198, '#f2e6d8', '#141013', 200);
+      drawPixelTextFit(b.name, camX + 28, camY + 198, 200, '#f2e6d8', '#141013');
       ctx.fillStyle = '#141013';
       ctx.fillRect(camX + 28, camY + 207, 200, 6);
       ctx.fillStyle = (b.hp * 100 < b.maxHp * 15) ? '#fbf236' : '#ff4d6d';
@@ -7271,31 +7766,9 @@
       if (skull) ctx.drawImage(skull, 64, 12);
       drawPixelText(String(snap.deaths) + ' ' + snap.completionPct + '%', 76, 14, '#f2e6d8', '#141013', 46);
 
-      // Non-clipping marquee for long room/zone names (M9)
-      var nameBoxX = 124, nameBoxW = 130;
-      var rmPxW = rm.name.length * 6;
-      ctx.save();
-      ctx.beginPath(); ctx.rect(nameBoxX, 0, nameBoxW, 12); ctx.clip();
-      var rmOff = 0;
-      if (rmPxW > nameBoxW && !reducedMotion) {
-        var span = rmPxW - nameBoxW + 18;
-        var phase = (game.tick >> 2) % (span + 40);
-        rmOff = Math.max(0, Math.min(span, phase - 20));
-      }
-      drawPixelText(rm.name, nameBoxX - rmOff, 3, pal.accent, '#141013');
-      ctx.restore();
-
-      var znPxW = zn.name.length * 6;
-      ctx.save();
-      ctx.beginPath(); ctx.rect(nameBoxX, 12, nameBoxW, 12); ctx.clip();
-      var znOff = 0;
-      if (znPxW > nameBoxW && !reducedMotion) {
-        var zSpan = znPxW - nameBoxW + 18;
-        var zPhase = (game.tick >> 2) % (zSpan + 40);
-        znOff = Math.max(0, Math.min(zSpan, zPhase - 20));
-      }
-      drawPixelText(zn.name, nameBoxX - znOff, 14, '#9badb7', '#141013');
-      ctx.restore();
+      // Shot 9 (M3, B1, T48): Auto-fit HUD room & zone names (5x7 when short, 3x5 micro when long — ZERO clipping!)
+      drawPixelTextFit(rm.name, 124, 3, 130, pal.accent, '#141013');
+      drawPixelTextFit(zn.name, 124, 14, 130, '#9badb7', '#141013');
     }
 
     // In-canvas SNES Story / Status Toast Bar (auto-fades; never permanent clutter)
@@ -7306,7 +7779,7 @@
       ctx.strokeStyle = '#8f563b';
       ctx.lineWidth = 1;
       ctx.strokeRect(4.5, 26.5, 247, 21);
-      drawPixelTextWrap(statusToast, 8, 29, 40, '#f2e6d8', '#141013', 2);
+      drawPixelTextWrapFit(statusToast, 8, 29, 240, '#f2e6d8', '#141013', 2);
     }
 
     if (menuOpen) renderInCanvasMenu();
@@ -7409,8 +7882,8 @@
       }
       var curRmObj = MAP.rooms[s.room];
       var curZnObj = MAP.zones[curRmObj.zone];
-      drawPixelText(curZnObj.name.slice(0, 36), 14, 171, curZnObj.accent, '#141013', 228);
-      drawPixelText(curRmObj.name.slice(0, 36), 14, 183, '#f2e6d8', '#141013', 228);
+      drawPixelTextFit(curZnObj.name, 14, 171, 228, curZnObj.accent, '#141013');
+      drawPixelTextFit(curRmObj.name, 14, 183, 228, '#f2e6d8', '#141013');
       drawPixelText('Z:FAST TRAVEL  X:BACK', 14, 196, '#d9a066', '#141013');
     } else if (menuScreen === 'cards') {
       var combo = GATCore.evaluateCardCombo(s.equippedCards[0], s.equippedCards[1]);
@@ -7450,7 +7923,7 @@
     } else if (menuScreen === 'card_table') {
       initTriadMatch(false);
       var mObj = activeTriad;
-      drawPixelText('CARD TABLE: ' + mObj.opponent.name.slice(0, 22), 14, 14, '#fbf236', '#141013');
+      drawPixelTextFit('CARD TABLE: ' + mObj.opponent.name, 14, 14, 228, '#fbf236', '#141013');
       drawPixelText('STAKE:' + mObj.stakeJollars + 'J TURN:' + mObj.turn.toUpperCase(), 14, 25, '#9badb7', '#141013');
       // 3x3 board using card.felt + card.* sprites
       var felt = getSpriteFrame('card.felt', 0, 1, false);
@@ -7478,12 +7951,12 @@
         var hcid = mObj.playerHand[hi];
         var hc = DATA.cards[hcid];
         var hSel = (hi === triadHandIdx);
-        drawPixelText((hSel ? '>' : ' ') + hc.name.slice(0, 14), 138, 56 + hi * 15, hSel ? '#fbf236' : '#e6edf3', '#141013', 104);
+        drawPixelTextFit((hSel ? '>' : ' ') + hc.name, 138, 56 + hi * 15, 106, hSel ? '#fbf236' : '#e6edf3', '#141013');
       }
       if (mObj.finished) {
         drawPixelText('WINNER: ' + mObj.winner.toUpperCase() + ' (Z:REMATCH)', 14, 166, '#3fb950', '#141013');
       } else {
-        drawPixelTextWrap(triadBanner || 'ARROWS:CELL Z:PLACE', 14, 164, 38, '#d9a066', '#141013', 2);
+        drawPixelTextWrapFit(triadBanner || 'ARROWS:CELL Z:PLACE', 14, 160, 224, '#d9a066', '#141013', 3);
       }
       drawPixelText('ARROWS:CELL Z:PLACE X:BACK', 14, 198, '#9badb7', '#141013');
     } else if (menuScreen === 'password') {
