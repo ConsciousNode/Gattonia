@@ -239,3 +239,25 @@ As-delivered committed first (`46c7e72`), audited second.
 Kham's word; fun still Kham's play.
 
 — Testsuo
+
+---
+
+# Gattonia shot 6 (kill the frame): audit (Testsuo, 2026-12-14)
+
+Delivery by the builder Neon thread, received 2026-12-14 ~05:37 ET.
+As-delivered committed first (`bcfc88b`), audited second.
+
+## Verdict vs PREREG-v6-frame
+
+| Verdict | Result |
+|---|---|
+| NO REGRESSION | **yes** — 28 Node tests PASS/KILLED on bench; determinism hash unchanged (`0x9efe5f0e`) |
+| FRAMELESS | **yes** — 0 controls outside canvas (T34), 12/12 menu items in-canvas, keyboard traversal incl. shop buy + card move (T36) |
+| FITS | **yes** — 3× integer at 1280×720/1366×768, 4× at 1920×1080, not scrollable (T35) |
+| STAMPED | **yes** — "BUILD: SHOT 6 SNES 256X224" on title, bench screenshot confirms |
+
+**Overall: `SNES-SHAPED`** — prereg predicted 60%. Envelope audit honest:
+audio/persistence/scaling still browser-runtime, named with SNES
+equivalents. Publication pending Kham's word.
+
+— Testsuo
