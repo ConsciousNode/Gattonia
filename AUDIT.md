@@ -208,3 +208,34 @@ copies in `delivery/shot4/`, hashes match after newline restoration.
 silent renames. Publication pending Kham's word.
 
 — Testsuo
+
+---
+
+# Gattonia shot 5 (playability): audit (Testsuo, 2026-12-14)
+
+Delivery by the builder Neon thread, received 2026-12-14 ~05:08 ET.
+As-delivered committed first (`46c7e72`), audited second.
+
+## Kham's four findings: root causes (all presentation-layer)
+1. Garbled text: 6–7 px canvas monospace scaled 3×. Fixed: bitmap pixel
+   font + native HUD bar + height-aware integer scaling (2× at 720p/768p).
+2. Not on floor: sprite anchor 16 px above feet. Fixed + swept AABB.
+3. Platforms: one hardcoded invisible ghost platform; real tiles ignored;
+   jump 40 px < 48 px gaps. Fixed: real one-way tile collision, jump tuned.
+4. No enemies: spawn skipped for first 8 rooms. Fixed: every non-safe
+   room populated, safe rooms excused by name.
+
+## Verdict vs PREREG-v5-playable
+
+| Verdict | Result |
+|---|---|
+| NO REGRESSION | **yes** — 26 Node tests PASS/KILLED on bench; determinism re-baselined explicitly (`0x777fa12c` → `0x9efe5f0e`, reason stated) |
+| GROUNDED | **yes** — T29 10/10 zones, T30 5/5 patterns; bench screenshot: Giuseppe feet on floor |
+| ALIVE | **yes** — T31 10/10 zones, 0 unexcused empty; enemies with HP bars in room 1 |
+| READABLE | **yes** — T32 3/3 laptop viewports, HUD no-clip |
+| TRAVERSABLE | **yes** — T33 input-only: 34 rooms, 36 enemies, Jimmy rescued, 0 deaths, 80.2 s |
+
+**Overall: `ACTUALLY A GAME`** — prereg predicted 45%. Publication pending
+Kham's word; fun still Kham's play.
+
+— Testsuo
