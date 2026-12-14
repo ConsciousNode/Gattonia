@@ -99,3 +99,31 @@ flags it UNVERIFIED — all 45 new references are verified studio entries.
 Fun and a full human playthrough remain owed.
 
 — Testsuo
+
+---
+
+# Gattonia asset pass: audit (Testsuo, 2026-12-14)
+
+Delivery by a fresh Gemini Neon thread, received 2026-12-14 ~02:30 ET,
+~25 minutes after the spec package was handed over. As-received in
+`versions/assets-delivered/`, manifest-true copies in `delivery/assets/`
+(all hashes match MANIFEST.md exactly, no transit damage this time).
+
+## Verdict vs PREREG-v3-assets
+
+| Verdict | Result |
+|---|---|
+| COMPLETE | **yes** — 228 sprites / 476 frames (heroes 70, bosses 91, enemies 220), 110 tiles, 20 backgrounds, 36+2 cards, UI; zero STAND-INs |
+| WELL-FORMED | **yes** — checker PASS on bench; all three prereg controls killed (shortened row, palette over limit, removed entry) |
+| COHERENT | **yes** — one style language held one-shot: 1px dark outline, 3-step shading, heroes/bosses/enemies readable at 1×, high-five composition aligns, wings distinct |
+| REFERENCED | **yes** — deep cuts placed by catalogue ID throughout; frozen goldfish present as `card.foil_goldfish`; nothing explains Jollars or Dinner Party |
+
+**Overall: `ASSET SET`** — prereg predicted 30% (most likely was
+`FULL BUT DRIFTED`, 35%). Prediction ledger: one-shot no anchor checkpoint
+(predicted 65%) — happened, honestly reported; WELL-FORMED (85%) — yes;
+zero STAND-INs (40%) — yes, beat the prediction; COHERENT (55%) — yes;
+goldfish appears (60%) — yes. Preview renders with zero console errors.
+In-game import remains untested — that is the v2 thread's shot, with its
+own prereg to come.
+
+— Testsuo
