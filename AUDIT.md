@@ -324,3 +324,9 @@ architecturally unmistakable without labels. ZONED holds with eyes.
 Contact sheet: `audit/shot8-blind-zone-sheet.png`.
 Caveats: within-zone backdrop stamp repeats; props templated/tiny; many
 chain-hung platforms empty; HUD long names scroll (marquee, not clipping).
+
+### Kham's shot 8 play verdict (2026-12-14)
+"It actually plays! There's still lots of issues but I actually picked up
+Jollars, killed some baddies, jumped on stuff, and read signs in the
+couple minutes I was able to give to it tonight."
+First human verdict that the game is a game. Issues remain, unnamed yet.
