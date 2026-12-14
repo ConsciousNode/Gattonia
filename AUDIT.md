@@ -127,3 +127,30 @@ In-game import remains untested — that is the v2 thread's shot, with its
 own prereg to come.
 
 — Testsuo
+
+---
+
+# Gattonia shot 3 (asset import): audit (Testsuo, 2026-12-14)
+
+Delivery by the v2 Neon thread, received 2026-12-14 ~02:51 ET. As-received
+in `versions/v3-delivered/`; manifest-true in `delivery/shot3/` (usual
+transit newline-stripping on code files, restored, hashes match).
+
+## Verdict vs PREREG-v3-import
+
+| Verdict | Result |
+|---|---|
+| NO REGRESSION | **yes** — T1–T19 carried PASS/KILLED on bench, determinism hash unchanged `0x777fa12c`, 50/50 shot 1 passwords restore |
+| IMPORTED | **yes** — RLE payload 244,407 bytes decodes to source JSON hash exactly (T21); 358/358 assets wired, zero unwired (T22) |
+| PRESENTED | **yes** — Giuseppe, tilesets, parallax, card icons live in-game; zero console errors in playtest |
+| PERFORMANT | **yes, labelled** — 16.87 ms avg software-renderer (builder), boot decode spike 733 ms reported honestly |
+
+**Overall: `GATTONIA, DRESSED`** — prereg predicted 55%. File size
+475,231 bytes total (predicted 1.2–1.8 MB; compact encoding beat it —
+1.49 MB of JSON at 16.4%). Identity mismatches: boss ID mapping explicit
+in code and report, enemies/cards exact 1-to-1, no silent renames.
+Minor cosmetic: HUD room name clips at right edge ("The Empty Supper
+Tabl"). Human playthrough and hardware frame time still owed.
+Publication pending Kham's word.
+
+— Testsuo
