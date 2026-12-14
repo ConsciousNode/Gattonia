@@ -316,3 +316,11 @@ CARTOGRAPHED (T46 leaks=0). **Overall: `A PLACE`** — prereg predicted
 40%. Not-boring remains Kham's verdict. Publication pending his word.
 
 — Testsuo
+
+### Shot 8 audit addendum: blind zone check complete (Testsuo, 2026-12-14)
+Toured 2 rooms in each of 10 zones headless (20 rooms, 0 console errors);
+re-shot one room per zone HUD-hidden. Blind verdict: 10/10 zones
+architecturally unmistakable without labels. ZONED holds with eyes.
+Contact sheet: `audit/shot8-blind-zone-sheet.png`.
+Caveats: within-zone backdrop stamp repeats; props templated/tiny; many
+chain-hung platforms empty; HUD long names scroll (marquee, not clipping).
