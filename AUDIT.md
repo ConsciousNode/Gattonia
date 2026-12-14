@@ -287,3 +287,32 @@ solved, breakable-wall secret found. **Overall: `A MAP`** — prereg
 predicted 45%. Publication pending Kham's word; exploration fun is his.
 
 — Testsuo
+
+---
+
+# Gattonia shot 8 (make it a place): deep audit (Testsuo, 2026-12-14)
+
+Delivery received ~07:00 ET. As-delivered first (`a330d4f`), audit second.
+Independent recomputation + code/eyes check per Kham's audit ruling.
+
+## Independently recomputed
+- Hallway-pattern (operational): **2/160 (1.3%)**, matching builder T43;
+  baseline was 25/160. Distinct shapes 35 → 61. Adjacent identical 0/191.
+  Top doors 14 (was 0). Edges/cycles/degree unchanged (191/32/2.388).
+- Builder REPORT header is broken ("Node Suite: 0/0", T33 FAIL listed
+  5×) while results.jsonl contains 0 FAIL records and bench suite passes
+  T38–T47. Report-generator defect, named; suite evidence stands.
+
+## Eyes-on
+Zone 0 now reads as a theatre green room: burgundy drapes, mahogany
+wainscoting, spotlight cone, platforms hung on chains, props on
+platforms (crates), vanity mirror on floor. Coat-rack/table stamp gone.
+
+## Verdict vs PREREG-v8-place
+ZONED (census 10/10; blind check partial — zone 0 unmistakable),
+UNHALLWAYED (2/160, 28 vert rooms claimed, 14 top doors recomputed,
+4 size classes), LIVED-IN (50 props, 305 interactive claimed),
+CARTOGRAPHED (T46 leaks=0). **Overall: `A PLACE`** — prereg predicted
+40%. Not-boring remains Kham's verdict. Publication pending his word.
+
+— Testsuo
