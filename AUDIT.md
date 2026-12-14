@@ -330,3 +330,9 @@ chain-hung platforms empty; HUD long names scroll (marquee, not clipping).
 Jollars, killed some baddies, jumped on stuff, and read signs in the
 couple minutes I was able to give to it tonight."
 First human verdict that the game is a game. Issues remain, unnamed yet.
+
+### Correction: HUD names clip, not marquee (Testsuo, 2026-12-14)
+The shot 8 addendum's "HUD long names scroll (marquee, not clipping)" is
+wrong. Ed's playthrough B1/B2 supersedes it: 38/160 room names and 5/10
+zone names clip on the left; card-table text runs off its box. Shot 9
+UNCLIPPED/T48 targets the class. Playtest log updated to match.
