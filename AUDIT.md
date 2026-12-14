@@ -180,3 +180,8 @@ audio keys hyphenated per spec — integrator maps them. Integration is the
 builder thread's shot, own prereg to come.
 
 — Testsuo
+
+**Sounds-good verdict (Kham, 2026-12-14, via preview.html):** "Not only is
+it good, it's coherent across tracks, with a central theme that's played on
+and varied." The prereg's reserved human verdict is in: COHERENT confirmed
+by ear, not only mechanically.
