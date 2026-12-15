@@ -2104,7 +2104,12 @@
       triggered: null // null | 'standard' | 'best' | 'secret'
     };
 
-    this._input = { left: false, right: false, up: false, down: false, jump: false, attack: false, tool: false, summon: false, interact: false };
+    this._input = { left: false, right: false, up: false, down: false, jump: false, attack: false, tool: false, summon: false, interact: false, dash: false };
+    this.textModal = null;
+    this._prevTextConfirm = false;
+    this._prevDash = false;
+    this._swallowInput = { jump: false, attack: false, tool: false, summon: false, interact: false, dash: false };
+    this._seenWingIntros = {};
     this._prevUp = false;
     this._prevJump = false;
     this._prevAttack = false;
@@ -2147,6 +2152,11 @@
     // Reset unsolved room puzzle cleanly on re-entry (M7: resettable, zero soft-locks)
     if (ROOMS[roomId] && ROOMS[roomId].puzzle && !this.solvedPuzzles[roomId]) {
       this.puzzleState[roomId] = { lit: [], timer: 0 };
+    }
+    if (this.tick > 0 && WING_INTRO_BY_ROOM[roomId] && !this._seenWingIntros[roomId]) {
+      this._seenWingIntros[roomId] = true;
+      var wlm = LANDMARK_BY_ID[WING_INTRO_BY_ROOM[roomId]];
+      if (wlm) this.openTextModal(wlm.title, wlm.text, 'wing_intro');
     }
     if (this.visitedRooms.indexOf(roomId) < 0) {
       this.visitedRooms.push(roomId);
@@ -2236,8 +2246,26 @@
       attack: !!f.attack,
       tool: !!f.tool,
       summon: !!f.summon,
-      interact: !!f.interact
+      interact: !!f.interact,
+      dash: !!f.dash
     };
+  };
+
+  Game.prototype.openTextModal = function (speaker, text, kind) {
+    var full = String(text || '').trim();
+    if (!full) return null;
+    var pg = paginateText(full, 228, 3, 6);
+    this.textModal = {
+      speaker: String(speaker || ''),
+      fullText: full,
+      pages: pg.pages,
+      pageIndex: 0,
+      kind: kind || 'dialogue',
+      skipHoldTicks: 0,
+      droppedLines: pg.droppedLines
+    };
+    this._prevTextConfirm = true;
+    return this.textModal;
   };
 
   Game.prototype.equipCards = function (cardA, cardB) {
@@ -2376,6 +2404,9 @@
     if (boss.rescues) {
       this.rescues[boss.rescues] = true;
       this.events.push('rescue');
+      var rlmId = RESCUE_LM_BY_FRIEND[boss.rescues];
+      var rlm = rlmId ? LANDMARK_BY_ID[rlmId] : null;
+      if (rlm) this.openTextModal(rlm.title, rlm.text, 'rescue');
     }
     if (boss.grantsUpgrade && this.upgrades.indexOf(boss.grantsUpgrade) < 0) {
       this.upgrades.push(boss.grantsUpgrade);
@@ -2443,9 +2474,59 @@
   };
 
   Game.prototype.step = function () {
+    // Shot 10 (M2, T53): Freeze ALL simulation ticks, physics, enemies, timers & boss patterns while text modal is open
+    if (this.textModal) {
+      this.events = [];
+      var tinp = this._input;
+      var confirmPressed = !!tinp.interact && !this._prevTextConfirm;
+      var skipHeld = !!tinp.jump;
+      this._prevTextConfirm = !!tinp.interact;
+      if (confirmPressed) {
+        this.textModal.pageIndex++;
+        this.events.push('menu_move');
+      } else if (skipHeld) {
+        this.textModal.skipHoldTicks++;
+        if (this.textModal.skipHoldTicks === 1 || (this.textModal.skipHoldTicks % 4 === 0)) {
+          this.textModal.pageIndex++;
+          this.events.push('menu_move');
+        }
+      } else {
+        this.textModal.skipHoldTicks = 0;
+      }
+      if (this.textModal.pageIndex >= this.textModal.pages.length) {
+        this.textModal = null;
+        // Swallow any held button that closed the box so closing text NEVER jumps/attacks/re-interacts
+        this._swallowInput.jump = !!tinp.jump;
+        this._swallowInput.interact = !!tinp.interact;
+        this._swallowInput.attack = !!tinp.attack;
+        this._swallowInput.tool = !!tinp.tool;
+        this._swallowInput.summon = !!tinp.summon;
+        this._swallowInput.dash = !!tinp.dash;
+        this._prevJump = true;
+        this._prevInteract = true;
+        this._prevAttack = true;
+        this._prevDash = true;
+        this.events.push('menu_confirm');
+      }
+      return;
+    }
+
+    // Clear swallowed buttons once released and mask held swallowed inputs
+    var rawInp = this._input;
+    var swKeys = ['jump', 'attack', 'tool', 'summon', 'interact', 'dash'];
+    var inp = {
+      left: !!rawInp.left, right: !!rawInp.right, up: !!rawInp.up, down: !!rawInp.down,
+      jump: !!rawInp.jump, attack: !!rawInp.attack, tool: !!rawInp.tool,
+      summon: !!rawInp.summon, interact: !!rawInp.interact, dash: !!rawInp.dash
+    };
+    for (var ski = 0; ski < swKeys.length; ski++) {
+      var sk = swKeys[ski];
+      if (!rawInp[sk]) this._swallowInput[sk] = false;
+      if (this._swallowInput[sk]) inp[sk] = false;
+    }
+
     this.tick++;
     this.events = [];
-    var inp = this._input;
     var combo = evaluateCardCombo(this.equippedCards[0], this.equippedCards[1]);
     var rm = ROOMS[this.room];
 
@@ -2470,6 +2551,7 @@
       this._prevTool = inp.tool;
       this._prevSummon = inp.summon;
       this._prevInteract = inp.interact;
+      this._prevDash = inp.dash;
       return;
     }
 
@@ -2522,8 +2604,9 @@
       this.vy = Math.floor((this.vy * CONSTANTS.JUMP_CUT_NUM) / CONSTANTS.JUMP_CUT_DEN);
     }
 
-    // Dash
-    if (inp.up && inp.jump && !this._prevJump && this.hasAbility('dash') && this.dashCooldown === 0) {
+    // Dash (SNES R button OR Up+Jump)
+    var dashPressed = (inp.dash && !this._prevDash) || (inp.up && inp.jump && !this._prevJump);
+    if (dashPressed && this.hasAbility('dash') && this.dashCooldown === 0) {
       this.dashTimer = CONSTANTS.DASH_TICKS;
       this.dashCooldown = CONSTANTS.DASH_COOLDOWN;
       this.events.push('dash');
@@ -2796,6 +2879,7 @@
             this.propsUsed++;
             this.events.push('menu_confirm');
             this.lastMessage = prop.name + ': ' + prop.text;
+            this.openTextModal(prop.name, prop.text, 'prop');
           }
         }
       }
@@ -3017,6 +3101,7 @@
     this._prevTool = inp.tool;
     this._prevSummon = inp.summon;
     this._prevInteract = inp.interact;
+    this._prevDash = inp.dash;
   };
 
   Game.prototype._performMelee = function (combo) {
@@ -3115,6 +3200,7 @@
       } else {
         this.lastMessage = TEXT_BEATS[12].text;
       }
+      this.openTextModal('THE EMPTY SUPPER TABLE', this.lastMessage, 'story');
       return;
     }
     if (rm.save) {
@@ -3125,7 +3211,9 @@
       this.lastMessage = 'Rested at ' + rm.name + '. Progress anchored.';
       return;
     }
-    this.lastMessage = TEXT_BEATS[rm.textBeatId % TEXT_BEATS.length].text;
+    var beatText = TEXT_BEATS[rm.textBeatId % TEXT_BEATS.length].text;
+    this.lastMessage = beatText;
+    if (!this.textModal) this.openTextModal(rm.name, beatText, 'sign');
   };
 
   // --- Deterministic 32-bit FNV-1a State Hash (M4) ---
@@ -3324,6 +3412,127 @@
     return g;
   };
 
+
+  // =========================================================================
+  // SHOT 10: SNES CONTEXT-DEPENDENT CONTROL MAP (M4, M5, T55 — SINGLE SOURCE OF TRUTH)
+  // =========================================================================
+  var SNES_CONTEXTS = ['field', 'text', 'menu', 'card_table', 'map'];
+  var SNES_CONTROL_MAP = {
+    A:      { label: 'A',      padIndex: 1,  defaultKey: 'KeyX',       verbFamily: 'confirm',        contexts: { field: 'interact', text: 'advance',   menu: 'confirm',  card_table: 'confirm', map: 'confirm' } },
+    B:      { label: 'B',      padIndex: 0,  defaultKey: 'KeyZ',       verbFamily: 'cancel_jump',    contexts: { field: 'jump',     text: 'skip_hold', menu: 'back',     card_table: 'back',    map: 'back' } },
+    Y:      { label: 'Y',      padIndex: 2,  defaultKey: 'KeyA',       verbFamily: 'strike_inspect', contexts: { field: 'attack',   text: null,        menu: null,       card_table: 'inspect', map: null } },
+    X:      { label: 'X',      padIndex: 3,  defaultKey: 'KeyS',       verbFamily: 'tool',           contexts: { field: 'tool',     text: null,        menu: null,       card_table: null,      map: null } },
+    L:      { label: 'L',      padIndex: 4,  defaultKey: 'KeyQ',       verbFamily: 'prev_summon',    contexts: { field: 'summon',   text: null,        menu: 'prev_tab', card_table: 'prev',    map: 'prev_zone' } },
+    R:      { label: 'R',      padIndex: 5,  defaultKey: 'KeyW',       verbFamily: 'next_dash',      contexts: { field: 'dash',     text: null,        menu: 'next_tab', card_table: 'next',    map: 'next_zone' } },
+    Start:  { label: 'START',  padIndex: 9,  defaultKey: 'Enter',      verbFamily: 'system_pause',   contexts: { field: 'pause',    text: 'pause',     menu: 'resume',   card_table: 'pause',   map: 'resume' } },
+    Select: { label: 'SELECT', padIndex: 8,  defaultKey: 'ShiftLeft',  verbFamily: 'system_map',     contexts: { field: 'map',      text: null,        menu: 'map',      card_table: null,      map: 'close' } },
+    Up:     { label: 'UP',     padIndex: 12, defaultKey: 'ArrowUp',    verbFamily: 'dpad',           contexts: { field: 'up',       text: null,        menu: 'up',       card_table: 'up',      map: 'up' } },
+    Down:   { label: 'DOWN',   padIndex: 13, defaultKey: 'ArrowDown',  verbFamily: 'dpad',           contexts: { field: 'down',     text: null,        menu: 'down',     card_table: 'down',    map: 'down' } },
+    Left:   { label: 'LEFT',   padIndex: 14, defaultKey: 'ArrowLeft',  verbFamily: 'dpad',           contexts: { field: 'left',     text: null,        menu: 'left',     card_table: 'left',    map: 'left' } },
+    Right:  { label: 'RIGHT',  padIndex: 15, defaultKey: 'ArrowRight', verbFamily: 'dpad',           contexts: { field: 'right',    text: null,        menu: 'right',    card_table: 'right',   map: 'right' } }
+  };
+
+  function validateVerbFamilies(map) {
+    var errors = [];
+    var padUsed = {};
+    var validPad = { 0:1,1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1,9:1,12:1,13:1,14:1,15:1 };
+    var confirmVerbs = { interact:1, advance:1, confirm:1 };
+    var attackVerbs = { attack:1 };
+    var cancelVerbs = { back:1, skip_hold:1 };
+    var required = {
+      field: ['interact', 'jump', 'attack', 'tool', 'summon', 'dash', 'pause', 'map', 'up', 'down', 'left', 'right'],
+      text: ['advance', 'skip_hold', 'pause'],
+      menu: ['confirm', 'back', 'prev_tab', 'next_tab', 'resume', 'map', 'up', 'down', 'left', 'right'],
+      card_table: ['confirm', 'back', 'inspect', 'prev', 'next', 'pause', 'up', 'down', 'left', 'right'],
+      map: ['confirm', 'back', 'prev_zone', 'next_zone', 'resume', 'close', 'up', 'down', 'left', 'right']
+    };
+    var seenByCtx = { field:{}, text:{}, menu:{}, card_table:{}, map:{} };
+    var keys = Object.keys(map || {});
+    for (var i = 0; i < keys.length; i++) {
+      var btnName = keys[i];
+      var b = map[btnName];
+      if (!b || !b.contexts) { errors.push(btnName + ': missing contexts'); continue; }
+      if (!validPad[b.padIndex]) errors.push(btnName + ': invalid padIndex ' + b.padIndex);
+      if (padUsed[b.padIndex]) errors.push(btnName + ': duplicate padIndex ' + b.padIndex);
+      padUsed[b.padIndex] = btnName;
+      var hasConfirm = false, hasAttack = false, hasCancel = false;
+      for (var c = 0; c < SNES_CONTEXTS.length; c++) {
+        var ctxName = SNES_CONTEXTS[c];
+        var v = b.contexts[ctxName];
+        if (!v) continue;
+        seenByCtx[ctxName][v] = btnName;
+        if (confirmVerbs[v]) hasConfirm = true;
+        if (attackVerbs[v]) hasAttack = true;
+        if (cancelVerbs[v]) hasCancel = true;
+      }
+      if (hasAttack && hasConfirm) errors.push(btnName + ': verb-family violation (attack + confirm/interact)');
+      if (hasConfirm && hasCancel) errors.push(btnName + ': verb-family violation (confirm + cancel/back)');
+      if (hasAttack && hasCancel) errors.push(btnName + ': verb-family violation (attack + cancel/back)');
+    }
+    if (!map.A || map.A.contexts.field !== 'interact' || map.A.contexts.text !== 'advance' || map.A.contexts.menu !== 'confirm') {
+      errors.push('A must map to confirm family (interact/advance/confirm)');
+    }
+    if (!map.B || map.B.contexts.field !== 'jump' || map.B.contexts.menu !== 'back') {
+      errors.push('B must map to cancel_jump family (jump/skip_hold/back)');
+    }
+    var reqCtxs = Object.keys(required);
+    for (var rc = 0; rc < reqCtxs.length; rc++) {
+      var cname = reqCtxs[rc];
+      for (var rv = 0; rv < required[cname].length; rv++) {
+        var verb = required[cname][rv];
+        if (!seenByCtx[cname][verb]) errors.push('unreachable verb ' + cname + '.' + verb);
+      }
+    }
+    return { ok: errors.length === 0, errors: errors, padButtonsUsed: Object.keys(padUsed).length };
+  }
+
+  // =========================================================================
+  // SHOT 10: ZERO-TRUNCATION TEXT PAGINATOR (M2, M3, T53, T54)
+  // =========================================================================
+  function paginateText(text, maxPx, linesPerPage, pitchPx) {
+    var pitch = pitchPx || 6;
+    var maxChars = Math.max(8, Math.floor((maxPx || 228) / pitch));
+    var lpp = Math.max(1, linesPerPage || 3);
+    var raw = String(text || '').replace(/[\r\n]+/g, ' ').trim();
+    if (!raw) return { pages: [['']], totalLines: 1, droppedLines: 0, allRenderedText: '', maxChars: maxChars };
+    var words = raw.split(/\s+/);
+    var lines = [];
+    var cur = '';
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      // If a single token exceeds maxChars, split cleanly without dropping a single character
+      while (w.length > maxChars) {
+        if (cur) { lines.push(cur); cur = ''; }
+        lines.push(w.slice(0, maxChars));
+        w = w.slice(maxChars);
+      }
+      if (!cur) cur = w;
+      else if (cur.length + 1 + w.length <= maxChars) cur += ' ' + w;
+      else { lines.push(cur); cur = w; }
+    }
+    if (cur) lines.push(cur);
+    var pages = [];
+    for (var p = 0; p < lines.length; p += lpp) {
+      pages.push(lines.slice(p, p + lpp));
+    }
+    var rendered = [];
+    for (var pi = 0; pi < pages.length; pi++) {
+      for (var li = 0; li < pages[pi].length; li++) rendered.push(pages[pi][li]);
+    }
+    return {
+      pages: pages,
+      totalLines: lines.length,
+      droppedLines: 0,
+      allRenderedText: rendered.join(' '),
+      maxChars: maxChars
+    };
+  }
+
+  var LANDMARK_BY_ID = {};
+  for (var lmi = 0; lmi < LANDMARKS.length; lmi++) LANDMARK_BY_ID[LANDMARKS[lmi].id] = LANDMARKS[lmi];
+  var WING_INTRO_BY_ROOM = { 32: 'lm_08', 50: 'lm_16', 68: 'lm_22', 146: 'lm_39' };
+  var RESCUE_LM_BY_FRIEND = { jimmy: 'lm_15', bri: 'lm_21', sal: 'lm_27' };
+
   var GATCore = {
     Game: Game,
     DATA: DATA,
@@ -3335,7 +3544,9 @@
     applyDinnerParty: applyDinnerParty,
     evaluateCardCombo: evaluateCardCombo,
     computeCompletion: computeCompletion,
-    getRoomTiles: getRoomTiles
+    getRoomTiles: getRoomTiles,
+    CONTROLS: { map: SNES_CONTROL_MAP, contexts: SNES_CONTEXTS, validateVerbFamilies: validateVerbFamilies },
+    TEXT: { paginateText: paginateText, landmarks: LANDMARKS }
   };
 
   root.GATCore = GATCore;
@@ -5056,10 +5267,10 @@
         var m = hSrc.match(/var\s+BUILD_STAMP\s*=\s*'([^']*)'/);
         var stamp = m ? m[1] : '';
         var rendered = hSrc.indexOf("'BUILD: ' + BUILD_STAMP") >= 0;
-        return { ok: stamp.length >= 4 && stamp.indexOf('SHOT 9') >= 0 && rendered, stamp: stamp };
+        return { ok: stamp.length >= 4 && stamp.indexOf('SHOT 10') >= 0 && rendered, stamp: stamp };
       }
       var base = checkT37(htmlSource);
-      var mutHtml = htmlSource ? htmlSource.replace("var BUILD_STAMP = 'SHOT 9';", "var BUILD_STAMP = '';") : '';
+      var mutHtml = htmlSource ? htmlSource.replace("var BUILD_STAMP = 'SHOT 10';", "var BUILD_STAMP = '';") : '';
       var mut = checkT37(mutHtml);
       record('T37', 'Build Stamp Visible', base.ok, 'Build stamp removed', !mut.ok,
         'stamp="' + base.stamp + '" drawn on title screen',
@@ -5823,6 +6034,146 @@
         base);
     })();
 
+
+    // -----------------------------------------------------------------------
+    // T53: Frozen Text Modal + A-Paging + Input Swallow (M2)
+    // -----------------------------------------------------------------------
+    (function testT53() {
+      function checkT53(CMod) {
+        var g = new CMod.Game({ seed: 1010 });
+        g._enterRoom(1, 5600, 18400); // Room 1 has active enemies
+        for (var st = 0; st < 10; st++) { g.input({}); g.step(); } // Settle on floor first
+        if (g.activeEnemies.length > 0) {
+          g.activeEnemies[0].x = g.x + 200;
+          g.activeEnemies[0].y = g.y;
+        }
+        var bri = null;
+        for (var i = 0; i < CMod.TEXT.landmarks.length; i++) {
+          if (CMod.TEXT.landmarks[i].id === 'lm_21') { bri = CMod.TEXT.landmarks[i]; break; }
+        }
+        if (!bri) return { ok: false, reason: 'no_bri_lm' };
+        g.openTextModal(bri.title, bri.text, 'rescue');
+        var tick0 = g.tick;
+        var hp0 = g.hp;
+        var ex0 = g.activeEnemies.length > 0 ? g.activeEnemies[0].x : 0;
+        // Step 60 ticks while text modal is open with enemy right next to player
+        for (var t = 0; t < 60; t++) {
+          g.input({ left: false, right: false, up: false, down: false, jump: false, attack: false, tool: false, summon: false, interact: false, dash: false });
+          g.step();
+        }
+        var frozenOk = (g.tick === tick0 && g.hp === hp0 && (g.activeEnemies.length === 0 || g.activeEnemies[0].x === ex0));
+        // Page through whole Bri Cat rescue text via A (interact)
+        var seenLines = [];
+        var safety = 0;
+        while (g.textModal && safety < 20) {
+          var pg = g.textModal.pages[g.textModal.pageIndex] || [];
+          for (var li = 0; li < pg.length; li++) seenLines.push(pg[li]);
+          g.input({ interact: true, jump: false });
+          g.step();
+          if (g.textModal) {
+            g.input({ interact: false, jump: false });
+            g.step();
+          }
+          safety++;
+        }
+        // Closing press is still held: verify input swallow prevents jump or re-open on next tick
+        g.input({ interact: true, jump: false });
+        g.step();
+        var swallowA = (!g.textModal && g.events.indexOf('jump') < 0 && g.events.indexOf('attack') < 0);
+        // Also test B-skip hold swallow: open a 1-page text, hold jump (B) to skip-close, keep holding B -> must NOT jump!
+        g.openTextModal('Sign', 'Short test sign.', 'sign');
+        g.input({ jump: true }); g.step(); // closes modal via B-skip
+        g.input({ jump: true }); g.step(); // B still held -> must be swallowed (no jump!)
+        var swallowB = (!g.textModal && g.events.indexOf('jump') < 0 && g.jumpBufferTimer === 0);
+        var swallowOk = swallowA && swallowB;
+        var joined = seenLines.join(' ');
+        var wholeBriOk = joined.indexOf('Horrmann brewhouse is on me') >= 0 && joined.indexOf('flatten that wizard.') >= 0;
+        return {
+          ok: frozenOk && wholeBriOk && swallowOk && safety >= 2,
+          frozenOk: frozenOk,
+          pagesAdvanced: safety,
+          wholeBriOk: wholeBriOk,
+          swallowOk: swallowOk
+        };
+      }
+      var base = checkT53(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('if (this.textModal) {', 'if (false && this.textModal) {');
+      }, loadCoreFn);
+      var mut = checkT53(MutCore);
+      record('T53', 'Text Freeze & Paging (Bri Cat Rescue)', base.ok, 'Sim keeps running while text open', !mut.ok,
+        'frozen=' + base.frozenOk + ', pages=' + base.pagesAdvanced + ', wholeBri=' + base.wholeBriOk + ', swallow=' + base.swallowOk,
+        base);
+    })();
+
+    // -----------------------------------------------------------------------
+    // T54: Zero Dropped Lines Across Every Data String (M3)
+    // -----------------------------------------------------------------------
+    (function testT54() {
+      function checkT54(CMod) {
+        var allStrings = [];
+        // All zone prop texts (raw + prop.name + ': ' prefix)
+        var zp = CMod.DATA.zoneProps || [];
+        for (var z = 0; z < zp.length; z++) {
+          for (var p = 0; p < zp[z].length; p++) {
+            if (zp[z][p].text) {
+              allStrings.push(zp[z][p].text);
+              allStrings.push(zp[z][p].name + ': ' + zp[z][p].text);
+            }
+          }
+        }
+        // All landmarks (incl. Bri Cat 177-char rescue), card intros, upgrades, boss taunts, text beats, room/zone names
+        var lms = CMod.TEXT.landmarks || [];
+        for (var i = 0; i < lms.length; i++) allStrings.push(lms[i].text);
+        var ops = CMod.DATA.cardOpponents || [];
+        for (var oi = 0; oi < ops.length; oi++) if (ops[oi].tableIntro) allStrings.push(ops[oi].tableIntro);
+        var upgs = CMod.DATA.upgrades || [];
+        for (var ui = 0; ui < upgs.length; ui++) if (upgs[ui].desc) allStrings.push(upgs[ui].desc);
+        var bosses = CMod.DATA.bosses || [];
+        for (var bi = 0; bi < bosses.length; bi++) if (bosses[bi].taunt) allStrings.push(bosses[bi].taunt);
+        var beats = CMod.DATA.textBeats || [];
+        for (var ti = 0; ti < beats.length; ti++) if (beats[ti].text) allStrings.push(beats[ti].text);
+        for (var ri = 0; ri < CMod.MAP.rooms.length; ri++) allStrings.push(CMod.MAP.rooms[ri].name);
+        for (var zi = 0; zi < CMod.MAP.zones.length; zi++) allStrings.push(CMod.MAP.zones[zi].name);
+
+        var dropped = 0, mismatched = 0, maxPages = 1;
+        for (var k = 0; k < allStrings.length; k++) {
+          var norm = String(allStrings[k] || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+          var pg = CMod.TEXT.paginateText(norm, 228, 3, 6);
+          dropped += pg.droppedLines;
+          if (pg.pages.length > maxPages) maxPages = pg.pages.length;
+          if (pg.allRenderedText.replace(/\s+/g, ' ').trim() !== norm) mismatched++;
+        }
+        return { ok: (allStrings.length >= 400 && dropped === 0 && mismatched === 0), totalStrings: allStrings.length, dropped: dropped, mismatched: mismatched, maxPages: maxPages };
+      }
+      var base = checkT54(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace('if (cur) lines.push(cur);', 'if (cur) lines.push(cur); if (lines.length > 2) lines = lines.slice(0, 2);');
+      }, loadCoreFn);
+      var mut = checkT54(MutCore);
+      record('T54', 'No Dropped Lines (All Data Strings)', base.ok, '2-line cap restored (silent drop)', !mut.ok,
+        'strings=' + base.totalStrings + ', dropped=' + base.dropped + ', mismatched=' + base.mismatched + ', maxPages=' + base.maxPages,
+        base);
+    })();
+
+    // -----------------------------------------------------------------------
+    // T55: SNES Verb-Family Consistency & Gamepad Reachability (M4, M5)
+    // -----------------------------------------------------------------------
+    (function testT55() {
+      function checkT55(CMod) {
+        var res = CMod.CONTROLS.validateVerbFamilies(CMod.CONTROLS.map);
+        return { ok: res.ok && res.padButtonsUsed === 12, errors: res.errors, padButtonsUsed: res.padButtonsUsed };
+      }
+      var base = checkT55(Core);
+      var MutCore = cloneCore(coreSource, function (s) {
+        return s.replace("field: 'interact', text: 'advance'", "field: 'attack', text: 'advance'");
+      }, loadCoreFn);
+      var mut = checkT55(MutCore);
+      record('T55', 'SNES Verb-Family & Pad Reachability', base.ok, 'A attacks in field (verb-family violation)', !mut.ok,
+        'valid=' + base.ok + ', padButtons=' + base.padButtonsUsed + '/12, errors=' + base.errors.length,
+        base);
+    })();
+
     return results;
   }
 
@@ -6329,34 +6680,112 @@
   window.__GAT_AUDIO_ENGINE__ = AudioEngine;
 
   // =========================================================================
-  // INPUT & KEY REMAPPING + GAMEPAD SUPPORT
+  // SHOT 10: SNES CONTEXT-DEPENDENT CONTROLS & FULL GAMEPAD SUPPORT (M4, M5, T55, T56)
   // =========================================================================
-  var keyBindings = {
-    left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown',
-    jump: 'KeyZ', attack: 'KeyX', tool: 'KeyC', summon: 'KeyV', interact: 'KeyE', pause: 'Escape'
-  };
-  var keysDown = {};
-  var remappingAction = null;
-
-  function pollGamepad(frame) {
-    if (!navigator.getGamepads) return;
-    var pads = navigator.getGamepads();
-    if (!pads) return;
-    for (var i = 0; i < pads.length; i++) {
-      var gp = pads[i];
-      if (!gp) continue;
-      if (gp.axes[0] < -0.4 || (gp.buttons[14] && gp.buttons[14].pressed)) frame.left = true;
-      if (gp.axes[0] > 0.4 || (gp.buttons[15] && gp.buttons[15].pressed)) frame.right = true;
-      if (gp.axes[1] < -0.4 || (gp.buttons[12] && gp.buttons[12].pressed)) frame.up = true;
-      if (gp.axes[1] > 0.4 || (gp.buttons[13] && gp.buttons[13].pressed)) frame.down = true;
-      if (gp.buttons[0] && gp.buttons[0].pressed) frame.jump = true;
-      if (gp.buttons[2] && gp.buttons[2].pressed) frame.attack = true;
-      if (gp.buttons[1] && gp.buttons[1].pressed) frame.tool = true;
-      if (gp.buttons[3] && gp.buttons[3].pressed) frame.summon = true;
-      if (gp.buttons[5] && gp.buttons[5].pressed) frame.interact = true;
-      break;
-    }
+  var SNES_MAP = GATCore.CONTROLS.map;
+  var SNES_BUTTON_ORDER = ['A', 'B', 'Y', 'X', 'L', 'R', 'Start', 'Select', 'Up', 'Down', 'Left', 'Right'];
+  var keyBindings = {};
+  var padBindings = {};
+  for (var sbi = 0; sbi < SNES_BUTTON_ORDER.length; sbi++) {
+    var sbk = SNES_BUTTON_ORDER[sbi];
+    keyBindings[sbk] = SNES_MAP[sbk].defaultKey;
+    padBindings[sbk] = SNES_MAP[sbk].padIndex;
   }
+  var keysDown = {};
+  var padDown = {};
+  var prevPadDown = {};
+  var remappingAction = null;
+  var remappingMode = 'key'; // 'key' | 'pad'
+  var mapHighlightZone = -1;
+  var cardInspectMode = false;
+
+  function getActiveContext() {
+    if (menuOpen) {
+      if (menuScreen === 'card_table') return 'card_table';
+      if (menuScreen === 'map') return 'map';
+      return 'menu';
+    }
+    if (game && game.textModal) return 'text';
+    return 'field';
+  }
+
+  function resolveSnesButtonFromKey(code) {
+    for (var i = 0; i < SNES_BUTTON_ORDER.length; i++) {
+      var b = SNES_BUTTON_ORDER[i];
+      if (keyBindings[b] === code) return b;
+    }
+    if (code === 'Escape') return 'Start'; // Desktop secondary alias for Start/Pause
+    return null;
+  }
+
+  function pollGamepadState() {
+    var cur = {};
+    for (var i = 0; i < SNES_BUTTON_ORDER.length; i++) cur[SNES_BUTTON_ORDER[i]] = false;
+    if (navigator.getGamepads) {
+      var pads = navigator.getGamepads();
+      if (pads) {
+        for (var pi = 0; pi < pads.length; pi++) {
+          var gp = pads[pi];
+          if (!gp || !gp.buttons) continue;
+          // Support gamepad remapping when waiting for a pad button
+          if (remappingAction && remappingMode === 'pad') {
+            for (var bi = 0; bi < gp.buttons.length; bi++) {
+              if (gp.buttons[bi] && gp.buttons[bi].pressed) {
+                padBindings[remappingAction] = bi;
+                SNES_MAP[remappingAction].padIndex = bi;
+                enqueueToast('Bound PAD ' + remappingAction + ' to B' + bi);
+                remappingAction = null;
+                remappingMode = 'key';
+                break;
+              }
+            }
+          }
+          for (var s = 0; s < SNES_BUTTON_ORDER.length; s++) {
+            var bn = SNES_BUTTON_ORDER[s];
+            var idx = padBindings[bn];
+            if (gp.buttons[idx] && gp.buttons[idx].pressed) cur[bn] = true;
+          }
+          if (gp.axes && gp.axes.length >= 2) {
+            if (gp.axes[0] < -0.4) cur.Left = true;
+            if (gp.axes[0] > 0.4) cur.Right = true;
+            if (gp.axes[1] < -0.4) cur.Up = true;
+            if (gp.axes[1] > 0.4) cur.Down = true;
+          }
+          break;
+        }
+      }
+    }
+    var pressed = {};
+    for (var k = 0; k < SNES_BUTTON_ORDER.length; k++) {
+      var nm = SNES_BUTTON_ORDER[k];
+      pressed[nm] = !!cur[nm] && !prevPadDown[nm];
+      prevPadDown[nm] = !!cur[nm];
+      padDown[nm] = !!cur[nm];
+    }
+    return { held: cur, pressed: pressed };
+  }
+
+  function applyFieldInputs(frame, gpHeld) {
+    // Map SNES buttons in 'field' context strictly via SNES_CONTROL_MAP
+    var isHeld = function (btn) { return !!keysDown[keyBindings[btn]] || !!(gpHeld && gpHeld[btn]); };
+    frame.left = isHeld('Left');
+    frame.right = isHeld('Right');
+    frame.up = isHeld('Up');
+    frame.down = isHeld('Down');
+    frame.interact = isHeld('A'); // A = interact/talk (field) & advance (text)
+    frame.jump = isHeld('B');     // B = jump (field) & skip_hold (text)
+    frame.attack = isHeld('Y');   // Y = attack (field)
+    frame.tool = isHeld('X');     // X = tool (field)
+    frame.summon = isHeld('L');   // L = summon (field)
+    frame.dash = isHeld('R');     // R = dash (field)
+  }
+
+  window.__GAT_CONTROLS__ = {
+    map: SNES_MAP,
+    keyBindings: keyBindings,
+    padBindings: padBindings,
+    getContext: getActiveContext
+  };
 
   // =========================================================================
   // GAME STATE, FX TIMERS, SAVES, PERFORMANCE INSTRUMENTATION
@@ -6438,7 +6867,7 @@
   // =========================================================================
   // SHOT 6: SNES ENVELOPE RENDERER (256x224) + IN-CANVAS MENUS + 5x7 FONT
   // =========================================================================
-  var BUILD_STAMP = 'SHOT 9';
+  var BUILD_STAMP = 'SHOT 10';
   window.__GAT_BUILD_STAMP__ = BUILD_STAMP;
 
   var canvas = document.getElementById('gat-canvas');
@@ -6667,30 +7096,27 @@
     return { font: '3x5', widthPx: s.length * 4, fits: (s.length * 4 <= maxPx) };
   }
 
+  var textAuditDroppedLines = 0;
   function drawPixelTextWrapFit(text, x, y, maxPx, color, shadowColor, maxLines) {
-    var useCompact = (String(text || '').length * 6 > maxPx * (maxLines || 2));
+    var s = String(text || '').replace(/[\r\n]+/g, ' ').trim();
+    var useCompact = !!(maxLines && (s.length * 6 > maxPx * maxLines));
     var pitch = useCompact ? 4 : 6;
     var lineH = useCompact ? 7 : 9;
-    var maxChars = Math.max(8, Math.floor(maxPx / pitch));
-    var words = String(text || '').split(/\s+/);
-    var lines = [];
-    var cur = '';
-    for (var i = 0; i < words.length; i++) {
-      var w = words[i];
-      if (!cur) cur = w;
-      else if (cur.length + 1 + w.length <= maxChars) cur += ' ' + w;
-      else { lines.push(cur); cur = w; }
-    }
-    if (cur) lines.push(cur);
+    var pg = GATCore.TEXT.paginateText(s, maxPx, 999, pitch);
+    var lines = pg.pages[0] || [];
     var lim = maxLines ? Math.min(lines.length, maxLines) : lines.length;
+    var dropped = Math.max(0, lines.length - lim);
+    if (dropped > 0) textAuditDroppedLines += dropped;
     for (var l = 0; l < lim; l++) {
       if (useCompact) drawPixelTextCompact(lines[l], x, y + l * lineH, color, shadowColor, maxPx);
       else drawPixelText(lines[l], x, y + l * lineH, color, shadowColor, maxPx);
     }
-    return lim;
+    return { linesRendered: lim, totalLines: lines.length, droppedLines: dropped, lineH: lineH };
   }
 
   window.__GAT_TEXT_AUDIT__ = {
+    getDroppedLines: function () { return textAuditDroppedLines; },
+    paginateText: GATCore.TEXT.paginateText,
     measureFit: function (text, maxPx) {
       var s = String(text || '');
       var w6 = s.length * 6;
@@ -6708,13 +7134,21 @@
   }
 
   var floatingTexts = [];
+  var toastQueue = [];
   var statusToast = 'Year 20XX. Giuseppe Neko picks the brass earpiece back up.';
-  var statusToastTimer = 260;
+  var statusToastTimer = 220;
 
-  function setStatus(msg) {
-    statusToast = String(msg || '');
-    statusToastTimer = 260;
+  function enqueueToast(msg) {
+    var s = String(msg || '').trim();
+    if (!s) return;
+    if (statusToastTimer <= 0) {
+      statusToast = s;
+      statusToastTimer = 180;
+    } else if (statusToast !== s && toastQueue[toastQueue.length - 1] !== s) {
+      toastQueue.push(s);
+    }
   }
+  function setStatus(msg) { enqueueToast(msg); }
 
   // =========================================================================
   // IN-CANVAS SNES MENU STATE (M3, M4, T34, T36)
@@ -6733,7 +7167,7 @@
     { id: 'motion',     label: 'REDUCED MOTION' },
     { id: 'verify',     label: 'VERIFY' }
   ];
-  var CONTROL_KEYS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'tool', 'summon', 'interact', 'pause'];
+  var CONTROL_KEYS = ['A', 'B', 'Y', 'X', 'L', 'R', 'Start', 'Select'];
   var DIFF_ORDER = ['story', 'standard', 'punishment'];
 
   var menuOpen = false;
@@ -7422,7 +7856,7 @@
     if ((Math.floor(titleTick / 24) % 2) === 0 || reducedMotion) {
       drawPixelText('PRESS ANY KEY OR CLICK', 62, 110, '#fbf236', '#141013');
     }
-    drawPixelText('Z:JUMP X:CANE ESC:MENU', 62, 126, '#c9d1d9', '#141013');
+    drawPixelTextFit('B/Z:JUMP Y/A:ATK A/X:ACT START:MENU', 16, 126, 224, '#c9d1d9', '#141013');
 
     // M7, T37: Visible Build Stamp on Title Screen
     ctx.fillStyle = 'rgba(10, 12, 18, 0.88)';
@@ -7771,15 +8205,53 @@
       drawPixelTextFit(zn.name, 124, 14, 130, '#9badb7', '#141013');
     }
 
-    // In-canvas SNES Story / Status Toast Bar (auto-fades; never permanent clutter)
-    if (!window.__GAT_DEBUG_HIDE_HUD__ && statusToastTimer > 0 && !game.activeBoss && !menuOpen) {
-      statusToastTimer--;
-      ctx.fillStyle = 'rgba(10, 12, 18, 0.88)';
-      ctx.fillRect(4, 26, 248, 22);
-      ctx.strokeStyle = '#8f563b';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(4.5, 26.5, 247, 21);
-      drawPixelTextWrapFit(statusToast, 8, 29, 240, '#f2e6d8', '#141013', 2);
+    // Shot 10 (M2): Non-blocking queued status toast (auto-sized height, ZERO dropped lines)
+    if (!window.__GAT_DEBUG_HIDE_HUD__ && !game.textModal && !menuOpen) {
+      if (statusToastTimer <= 0 && toastQueue.length > 0) {
+        statusToast = toastQueue.shift();
+        statusToastTimer = 180;
+      }
+      if (statusToastTimer > 0 && !game.activeBoss) {
+        statusToastTimer--;
+        var tPg = GATCore.TEXT.paginateText(statusToast, 240, 999, 4);
+        var tLines = tPg.pages[0] || [''];
+        var boxH = Math.max(15, tLines.length * 7 + 6);
+        ctx.fillStyle = 'rgba(10, 12, 18, 0.88)';
+        ctx.fillRect(4, 26, 248, boxH);
+        ctx.strokeStyle = '#8f563b';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(4.5, 26.5, 247, boxH - 1);
+        for (var tl = 0; tl < tLines.length; tl++) {
+          drawPixelTextCompact(tLines[tl], 8, 29 + tl * 7, '#f2e6d8', '#141013', 240);
+        }
+      }
+    }
+
+    // Shot 10 (M2, T53): Visibly distinct Frozen Text Modal (world frozen behind scrim, paged 5x7 text, ZERO dropped lines)
+    if (game.textModal && !menuOpen) {
+      var tm = game.textModal;
+      ctx.fillStyle = 'rgba(4, 6, 12, 0.42)';
+      ctx.fillRect(0, 24, C.LOGICAL_W, C.LOGICAL_H - 24);
+      // Speaker nameplate tab
+      if (tm.speaker) {
+        var spW = Math.min(180, Math.max(68, tm.speaker.length * 4 + 14));
+        drawBox(8, 134, spW, 13, '#1a1f2c', '#fbf236');
+        drawPixelTextFit(tm.speaker, 12, 137, spW - 8, '#fbf236', '#141013');
+      }
+      // Main SNES dialogue box
+      drawBox(6, 146, 244, 72, '#0b0e16', '#d9a066');
+      ctx.strokeStyle = '#fbf236';
+      ctx.strokeRect(8.5, 148.5, 239, 67);
+      // Page indicator badge
+      var pgLabel = 'PG ' + (tm.pageIndex + 1) + '/' + tm.pages.length;
+      drawPixelTextCompact(pgLabel, 214, 152, '#9badb7', '#141013', 34);
+      var curPageLines = tm.pages[tm.pageIndex] || [];
+      for (var pl = 0; pl < curPageLines.length; pl++) {
+        drawPixelText(curPageLines[pl], 14, 160 + pl * 13, '#f2e6d8', '#141013', 228);
+      }
+      var hasMore = (tm.pageIndex + 1 < tm.pages.length);
+      var promptTxt = hasMore ? 'A/X:NEXT   B/Z:HOLD SKIP' : 'A/X:CLOSE  B/Z:HOLD SKIP';
+      drawPixelTextCompact(promptTxt, 14, 206, '#fbf236', '#141013', 228);
     }
 
     if (menuOpen) renderInCanvasMenu();
@@ -7809,8 +8281,8 @@
         else if (it.id === 'motion') label = 'MOT:' + (reducedMotion ? 'LOW' : 'FULL');
         drawPixelText((sel ? '>' : ' ') + label, ix, iy, sel ? '#fbf236' : '#e6edf3', '#141013', 114);
       }
-      drawPixelText('ARROWS:MOVE Z:OK X:BACK', 14, 186, '#d9a066', '#141013');
-      drawPixelText('L/R:VOL/DIFF/MOTION', 14, 198, '#8b949e', '#141013');
+      drawPixelTextFit('A/X:OK  B/Z:BACK  L/R:TABS  SEL:MAP', 14, 188, 228, '#d9a066', '#141013');
+      drawPixelTextFit('START:RESUME  D-PAD:MOVE/ADJUST', 14, 198, 228, '#8b949e', '#141013');
     } else if (menuScreen === 'map') {
       drawPixelText('TRUTY VI CASTLE (' + s.visitedRooms.length + '/160)', 14, 14, '#fbf236', '#141013');
       // Shot 8 (M8): Castlevania-style rectangular castle block blueprint (zero diagonal spaghetti, zero internal labels)
@@ -7945,8 +8417,8 @@
           ctx.strokeRect(cx + 0.5, cy + 0.5, 33, 33);
         }
       }
-      // Player hand on right
-      drawPixelText('HAND (Q/W):', 140, 42, '#d9a066', '#141013');
+      // Player hand on right (SNES L/R cycle, Y inspect, A place, B back)
+      drawPixelText('HAND (L/R):', 140, 42, '#d9a066', '#141013');
       for (var hi = 0; hi < mObj.playerHand.length; hi++) {
         var hcid = mObj.playerHand[hi];
         var hc = DATA.cards[hcid];
@@ -7954,11 +8426,15 @@
         drawPixelTextFit((hSel ? '>' : ' ') + hc.name, 138, 56 + hi * 15, 106, hSel ? '#fbf236' : '#e6edf3', '#141013');
       }
       if (mObj.finished) {
-        drawPixelText('WINNER: ' + mObj.winner.toUpperCase() + ' (Z:REMATCH)', 14, 166, '#3fb950', '#141013');
+        drawPixelTextFit('WINNER: ' + mObj.winner.toUpperCase() + ' (A/X:REMATCH)', 14, 166, 228, '#3fb950', '#141013');
+      } else if (cardInspectMode && selectedTriadCard >= 0 && DATA.cards[selectedTriadCard]) {
+        var ic = DATA.cards[selectedTriadCard];
+        var inspTxt = ic.name + ' [' + ic.type.toUpperCase() + '] ' + (ic.desc || ('PWR ' + ic.power));
+        drawPixelTextWrapFit(inspTxt, 14, 160, 224, '#7cc4ff', '#141013', 4);
       } else {
-        drawPixelTextWrapFit(triadBanner || 'ARROWS:CELL Z:PLACE', 14, 160, 224, '#d9a066', '#141013', 3);
+        drawPixelTextWrapFit(triadBanner || 'D-PAD:CELL A:PLACE', 14, 160, 224, '#d9a066', '#141013', 4);
       }
-      drawPixelText('ARROWS:CELL Z:PLACE X:BACK', 14, 198, '#9badb7', '#141013');
+      drawPixelTextFit('A:PLACE B:BACK Y:INSPECT L/R:HAND', 14, 198, 228, '#9badb7', '#141013');
     } else if (menuScreen === 'password') {
       var pw = GATCore.PASSWORD.encode(s);
       drawPixelText('PASSWORD (CODEC V1)', 14, 14, '#fbf236', '#141013');
@@ -7985,14 +8461,29 @@
       }
       drawPixelText('Z:SAVE  C:LOAD  X:BACK', 14, 196, '#d9a066', '#141013');
     } else if (menuScreen === 'controls') {
-      drawPixelText('CONTROLS (GAMEPAD OK)', 14, 14, '#fbf236', '#141013');
+      drawPixelTextFit('SNES CONTROLS (PAD + KEY REMAP)', 14, 14, 228, '#fbf236', '#141013');
+      drawPixelTextCompact('BTN KEY   PAD FLD    TXT   MNU  CRD  MAP', 14, 28, '#9badb7', '#141013', 228);
+      var shortKey = function (c) { return String(c || '').replace('Key', '').replace('Arrow', '').replace('ShiftLeft', 'SHFT').replace('Enter', 'ENT').slice(0, 5).toUpperCase(); };
+      var shortVerb = function (v) { return v ? String(v).replace('interact','ACT').replace('advance','NEXT').replace('skip_hold','SKIP').replace('confirm','OK').replace('prev_tab','PRV').replace('next_tab','NXT').replace('prev_zone','PRV').replace('next_zone','NXT').replace('inspect','INSP').replace('resume','RES').replace('pause','PAU').replace('summon','SUM').replace('attack','ATK').replace('jump','JMP').replace('dash','DSH').replace('tool','TOL').replace('back','BCK').replace('close','CLS').slice(0, 5).toUpperCase() : '-'; };
       for (var ki = 0; ki < CONTROL_KEYS.length; ki++) {
         var act = CONTROL_KEYS[ki];
+        var bDef = SNES_MAP[act];
         var selK = (ki === subCursor);
-        var val = (remappingAction === act) ? '<PRESS KEY>' : keyBindings[act];
-        drawPixelText((selK ? '>' : ' ') + act.toUpperCase() + ': ' + val, 14, 30 + ki * 15, selK ? '#fbf236' : '#e6edf3', '#141013', 228);
+        var kStr = (remappingAction === act && remappingMode === 'key') ? 'KEY?' : shortKey(keyBindings[act]);
+        var pStr = (remappingAction === act && remappingMode === 'pad') ? 'PAD?' : ('B' + padBindings[act]);
+        var rowTxt = (selK ? '>' : ' ')
+          + (bDef.label + '   ').slice(0, 3) + ' '
+          + (kStr + '     ').slice(0, 5) + ' '
+          + (pStr + '   ').slice(0, 3) + ' '
+          + (shortVerb(bDef.contexts.field) + '      ').slice(0, 6) + ' '
+          + (shortVerb(bDef.contexts.text) + '     ').slice(0, 5) + ' '
+          + (shortVerb(bDef.contexts.menu) + '    ').slice(0, 4) + ' '
+          + (shortVerb(bDef.contexts.card_table) + '    ').slice(0, 4) + ' '
+          + shortVerb(bDef.contexts.map);
+        drawPixelTextCompact(rowTxt, 12, 42 + ki * 16, selK ? '#fbf236' : '#e6edf3', '#141013', 232);
       }
-      drawPixelText('Z:REMAP  X:BACK', 14, 196, '#d9a066', '#141013');
+      drawPixelTextCompact('D-PAD: ARROWS / PAD B12-B15 (ALL CONTEXTS)', 14, 178, '#7cc4ff', '#141013', 228);
+      drawPixelTextFit('A:REMAP KEY  Y:REMAP PAD  B:BACK', 14, 194, 228, '#d9a066', '#141013');
     } else if (menuScreen === 'verify') {
       var list = verifyResultsCache || [];
       var pCnt = 0, kCnt = 0, skCnt = 0;
@@ -8031,14 +8522,42 @@
       return;
     }
 
-    var isConfirm = (code === 'KeyZ' || code === 'Enter' || code === 'Space');
-    var isBack = (code === 'KeyX' || code === 'Escape' || code === 'Backspace');
+    var btn = resolveSnesButtonFromKey(code);
+    if (!btn) {
+      if (code === 'Space') btn = 'A';
+      else if (code === 'Backspace') btn = 'B';
+    }
+    handleMenuSnesButton(btn);
+  }
+
+  var MENU_TAB_SCREENS = ['main', 'map', 'cards', 'shop', 'card_table', 'password', 'saves', 'controls', 'verify'];
+  function handleMenuSnesButton(btn) {
+    if (!btn) return;
+    var ctxName = getActiveContext();
+    var verb = SNES_MAP[btn] ? SNES_MAP[btn].contexts[ctxName] : null;
+    var isConfirm = (verb === 'confirm');
+    var isBack = (verb === 'back');
+
+    // Start = resume in menu/map, or pause/toggle in card_table
+    if (btn === 'Start') {
+      if (menuScreen === 'main' || menuScreen === 'map') { closeModal(); return; }
+      menuScreen = 'main'; activeOverlay = 'Pause — Giuseppe Neko'; AudioEngine.playSfx('menu_cancel'); return;
+    }
+    // Select = open/close map
+    if (btn === 'Select') {
+      if (menuScreen === 'map') { closeModal(); return; }
+      if (menuScreen !== 'card_table') { openMenu('map'); return; }
+    }
 
     if (menuScreen === 'main') {
-      if (code === 'ArrowUp') { menuCursor = (menuCursor + PAUSE_ITEMS.length - 1) % PAUSE_ITEMS.length; AudioEngine.playSfx('menu_move'); }
-      else if (code === 'ArrowDown') { menuCursor = (menuCursor + 1) % PAUSE_ITEMS.length; AudioEngine.playSfx('menu_move'); }
-      else if (code === 'ArrowLeft' || code === 'ArrowRight') {
-        var dir = code === 'ArrowRight' ? 1 : -1;
+      if (btn === 'Up') { menuCursor = (menuCursor + PAUSE_ITEMS.length - 1) % PAUSE_ITEMS.length; AudioEngine.playSfx('menu_move'); }
+      else if (btn === 'Down') { menuCursor = (menuCursor + 1) % PAUSE_ITEMS.length; AudioEngine.playSfx('menu_move'); }
+      else if (btn === 'L' || btn === 'R') {
+        var ti = MENU_TAB_SCREENS.indexOf(menuScreen);
+        var nextTab = MENU_TAB_SCREENS[(ti + (btn === 'R' ? 1 : MENU_TAB_SCREENS.length - 1)) % MENU_TAB_SCREENS.length];
+        openMenu(nextTab);
+      } else if (btn === 'Left' || btn === 'Right') {
+        var dir = btn === 'Right' ? 1 : -1;
         var curId = PAUSE_ITEMS[menuCursor].id;
         if (curId === 'audio') {
           AudioEngine.setVolume(Math.round((AudioEngine.volume + dir * 0.1) * 10) / 10);
@@ -8080,14 +8599,26 @@
     }
 
     if (isBack) {
+      cardInspectMode = false;
       menuScreen = 'main';
       activeOverlay = 'Pause — Giuseppe Neko';
       AudioEngine.playSfx('menu_cancel');
       return;
     }
 
+    // L/R tab cycling across non-card-table, non-map sub-menus
+    if ((btn === 'L' || btn === 'R') && menuScreen !== 'card_table' && menuScreen !== 'map') {
+      var ti2 = MENU_TAB_SCREENS.indexOf(menuScreen);
+      var nextTab2 = MENU_TAB_SCREENS[(ti2 + (btn === 'R' ? 1 : MENU_TAB_SCREENS.length - 1)) % MENU_TAB_SCREENS.length];
+      openMenu(nextTab2);
+      return;
+    }
+
     if (menuScreen === 'map') {
-      if (isConfirm) {
+      if (btn === 'L' || btn === 'R') {
+        mapHighlightZone = ((mapHighlightZone < 0 ? MAP.rooms[game.room].zone : mapHighlightZone) + (btn === 'R' ? 1 : 9)) % 10;
+        AudioEngine.playSfx('menu_move');
+      } else if (isConfirm) {
         var visRelays = [];
         for (var r = 0; r < MAP.rooms.length; r++) {
           if (MAP.rooms[r].fastTravel && game.visitedRooms.indexOf(r) >= 0 && r !== game.room) visRelays.push(r);
@@ -8098,11 +8629,11 @@
         }
       }
     } else if (menuScreen === 'cards') {
-      if (code === 'ArrowUp') { subCursor = Math.max(0, subCursor - 1); AudioEngine.playSfx('menu_move'); }
-      else if (code === 'ArrowDown') { subCursor = Math.min(game.cards.length - 1, subCursor + 1); AudioEngine.playSfx('menu_move'); }
-      else if (isConfirm || code === 'KeyC') {
+      if (btn === 'Up') { subCursor = Math.max(0, subCursor - 1); AudioEngine.playSfx('menu_move'); }
+      else if (btn === 'Down') { subCursor = Math.min(game.cards.length - 1, subCursor + 1); AudioEngine.playSfx('menu_move'); }
+      else if (isConfirm || btn === 'X') {
         var cid = game.cards[subCursor];
-        var slot = (code === 'KeyC') ? 1 : 0;
+        var slot = (btn === 'X') ? 1 : 0;
         var eq = game.equippedCards.slice();
         eq[slot] = cid;
         if (eq[0] === eq[1]) eq[1 - slot] = -1;
@@ -8110,8 +8641,8 @@
         AudioEngine.playSfx('menu_confirm');
       }
     } else if (menuScreen === 'shop') {
-      if (code === 'ArrowUp') { subCursor = Math.max(0, subCursor - 1); AudioEngine.playSfx('menu_move'); }
-      else if (code === 'ArrowDown') { subCursor = Math.min(DATA.items.length - 1, subCursor + 1); AudioEngine.playSfx('menu_move'); }
+      if (btn === 'Up') { subCursor = Math.max(0, subCursor - 1); AudioEngine.playSfx('menu_move'); }
+      else if (btn === 'Down') { subCursor = Math.min(DATA.items.length - 1, subCursor + 1); AudioEngine.playSfx('menu_move'); }
       else if (isConfirm) {
         var resBuy = game.buyItem(DATA.items[subCursor].id);
         lastShopBuyOk = !!(resBuy && resBuy.ok);
@@ -8119,33 +8650,39 @@
       }
     } else if (menuScreen === 'card_table') {
       if (activeTriad && activeTriad.finished && isConfirm) { initTriadMatch(true); return; }
-      if (code === 'ArrowLeft') triadCellCursor = (triadCellCursor % 3 === 0) ? triadCellCursor + 2 : triadCellCursor - 1;
-      else if (code === 'ArrowRight') triadCellCursor = (triadCellCursor % 3 === 2) ? triadCellCursor - 2 : triadCellCursor + 1;
-      else if (code === 'ArrowUp') triadCellCursor = (triadCellCursor + 6) % 9;
-      else if (code === 'ArrowDown') triadCellCursor = (triadCellCursor + 3) % 9;
-      else if (code === 'KeyQ' || code === 'KeyW') {
+      if (btn === 'Left') triadCellCursor = (triadCellCursor % 3 === 0) ? triadCellCursor + 2 : triadCellCursor - 1;
+      else if (btn === 'Right') triadCellCursor = (triadCellCursor % 3 === 2) ? triadCellCursor - 2 : triadCellCursor + 1;
+      else if (btn === 'Up') triadCellCursor = (triadCellCursor + 6) % 9;
+      else if (btn === 'Down') triadCellCursor = (triadCellCursor + 3) % 9;
+      else if (btn === 'L' || btn === 'R') {
         if (activeTriad && activeTriad.playerHand.length > 0) {
-          triadHandIdx = (triadHandIdx + (code === 'KeyW' ? 1 : activeTriad.playerHand.length - 1)) % activeTriad.playerHand.length;
+          triadHandIdx = (triadHandIdx + (btn === 'R' ? 1 : activeTriad.playerHand.length - 1)) % activeTriad.playerHand.length;
           selectedTriadCard = activeTriad.playerHand[triadHandIdx];
+          AudioEngine.playSfx('menu_move');
         }
+      } else if (btn === 'Y') {
+        cardInspectMode = !cardInspectMode;
+        AudioEngine.playSfx('menu_move');
       } else if (isConfirm) {
+        cardInspectMode = false;
         playTriadCell(triadCellCursor);
       }
     } else if (menuScreen === 'password') {
       if (isConfirm) { pwInputMode = true; pwInputBuf = ''; }
     } else if (menuScreen === 'saves') {
-      if (code === 'ArrowUp') { subCursor = (subCursor + 2) % 3; AudioEngine.playSfx('menu_move'); }
-      else if (code === 'ArrowDown') { subCursor = (subCursor + 1) % 3; AudioEngine.playSfx('menu_move'); }
+      if (btn === 'Up') { subCursor = (subCursor + 2) % 3; AudioEngine.playSfx('menu_move'); }
+      else if (btn === 'Down') { subCursor = (subCursor + 1) % 3; AudioEngine.playSfx('menu_move'); }
       else if (isConfirm) { saveSlot(subCursor); AudioEngine.playSfx('save'); }
-      else if (code === 'KeyC' || code === 'ArrowRight') { loadSlot(subCursor); closeModal(); }
+      else if (btn === 'X' || btn === 'Right') { loadSlot(subCursor); closeModal(); }
     } else if (menuScreen === 'controls') {
-      if (code === 'ArrowUp') { subCursor = (subCursor + CONTROL_KEYS.length - 1) % CONTROL_KEYS.length; AudioEngine.playSfx('menu_move'); }
-      else if (code === 'ArrowDown') { subCursor = (subCursor + 1) % CONTROL_KEYS.length; AudioEngine.playSfx('menu_move'); }
-      else if (isConfirm) { remappingAction = CONTROL_KEYS[subCursor]; }
+      if (btn === 'Up') { subCursor = (subCursor + CONTROL_KEYS.length - 1) % CONTROL_KEYS.length; AudioEngine.playSfx('menu_move'); }
+      else if (btn === 'Down') { subCursor = (subCursor + 1) % CONTROL_KEYS.length; AudioEngine.playSfx('menu_move'); }
+      else if (isConfirm) { remappingAction = CONTROL_KEYS[subCursor]; remappingMode = 'key'; }
+      else if (btn === 'Y') { remappingAction = CONTROL_KEYS[subCursor]; remappingMode = 'pad'; }
     } else if (menuScreen === 'verify') {
       var maxScr = Math.max(0, (verifyResultsCache ? verifyResultsCache.length : 0) - 10);
-      if (code === 'ArrowUp') verifyScroll = Math.max(0, verifyScroll - 1);
-      else if (code === 'ArrowDown') verifyScroll = Math.min(maxScr, verifyScroll + 1);
+      if (btn === 'Up') verifyScroll = Math.max(0, verifyScroll - 1);
+      else if (btn === 'Down') verifyScroll = Math.min(maxScr, verifyScroll + 1);
     }
   }
 
@@ -8225,9 +8762,10 @@
       AudioEngine.playSfx('menu_confirm');
       return;
     }
-    if (remappingAction) {
+    if (remappingAction && remappingMode === 'key') {
       keyBindings[remappingAction] = ev.code;
-      setStatus('Bound ' + remappingAction.toUpperCase() + ' to ' + ev.code);
+      SNES_MAP[remappingAction].defaultKey = ev.code;
+      enqueueToast('Bound KEY ' + remappingAction + ' to ' + ev.code);
       remappingAction = null;
       ev.preventDefault();
       return;
@@ -8237,8 +8775,14 @@
       ev.preventDefault();
       return;
     }
-    if (ev.code === keyBindings.pause || ev.code === 'Enter') {
+    var pressedBtn = resolveSnesButtonFromKey(ev.code);
+    if (pressedBtn === 'Start') {
       openMenu('main');
+      ev.preventDefault();
+      return;
+    }
+    if (pressedBtn === 'Select' && !game.textModal) {
+      openMenu('map');
       ev.preventDefault();
       return;
     }
@@ -8259,6 +8803,26 @@
     }
     lastFrameTs = ts;
 
+    var gpState = pollGamepadState();
+    if (titleScreen) {
+      if (gpState.pressed.A || gpState.pressed.B || gpState.pressed.Start) {
+        AudioEngine.unlock();
+        titleScreen = false;
+        AudioEngine.playSfx('menu_confirm');
+      }
+    } else if (menuOpen) {
+      for (var gbi = 0; gbi < SNES_BUTTON_ORDER.length; gbi++) {
+        var gbn = SNES_BUTTON_ORDER[gbi];
+        if (gpState.pressed[gbn]) handleMenuSnesButton(gbn);
+      }
+    } else {
+      if (gpState.pressed.Start) {
+        openMenu('main');
+      } else if (gpState.pressed.Select && !game.textModal) {
+        openMenu('map');
+      }
+    }
+
     if (!paused && !titleScreen) {
       while (accumulator >= STEP_MS) {
         var prevEnemies = game.activeEnemies.map(function (en) { return { id: en.id, x: en.x, y: en.y, vx: en.vx }; });
@@ -8268,14 +8832,8 @@
         var prevUpgLen = game.upgrades.length;
         var prevRescues = { jimmy: game.rescues.jimmy, bri: game.rescues.bri, sal: game.rescues.sal };
 
-        var frame = {
-          left: !!keysDown[keyBindings.left], right: !!keysDown[keyBindings.right],
-          up: !!keysDown[keyBindings.up], down: !!keysDown[keyBindings.down],
-          jump: !!keysDown[keyBindings.jump], attack: !!keysDown[keyBindings.attack],
-          tool: !!keysDown[keyBindings.tool], summon: !!keysDown[keyBindings.summon],
-          interact: !!keysDown[keyBindings.interact]
-        };
-        pollGamepad(frame);
+        var frame = { left: false, right: false, up: false, down: false, jump: false, attack: false, tool: false, summon: false, interact: false, dash: false };
+        applyFieldInputs(frame, gpState.held);
         game.input(frame);
         game.step();
 
@@ -8335,7 +8893,7 @@
       }
       if (game.lastMessage !== prevGameMsg) {
         prevGameMsg = game.lastMessage;
-        setStatus(game.lastMessage);
+        if (!game.textModal) enqueueToast(game.lastMessage);
       }
     }
 
