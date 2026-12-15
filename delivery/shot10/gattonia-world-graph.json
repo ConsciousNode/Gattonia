@@ -1,0 +1,3183 @@
+{
+  "project_name": "GATTONIA (Shot 9 — Truty Vi Fortress)",
+  "methodology": "Boss Keys-style directed lock-and-key graph (keys = 10 permanent abilities + 3 rescues; edges = room connections)",
+  "start_room": "room_0",
+  "goal_room": "room_159",
+  "rooms": [
+    {
+      "id": "room_0",
+      "name": "Green Room Hearth",
+      "biome": "Green Room Sanctum",
+      "is_save_room": true,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_1",
+      "name": "Biscotti & Cannoli Kennel",
+      "biome": "Green Room Sanctum",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_2",
+      "name": "Tenderloin Emporium",
+      "biome": "Green Room Sanctum",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_3",
+      "name": "Earpiece Relay Chamber",
+      "biome": "Green Room Sanctum",
+      "is_save_room": false,
+      "is_fast_travel": true,
+      "grants": []
+    },
+    {
+      "id": "room_4",
+      "name": "The Name-Desk Card Hall",
+      "biome": "Green Room Sanctum",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_5",
+      "name": "Brass Dressing Corridor",
+      "biome": "Green Room Sanctum",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_6",
+      "name": "Full Cup Card Lounge",
+      "biome": "Green Room Sanctum",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_7",
+      "name": "Backstage Pipe Gallery",
+      "biome": "Green Room Sanctum",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_8",
+      "name": "Prop Trunk Alcove",
+      "biome": "Green Room Sanctum",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_9",
+      "name": "Stagehand Catwalk",
+      "biome": "Green Room Sanctum",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_10",
+      "name": "Catering Dumbwaiter",
+      "biome": "Green Room Sanctum",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_11",
+      "name": "Rehearsal Parlor",
+      "biome": "Green Room Sanctum",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_12",
+      "name": "The Empty Supper Table",
+      "biome": "Green Room Sanctum",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_13",
+      "name": "Wardrobe Vault",
+      "biome": "Green Room Sanctum",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_14",
+      "name": "Curtain-Call Terrace",
+      "biome": "Green Room Sanctum",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_15",
+      "name": "Sanctum Bell-Shaft",
+      "biome": "Green Room Sanctum",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_16",
+      "name": "Ferry Slip Gate",
+      "biome": "Ferry Crossing & Staten Viaduct",
+      "is_save_room": true,
+      "is_fast_travel": true,
+      "grants": []
+    },
+    {
+      "id": "room_17",
+      "name": "Foghorn Pier",
+      "biome": "Ferry Crossing & Staten Viaduct",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_18",
+      "name": "Earpiece Dash Turbine",
+      "biome": "Ferry Crossing & Staten Viaduct",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": [
+        "dash"
+      ]
+    },
+    {
+      "id": "room_19",
+      "name": "Tony Gunk Inspection Post",
+      "biome": "Ferry Crossing & Staten Viaduct",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_20",
+      "name": "Monsignor Iron Arch",
+      "biome": "Ferry Crossing & Staten Viaduct",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_21",
+      "name": "East-River Causeway",
+      "biome": "Ferry Crossing & Staten Viaduct",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_22",
+      "name": "Toll-Booth Bastion",
+      "biome": "Ferry Crossing & Staten Viaduct",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_23",
+      "name": "White-Castle Guardhouse",
+      "biome": "Ferry Crossing & Staten Viaduct",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_24",
+      "name": "Viaduct Pylon North",
+      "biome": "Ferry Crossing & Staten Viaduct",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_25",
+      "name": "Viaduct Pylon South",
+      "biome": "Ferry Crossing & Staten Viaduct",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_26",
+      "name": "Double-Dutch Cobble Hall",
+      "biome": "Ferry Crossing & Staten Viaduct",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": [
+        "double_jump"
+      ]
+    },
+    {
+      "id": "room_27",
+      "name": "Harbor Steam Conduit",
+      "biome": "Ferry Crossing & Staten Viaduct",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_28",
+      "name": "Borough Crossroads",
+      "biome": "Ferry Crossing & Staten Viaduct",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_29",
+      "name": "Ferryman Signal Box",
+      "biome": "Ferry Crossing & Staten Viaduct",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_30",
+      "name": "Tide-Lock Cistern",
+      "biome": "Ferry Crossing & Staten Viaduct",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_31",
+      "name": "Truty Vi Outer Bridge",
+      "biome": "Ferry Crossing & Staten Viaduct",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_32",
+      "name": "Spire Base Vestibule",
+      "biome": "Ferret Spire",
+      "is_save_room": true,
+      "is_fast_travel": true,
+      "grants": []
+    },
+    {
+      "id": "room_33",
+      "name": "Acrophobia Stairwell",
+      "biome": "Ferret Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_34",
+      "name": "Dracula Choir Loft",
+      "biome": "Ferret Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_35",
+      "name": "Count Ravioli Parlor",
+      "biome": "Ferret Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_36",
+      "name": "Sky-Shaft Observation",
+      "biome": "Ferret Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_37",
+      "name": "Centaur Hunting Track",
+      "biome": "Ferret Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_38",
+      "name": "Silver-Wig Armory",
+      "biome": "Ferret Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_39",
+      "name": "Shark-Tank Aqueduct",
+      "biome": "Ferret Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_40",
+      "name": "Novocaine Mixing Room",
+      "biome": "Ferret Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_41",
+      "name": "Blanket Vault",
+      "biome": "Ferret Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_42",
+      "name": "Yanni Pipe Organ",
+      "biome": "Ferret Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_43",
+      "name": "HellCopter Landing Pad",
+      "biome": "Ferret Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_44",
+      "name": "Subway Monster Tunnel",
+      "biome": "Ferret Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_45",
+      "name": "Contacessa Clinic Hall",
+      "biome": "Ferret Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_46",
+      "name": "Gospel Belfry Ascent",
+      "biome": "Ferret Spire",
+      "is_save_room": true,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_47",
+      "name": "Cloudline Parapet",
+      "biome": "Ferret Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_48",
+      "name": "Ferret Cage Antechamber",
+      "biome": "Ferret Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": [
+        "glide",
+        "rescue_jimmy"
+      ]
+    },
+    {
+      "id": "room_49",
+      "name": "Count Ferretula's Belfry",
+      "biome": "Ferret Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_50",
+      "name": "Gallery Entrance",
+      "biome": "Arachnid Gallery & Drive-Way",
+      "is_save_room": true,
+      "is_fast_travel": true,
+      "grants": []
+    },
+    {
+      "id": "room_51",
+      "name": "Tarantula Conservatory",
+      "biome": "Arachnid Gallery & Drive-Way",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_52",
+      "name": "Canvas Storage Hall",
+      "biome": "Arachnid Gallery & Drive-Way",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_53",
+      "name": "Red-X Studio West",
+      "biome": "Arachnid Gallery & Drive-Way",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_54",
+      "name": "Red-X Studio East",
+      "biome": "Arachnid Gallery & Drive-Way",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_55",
+      "name": "Drive-Way Tollgate",
+      "biome": "Arachnid Gallery & Drive-Way",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_56",
+      "name": "Steve-Dave Broadcast Loft",
+      "biome": "Arachnid Gallery & Drive-Way",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_57",
+      "name": "Puppet Carriageway I",
+      "biome": "Arachnid Gallery & Drive-Way",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_58",
+      "name": "Puppet Carriageway II",
+      "biome": "Arachnid Gallery & Drive-Way",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_59",
+      "name": "Three-Cat Alcove",
+      "biome": "Arachnid Gallery & Drive-Way",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_60",
+      "name": "FDNY Steam Boilerhouse",
+      "biome": "Arachnid Gallery & Drive-Way",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_61",
+      "name": "Hose-Tower Shaft",
+      "biome": "Arachnid Gallery & Drive-Way",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_62",
+      "name": "Mime Tethering Cell",
+      "biome": "Arachnid Gallery & Drive-Way",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_63",
+      "name": "Bite-Suit Kennel",
+      "biome": "Arachnid Gallery & Drive-Way",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_64",
+      "name": "Oktoberfest Barrel Vault",
+      "biome": "Arachnid Gallery & Drive-Way",
+      "is_save_room": true,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_65",
+      "name": "Stick-Shift Gearbox",
+      "biome": "Arachnid Gallery & Drive-Way",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_66",
+      "name": "Scarlet Easel Landing",
+      "biome": "Arachnid Gallery & Drive-Way",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": [
+        "wall_climb",
+        "rescue_bri"
+      ]
+    },
+    {
+      "id": "room_67",
+      "name": "Baroness Red-X's Atelier",
+      "biome": "Arachnid Gallery & Drive-Way",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_68",
+      "name": "Cornfield Stile",
+      "biome": "Haunted Cornfield & Bingo Crypt",
+      "is_save_room": true,
+      "is_fast_travel": true,
+      "grants": []
+    },
+    {
+      "id": "room_69",
+      "name": "Rustling Husk Path",
+      "biome": "Haunted Cornfield & Bingo Crypt",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_70",
+      "name": "Scarecrow Crossroads",
+      "biome": "Haunted Cornfield & Bingo Crypt",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_71",
+      "name": "Bingo Calling Hall",
+      "biome": "Haunted Cornfield & Bingo Crypt",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_72",
+      "name": "Prince Herb Pavilion",
+      "biome": "Haunted Cornfield & Bingo Crypt",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_73",
+      "name": "B-I-N-G-NO Choir Stall",
+      "biome": "Haunted Cornfield & Bingo Crypt",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_74",
+      "name": "Bog Monster Causeway",
+      "biome": "Haunted Cornfield & Bingo Crypt",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_75",
+      "name": "Mire Lantern Walk",
+      "biome": "Haunted Cornfield & Bingo Crypt",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_76",
+      "name": "Frozen Goldfish Cellar",
+      "biome": "Haunted Cornfield & Bingo Crypt",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_77",
+      "name": "Tin-Foil Icebox",
+      "biome": "Haunted Cornfield & Bingo Crypt",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_78",
+      "name": "Flatfoot Brass Pier",
+      "biome": "Haunted Cornfield & Bingo Crypt",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_79",
+      "name": "Plank-Walk Deck",
+      "biome": "Haunted Cornfield & Bingo Crypt",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_80",
+      "name": "Unforgiveness Cloister",
+      "biome": "Haunted Cornfield & Bingo Crypt",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_81",
+      "name": "Candle-Snuff Parlor",
+      "biome": "Haunted Cornfield & Bingo Crypt",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_82",
+      "name": "Twin-Thigh Shrine",
+      "biome": "Haunted Cornfield & Bingo Crypt",
+      "is_save_room": true,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_83",
+      "name": "Stalking Shadow Barn",
+      "biome": "Haunted Cornfield & Bingo Crypt",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_84",
+      "name": "Ailurophobia Gate",
+      "biome": "Haunted Cornfield & Bingo Crypt",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": [
+        "high_jump",
+        "rescue_sal"
+      ]
+    },
+    {
+      "id": "room_85",
+      "name": "Dread Benjamin's Corn-Crypt",
+      "biome": "Haunted Cornfield & Bingo Crypt",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_86",
+      "name": "Archive Reception Desk",
+      "biome": "The Name-Game Archives",
+      "is_save_room": true,
+      "is_fast_travel": true,
+      "grants": []
+    },
+    {
+      "id": "room_87",
+      "name": "Clipboard Hallway",
+      "biome": "The Name-Game Archives",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_88",
+      "name": "Focus-Group Rotunda",
+      "biome": "The Name-Game Archives",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_89",
+      "name": "Cranjis Reading Room",
+      "biome": "The Name-Game Archives",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_90",
+      "name": "Dr. Shrimp Observatory",
+      "biome": "The Name-Game Archives",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_91",
+      "name": "Tanka Jahari Stacks",
+      "biome": "The Name-Game Archives",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_92",
+      "name": "Ja-Crispy Reading Loft",
+      "biome": "The Name-Game Archives",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_93",
+      "name": "Index-Card Vault",
+      "biome": "The Name-Game Archives",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_94",
+      "name": "Whispering Microfiche",
+      "biome": "The Name-Game Archives",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_95",
+      "name": "Novocaine Cloak Chamber",
+      "biome": "The Name-Game Archives",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_96",
+      "name": "Secret-Agent Annex",
+      "biome": "The Name-Game Archives",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": [
+        "phase"
+      ]
+    },
+    {
+      "id": "room_97",
+      "name": "Unlicensed Scriptorium",
+      "biome": "The Name-Game Archives",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_98",
+      "name": "Brass Paging Concourse",
+      "biome": "The Name-Game Archives",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_99",
+      "name": "Senora Lonza's Stage",
+      "biome": "The Name-Game Archives",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_100",
+      "name": "Acoustic Feedback Pit",
+      "biome": "The Name-Game Archives",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_101",
+      "name": "Archive Skylight",
+      "biome": "The Name-Game Archives",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_102",
+      "name": "Kitchen Loading Dock",
+      "biome": "Scoopski Kitchens & Cellars",
+      "is_save_room": true,
+      "is_fast_travel": true,
+      "grants": []
+    },
+    {
+      "id": "room_103",
+      "name": "Mashed-Steam Cauldron",
+      "biome": "Scoopski Kitchens & Cellars",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_104",
+      "name": "Ladle Rack Hall",
+      "biome": "Scoopski Kitchens & Cellars",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_105",
+      "name": "Randy Beans Pantry",
+      "biome": "Scoopski Kitchens & Cellars",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_106",
+      "name": "Butterfly Conservatory",
+      "biome": "Scoopski Kitchens & Cellars",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_107",
+      "name": "BlueClaws Mascot Pen",
+      "biome": "Scoopski Kitchens & Cellars",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_108",
+      "name": "Scoopski Grapple Vat",
+      "biome": "Scoopski Kitchens & Cellars",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": [
+        "grapple"
+      ]
+    },
+    {
+      "id": "room_109",
+      "name": "Copper Spice Flue",
+      "biome": "Scoopski Kitchens & Cellars",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_110",
+      "name": "Grease-Trap Catwalk",
+      "biome": "Scoopski Kitchens & Cellars",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_111",
+      "name": "White-Castle Oven",
+      "biome": "Scoopski Kitchens & Cellars",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_112",
+      "name": "Cold-Storage Larder",
+      "biome": "Scoopski Kitchens & Cellars",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_113",
+      "name": "Genie Rigging Loft",
+      "biome": "Scoopski Kitchens & Cellars",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_114",
+      "name": "Larry's-Call Acoustic Hall",
+      "biome": "Scoopski Kitchens & Cellars",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": [
+        "echo_pulse"
+      ]
+    },
+    {
+      "id": "room_115",
+      "name": "Dumbwaiter Shaft",
+      "biome": "Scoopski Kitchens & Cellars",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_116",
+      "name": "Tasting-Spoon Gallery",
+      "biome": "Scoopski Kitchens & Cellars",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_117",
+      "name": "Cellar Sump",
+      "biome": "Scoopski Kitchens & Cellars",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_118",
+      "name": "Wheelhouse Base",
+      "biome": "Wheel of Doom Spire",
+      "is_save_room": true,
+      "is_fast_travel": true,
+      "grants": []
+    },
+    {
+      "id": "room_119",
+      "name": "Ratchet Gear Room",
+      "biome": "Wheel of Doom Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_120",
+      "name": "Phantom Larry Alcove",
+      "biome": "Wheel of Doom Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_121",
+      "name": "Pendulum Spokes",
+      "biome": "Wheel of Doom Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_122",
+      "name": "Thumbs-Down Counterweight",
+      "biome": "Wheel of Doom Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_123",
+      "name": "Roosevelt Cableway",
+      "biome": "Wheel of Doom Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_124",
+      "name": "Tramway Gantry",
+      "biome": "Wheel of Doom Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_125",
+      "name": "Captain Fatbelly's Tram",
+      "biome": "Wheel of Doom Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": [
+        "slam"
+      ]
+    },
+    {
+      "id": "room_126",
+      "name": "Fortress of Fatitude",
+      "biome": "Wheel of Doom Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_127",
+      "name": "Five-Story Tightrope",
+      "biome": "Wheel of Doom Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_128",
+      "name": "Spin-Brake Foundry",
+      "biome": "Wheel of Doom Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_129",
+      "name": "Broadcast Dish",
+      "biome": "Wheel of Doom Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_130",
+      "name": "Punishment Bell-Tower",
+      "biome": "Wheel of Doom Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_131",
+      "name": "Spire Crown Landing",
+      "biome": "Wheel of Doom Spire",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_132",
+      "name": "Arena Tunnel West",
+      "biome": "The Misery Arena",
+      "is_save_room": true,
+      "is_fast_travel": true,
+      "grants": []
+    },
+    {
+      "id": "room_133",
+      "name": "Wager Gate",
+      "biome": "The Misery Arena",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_134",
+      "name": "Spectator Tier North",
+      "biome": "The Misery Arena",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_135",
+      "name": "Spectator Tier South",
+      "biome": "The Misery Arena",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_136",
+      "name": "Misery Dealer Lounge",
+      "biome": "The Misery Arena",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_137",
+      "name": "Gauntlet Chamber I",
+      "biome": "The Misery Arena",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_138",
+      "name": "Time-Thug Armory",
+      "biome": "The Misery Arena",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_139",
+      "name": "Gauntlet Chamber II",
+      "biome": "The Misery Arena",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_140",
+      "name": "Gunk's Cannon Vault",
+      "biome": "The Misery Arena",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": [
+        "heavy_tool"
+      ]
+    },
+    {
+      "id": "room_141",
+      "name": "Gauntlet Chamber III",
+      "biome": "The Misery Arena",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_142",
+      "name": "Champion Walkway",
+      "biome": "The Misery Arena",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_143",
+      "name": "Santiago's Misery Ring",
+      "biome": "The Misery Arena",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_144",
+      "name": "Trophy Alcove",
+      "biome": "The Misery Arena",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_145",
+      "name": "Arena Exit Arch",
+      "biome": "The Misery Arena",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_146",
+      "name": "Tri-Seal Threshold",
+      "biome": "Heart of Truty Vi",
+      "is_save_room": true,
+      "is_fast_travel": true,
+      "grants": []
+    },
+    {
+      "id": "room_147",
+      "name": "Earpiece Cathedral",
+      "biome": "Heart of Truty Vi",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_148",
+      "name": "Hall of Sixty Punishments",
+      "biome": "Heart of Truty Vi",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_149",
+      "name": "Mirror of the Green Room",
+      "biome": "Heart of Truty Vi",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_150",
+      "name": "Clockwork Broadcast Core",
+      "biome": "Heart of Truty Vi",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_151",
+      "name": "Troupe Memory Gallery",
+      "biome": "Heart of Truty Vi",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_152",
+      "name": "Bridge of Four Voices",
+      "biome": "Heart of Truty Vi",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_153",
+      "name": "The Final Thumbs-Down",
+      "biome": "Heart of Truty Vi",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_154",
+      "name": "Studio Lamp Ascent",
+      "biome": "Heart of Truty Vi",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_155",
+      "name": "Control-Room Overlook",
+      "biome": "Heart of Truty Vi",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_156",
+      "name": "Loser Board Spire",
+      "biome": "Heart of Truty Vi",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_157",
+      "name": "Sanctum of Humiliation",
+      "biome": "Heart of Truty Vi",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_158",
+      "name": "Threshold of the Biggest Loser",
+      "biome": "Heart of Truty Vi",
+      "is_save_room": true,
+      "is_fast_travel": false,
+      "grants": []
+    },
+    {
+      "id": "room_159",
+      "name": "Throne of Truty Vi",
+      "biome": "Heart of Truty Vi",
+      "is_save_room": false,
+      "is_fast_travel": false,
+      "grants": [
+        "game_clear"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "room_0",
+      "to": "room_12",
+      "requires": [],
+      "bidirectional": true,
+      "note": "Door between Green Room Hearth and The Empty Supper Table"
+    },
+    {
+      "from": "room_0",
+      "to": "room_1",
+      "requires": [],
+      "bidirectional": true,
+      "note": "Door between Green Room Hearth and Biscotti & Cannoli Kennel"
+    },
+    {
+      "from": "room_1",
+      "to": "room_2",
+      "requires": [],
+      "bidirectional": true,
+      "note": "Door between Biscotti & Cannoli Kennel and Tenderloin Emporium"
+    },
+    {
+      "from": "room_2",
+      "to": "room_3",
+      "requires": [],
+      "bidirectional": true,
+      "note": "Door between Tenderloin Emporium and Earpiece Relay Chamber"
+    },
+    {
+      "from": "room_2",
+      "to": "room_6",
+      "requires": [
+        "dash"
+      ],
+      "bidirectional": true,
+      "note": "Door between Tenderloin Emporium and Full Cup Card Lounge"
+    },
+    {
+      "from": "room_3",
+      "to": "room_4",
+      "requires": [],
+      "bidirectional": true,
+      "note": "Door between Earpiece Relay Chamber and The Name-Desk Card Hall"
+    },
+    {
+      "from": "room_3",
+      "to": "room_8",
+      "requires": [
+        "dash"
+      ],
+      "bidirectional": true,
+      "note": "Door between Earpiece Relay Chamber and Prop Trunk Alcove"
+    },
+    {
+      "from": "room_4",
+      "to": "room_5",
+      "requires": [],
+      "bidirectional": true,
+      "note": "Door between The Name-Desk Card Hall and Brass Dressing Corridor"
+    },
+    {
+      "from": "room_5",
+      "to": "room_6",
+      "requires": [],
+      "bidirectional": true,
+      "note": "Door between Brass Dressing Corridor and Full Cup Card Lounge"
+    },
+    {
+      "from": "room_6",
+      "to": "room_7",
+      "requires": [],
+      "bidirectional": true,
+      "note": "Door between Full Cup Card Lounge and Backstage Pipe Gallery"
+    },
+    {
+      "from": "room_7",
+      "to": "room_16",
+      "requires": [],
+      "bidirectional": true,
+      "note": "Door between Backstage Pipe Gallery and Ferry Slip Gate"
+    },
+    {
+      "from": "room_8",
+      "to": "room_9",
+      "requires": [
+        "dash"
+      ],
+      "bidirectional": true,
+      "note": "Door between Prop Trunk Alcove and Stagehand Catwalk"
+    },
+    {
+      "from": "room_9",
+      "to": "room_10",
+      "requires": [
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Stagehand Catwalk and Catering Dumbwaiter"
+    },
+    {
+      "from": "room_10",
+      "to": "room_11",
+      "requires": [
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Catering Dumbwaiter and Rehearsal Parlor"
+    },
+    {
+      "from": "room_11",
+      "to": "room_13",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Rehearsal Parlor and Wardrobe Vault"
+    },
+    {
+      "from": "room_11",
+      "to": "room_21",
+      "requires": [
+        "dash"
+      ],
+      "bidirectional": true,
+      "note": "Door between Rehearsal Parlor and East-River Causeway"
+    },
+    {
+      "from": "room_12",
+      "to": "room_15",
+      "requires": [
+        "slam"
+      ],
+      "bidirectional": false,
+      "note": "Directed edge The Empty Supper Table -> Sanctum Bell-Shaft"
+    },
+    {
+      "from": "room_13",
+      "to": "room_14",
+      "requires": [
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Wardrobe Vault and Curtain-Call Terrace"
+    },
+    {
+      "from": "room_14",
+      "to": "room_15",
+      "requires": [
+        "high_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Curtain-Call Terrace and Sanctum Bell-Shaft"
+    },
+    {
+      "from": "room_15",
+      "to": "room_12",
+      "requires": [],
+      "bidirectional": false,
+      "note": "Directed edge Sanctum Bell-Shaft -> The Empty Supper Table"
+    },
+    {
+      "from": "room_15",
+      "to": "room_29",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Sanctum Bell-Shaft and Ferryman Signal Box"
+    },
+    {
+      "from": "room_16",
+      "to": "room_17",
+      "requires": [],
+      "bidirectional": true,
+      "note": "Door between Ferry Slip Gate and Foghorn Pier"
+    },
+    {
+      "from": "room_17",
+      "to": "room_18",
+      "requires": [],
+      "bidirectional": true,
+      "note": "Door between Foghorn Pier and Earpiece Dash Turbine"
+    },
+    {
+      "from": "room_17",
+      "to": "room_22",
+      "requires": [
+        "dash"
+      ],
+      "bidirectional": true,
+      "note": "Door between Foghorn Pier and Toll-Booth Bastion"
+    },
+    {
+      "from": "room_18",
+      "to": "room_19",
+      "requires": [],
+      "bidirectional": true,
+      "note": "Door between Earpiece Dash Turbine and Tony Gunk Inspection Post"
+    },
+    {
+      "from": "room_18",
+      "to": "room_21",
+      "requires": [
+        "dash"
+      ],
+      "bidirectional": true,
+      "note": "Door between Earpiece Dash Turbine and East-River Causeway"
+    },
+    {
+      "from": "room_19",
+      "to": "room_20",
+      "requires": [],
+      "bidirectional": true,
+      "note": "Door between Tony Gunk Inspection Post and Monsignor Iron Arch"
+    },
+    {
+      "from": "room_20",
+      "to": "room_22",
+      "requires": [
+        "dash"
+      ],
+      "bidirectional": true,
+      "note": "Door between Monsignor Iron Arch and Toll-Booth Bastion"
+    },
+    {
+      "from": "room_20",
+      "to": "room_25",
+      "requires": [
+        "dash"
+      ],
+      "bidirectional": true,
+      "note": "Door between Monsignor Iron Arch and Viaduct Pylon South"
+    },
+    {
+      "from": "room_22",
+      "to": "room_23",
+      "requires": [
+        "dash"
+      ],
+      "bidirectional": true,
+      "note": "Door between Toll-Booth Bastion and White-Castle Guardhouse"
+    },
+    {
+      "from": "room_23",
+      "to": "room_24",
+      "requires": [
+        "dash"
+      ],
+      "bidirectional": true,
+      "note": "Door between White-Castle Guardhouse and Viaduct Pylon North"
+    },
+    {
+      "from": "room_24",
+      "to": "room_25",
+      "requires": [
+        "dash"
+      ],
+      "bidirectional": true,
+      "note": "Door between Viaduct Pylon North and Viaduct Pylon South"
+    },
+    {
+      "from": "room_25",
+      "to": "room_26",
+      "requires": [
+        "dash"
+      ],
+      "bidirectional": true,
+      "note": "Door between Viaduct Pylon South and Double-Dutch Cobble Hall"
+    },
+    {
+      "from": "room_25",
+      "to": "room_102",
+      "requires": [
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Viaduct Pylon South and Kitchen Loading Dock"
+    },
+    {
+      "from": "room_26",
+      "to": "room_27",
+      "requires": [
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Double-Dutch Cobble Hall and Harbor Steam Conduit"
+    },
+    {
+      "from": "room_27",
+      "to": "room_28",
+      "requires": [
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Harbor Steam Conduit and Borough Crossroads"
+    },
+    {
+      "from": "room_27",
+      "to": "room_86",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Harbor Steam Conduit and Archive Reception Desk"
+    },
+    {
+      "from": "room_28",
+      "to": "room_29",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Borough Crossroads and Ferryman Signal Box"
+    },
+    {
+      "from": "room_28",
+      "to": "room_30",
+      "requires": [
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Borough Crossroads and Tide-Lock Cistern"
+    },
+    {
+      "from": "room_28",
+      "to": "room_32",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Borough Crossroads and Spire Base Vestibule"
+    },
+    {
+      "from": "room_28",
+      "to": "room_49",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Borough Crossroads and Count Ferretula's Belfry"
+    },
+    {
+      "from": "room_30",
+      "to": "room_31",
+      "requires": [
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Tide-Lock Cistern and Truty Vi Outer Bridge"
+    },
+    {
+      "from": "room_30",
+      "to": "room_50",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Tide-Lock Cistern and Gallery Entrance"
+    },
+    {
+      "from": "room_30",
+      "to": "room_67",
+      "requires": [
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Tide-Lock Cistern and Baroness Red-X's Atelier"
+    },
+    {
+      "from": "room_31",
+      "to": "room_68",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Truty Vi Outer Bridge and Cornfield Stile"
+    },
+    {
+      "from": "room_31",
+      "to": "room_146",
+      "requires": [
+        "glide",
+        "high_jump",
+        "rescue_bri",
+        "rescue_jimmy",
+        "rescue_sal",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Truty Vi Outer Bridge and Tri-Seal Threshold"
+    },
+    {
+      "from": "room_31",
+      "to": "room_85",
+      "requires": [
+        "high_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Truty Vi Outer Bridge and Dread Benjamin's Corn-Crypt"
+    },
+    {
+      "from": "room_32",
+      "to": "room_33",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Spire Base Vestibule and Acrophobia Stairwell"
+    },
+    {
+      "from": "room_33",
+      "to": "room_34",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Acrophobia Stairwell and Dracula Choir Loft"
+    },
+    {
+      "from": "room_34",
+      "to": "room_35",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Dracula Choir Loft and Count Ravioli Parlor"
+    },
+    {
+      "from": "room_34",
+      "to": "room_41",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Dracula Choir Loft and Blanket Vault"
+    },
+    {
+      "from": "room_35",
+      "to": "room_36",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Count Ravioli Parlor and Sky-Shaft Observation"
+    },
+    {
+      "from": "room_36",
+      "to": "room_37",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Sky-Shaft Observation and Centaur Hunting Track"
+    },
+    {
+      "from": "room_36",
+      "to": "room_41",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Sky-Shaft Observation and Blanket Vault"
+    },
+    {
+      "from": "room_36",
+      "to": "room_74",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Sky-Shaft Observation and Bog Monster Causeway"
+    },
+    {
+      "from": "room_37",
+      "to": "room_38",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Centaur Hunting Track and Silver-Wig Armory"
+    },
+    {
+      "from": "room_38",
+      "to": "room_39",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Silver-Wig Armory and Shark-Tank Aqueduct"
+    },
+    {
+      "from": "room_38",
+      "to": "room_52",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Silver-Wig Armory and Canvas Storage Hall"
+    },
+    {
+      "from": "room_39",
+      "to": "room_40",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Shark-Tank Aqueduct and Novocaine Mixing Room"
+    },
+    {
+      "from": "room_40",
+      "to": "room_42",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Novocaine Mixing Room and Yanni Pipe Organ"
+    },
+    {
+      "from": "room_41",
+      "to": "room_44",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Blanket Vault and Subway Monster Tunnel"
+    },
+    {
+      "from": "room_42",
+      "to": "room_43",
+      "requires": [
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Yanni Pipe Organ and HellCopter Landing Pad"
+    },
+    {
+      "from": "room_42",
+      "to": "room_44",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Yanni Pipe Organ and Subway Monster Tunnel"
+    },
+    {
+      "from": "room_44",
+      "to": "room_45",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Subway Monster Tunnel and Contacessa Clinic Hall"
+    },
+    {
+      "from": "room_45",
+      "to": "room_46",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Contacessa Clinic Hall and Gospel Belfry Ascent"
+    },
+    {
+      "from": "room_46",
+      "to": "room_47",
+      "requires": [
+        "high_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Gospel Belfry Ascent and Cloudline Parapet"
+    },
+    {
+      "from": "room_46",
+      "to": "room_48",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Gospel Belfry Ascent and Ferret Cage Antechamber"
+    },
+    {
+      "from": "room_48",
+      "to": "room_49",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Ferret Cage Antechamber and Count Ferretula's Belfry"
+    },
+    {
+      "from": "room_49",
+      "to": "room_86",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Count Ferretula's Belfry and Archive Reception Desk"
+    },
+    {
+      "from": "room_50",
+      "to": "room_51",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Gallery Entrance and Tarantula Conservatory"
+    },
+    {
+      "from": "room_51",
+      "to": "room_52",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Tarantula Conservatory and Canvas Storage Hall"
+    },
+    {
+      "from": "room_52",
+      "to": "room_53",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Canvas Storage Hall and Red-X Studio West"
+    },
+    {
+      "from": "room_52",
+      "to": "room_59",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Canvas Storage Hall and Three-Cat Alcove"
+    },
+    {
+      "from": "room_53",
+      "to": "room_54",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Red-X Studio West and Red-X Studio East"
+    },
+    {
+      "from": "room_54",
+      "to": "room_55",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Red-X Studio East and Drive-Way Tollgate"
+    },
+    {
+      "from": "room_54",
+      "to": "room_59",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Red-X Studio East and Three-Cat Alcove"
+    },
+    {
+      "from": "room_55",
+      "to": "room_56",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Drive-Way Tollgate and Steve-Dave Broadcast Loft"
+    },
+    {
+      "from": "room_56",
+      "to": "room_57",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Steve-Dave Broadcast Loft and Puppet Carriageway I"
+    },
+    {
+      "from": "room_56",
+      "to": "room_70",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Steve-Dave Broadcast Loft and Scarecrow Crossroads"
+    },
+    {
+      "from": "room_57",
+      "to": "room_58",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Puppet Carriageway I and Puppet Carriageway II"
+    },
+    {
+      "from": "room_58",
+      "to": "room_60",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Puppet Carriageway II and FDNY Steam Boilerhouse"
+    },
+    {
+      "from": "room_59",
+      "to": "room_62",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Three-Cat Alcove and Mime Tethering Cell"
+    },
+    {
+      "from": "room_60",
+      "to": "room_61",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between FDNY Steam Boilerhouse and Hose-Tower Shaft"
+    },
+    {
+      "from": "room_60",
+      "to": "room_62",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between FDNY Steam Boilerhouse and Mime Tethering Cell"
+    },
+    {
+      "from": "room_62",
+      "to": "room_63",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Mime Tethering Cell and Bite-Suit Kennel"
+    },
+    {
+      "from": "room_63",
+      "to": "room_64",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Bite-Suit Kennel and Oktoberfest Barrel Vault"
+    },
+    {
+      "from": "room_64",
+      "to": "room_65",
+      "requires": [
+        "slam"
+      ],
+      "bidirectional": true,
+      "note": "Door between Oktoberfest Barrel Vault and Stick-Shift Gearbox"
+    },
+    {
+      "from": "room_64",
+      "to": "room_66",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Oktoberfest Barrel Vault and Scarlet Easel Landing"
+    },
+    {
+      "from": "room_66",
+      "to": "room_67",
+      "requires": [
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Scarlet Easel Landing and Baroness Red-X's Atelier"
+    },
+    {
+      "from": "room_67",
+      "to": "room_102",
+      "requires": [
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Baroness Red-X's Atelier and Kitchen Loading Dock"
+    },
+    {
+      "from": "room_68",
+      "to": "room_69",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Cornfield Stile and Rustling Husk Path"
+    },
+    {
+      "from": "room_69",
+      "to": "room_70",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Rustling Husk Path and Scarecrow Crossroads"
+    },
+    {
+      "from": "room_70",
+      "to": "room_71",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Scarecrow Crossroads and Bingo Calling Hall"
+    },
+    {
+      "from": "room_70",
+      "to": "room_77",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Scarecrow Crossroads and Tin-Foil Icebox"
+    },
+    {
+      "from": "room_71",
+      "to": "room_72",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Bingo Calling Hall and Prince Herb Pavilion"
+    },
+    {
+      "from": "room_72",
+      "to": "room_73",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Prince Herb Pavilion and B-I-N-G-NO Choir Stall"
+    },
+    {
+      "from": "room_72",
+      "to": "room_77",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Prince Herb Pavilion and Tin-Foil Icebox"
+    },
+    {
+      "from": "room_73",
+      "to": "room_74",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between B-I-N-G-NO Choir Stall and Bog Monster Causeway"
+    },
+    {
+      "from": "room_74",
+      "to": "room_75",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Bog Monster Causeway and Mire Lantern Walk"
+    },
+    {
+      "from": "room_75",
+      "to": "room_76",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Mire Lantern Walk and Frozen Goldfish Cellar"
+    },
+    {
+      "from": "room_76",
+      "to": "room_78",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Frozen Goldfish Cellar and Flatfoot Brass Pier"
+    },
+    {
+      "from": "room_77",
+      "to": "room_80",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Tin-Foil Icebox and Unforgiveness Cloister"
+    },
+    {
+      "from": "room_78",
+      "to": "room_79",
+      "requires": [
+        "grapple"
+      ],
+      "bidirectional": true,
+      "note": "Door between Flatfoot Brass Pier and Plank-Walk Deck"
+    },
+    {
+      "from": "room_78",
+      "to": "room_80",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Flatfoot Brass Pier and Unforgiveness Cloister"
+    },
+    {
+      "from": "room_80",
+      "to": "room_81",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Unforgiveness Cloister and Candle-Snuff Parlor"
+    },
+    {
+      "from": "room_81",
+      "to": "room_82",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Candle-Snuff Parlor and Twin-Thigh Shrine"
+    },
+    {
+      "from": "room_82",
+      "to": "room_83",
+      "requires": [
+        "phase"
+      ],
+      "bidirectional": true,
+      "note": "Door between Twin-Thigh Shrine and Stalking Shadow Barn"
+    },
+    {
+      "from": "room_82",
+      "to": "room_84",
+      "requires": [
+        "dash",
+        "double_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Twin-Thigh Shrine and Ailurophobia Gate"
+    },
+    {
+      "from": "room_84",
+      "to": "room_85",
+      "requires": [
+        "high_jump"
+      ],
+      "bidirectional": true,
+      "note": "Door between Ailurophobia Gate and Dread Benjamin's Corn-Crypt"
+    },
+    {
+      "from": "room_85",
+      "to": "room_118",
+      "requires": [
+        "high_jump",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Dread Benjamin's Corn-Crypt and Wheelhouse Base"
+    },
+    {
+      "from": "room_86",
+      "to": "room_87",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Archive Reception Desk and Clipboard Hallway"
+    },
+    {
+      "from": "room_87",
+      "to": "room_88",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Clipboard Hallway and Focus-Group Rotunda"
+    },
+    {
+      "from": "room_88",
+      "to": "room_89",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Focus-Group Rotunda and Cranjis Reading Room"
+    },
+    {
+      "from": "room_88",
+      "to": "room_94",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Focus-Group Rotunda and Whispering Microfiche"
+    },
+    {
+      "from": "room_89",
+      "to": "room_90",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Cranjis Reading Room and Dr. Shrimp Observatory"
+    },
+    {
+      "from": "room_90",
+      "to": "room_91",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Dr. Shrimp Observatory and Tanka Jahari Stacks"
+    },
+    {
+      "from": "room_91",
+      "to": "room_92",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Tanka Jahari Stacks and Ja-Crispy Reading Loft"
+    },
+    {
+      "from": "room_92",
+      "to": "room_93",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Ja-Crispy Reading Loft and Index-Card Vault"
+    },
+    {
+      "from": "room_92",
+      "to": "room_98",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Ja-Crispy Reading Loft and Brass Paging Concourse"
+    },
+    {
+      "from": "room_93",
+      "to": "room_94",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Index-Card Vault and Whispering Microfiche"
+    },
+    {
+      "from": "room_94",
+      "to": "room_95",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Whispering Microfiche and Novocaine Cloak Chamber"
+    },
+    {
+      "from": "room_95",
+      "to": "room_96",
+      "requires": [
+        "glide",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Novocaine Cloak Chamber and Secret-Agent Annex"
+    },
+    {
+      "from": "room_95",
+      "to": "room_98",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Novocaine Cloak Chamber and Brass Paging Concourse"
+    },
+    {
+      "from": "room_96",
+      "to": "room_97",
+      "requires": [
+        "phase"
+      ],
+      "bidirectional": true,
+      "note": "Door between Secret-Agent Annex and Unlicensed Scriptorium"
+    },
+    {
+      "from": "room_98",
+      "to": "room_99",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Brass Paging Concourse and Senora Lonza's Stage"
+    },
+    {
+      "from": "room_98",
+      "to": "room_118",
+      "requires": [
+        "high_jump",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Brass Paging Concourse and Wheelhouse Base"
+    },
+    {
+      "from": "room_99",
+      "to": "room_100",
+      "requires": [
+        "glide"
+      ],
+      "bidirectional": true,
+      "note": "Door between Senora Lonza's Stage and Acoustic Feedback Pit"
+    },
+    {
+      "from": "room_100",
+      "to": "room_101",
+      "requires": [
+        "echo_pulse"
+      ],
+      "bidirectional": true,
+      "note": "Door between Acoustic Feedback Pit and Archive Skylight"
+    },
+    {
+      "from": "room_102",
+      "to": "room_103",
+      "requires": [
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Kitchen Loading Dock and Mashed-Steam Cauldron"
+    },
+    {
+      "from": "room_103",
+      "to": "room_104",
+      "requires": [
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Mashed-Steam Cauldron and Ladle Rack Hall"
+    },
+    {
+      "from": "room_104",
+      "to": "room_105",
+      "requires": [
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Ladle Rack Hall and Randy Beans Pantry"
+    },
+    {
+      "from": "room_104",
+      "to": "room_110",
+      "requires": [
+        "grapple",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Ladle Rack Hall and Grease-Trap Catwalk"
+    },
+    {
+      "from": "room_105",
+      "to": "room_106",
+      "requires": [
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Randy Beans Pantry and Butterfly Conservatory"
+    },
+    {
+      "from": "room_106",
+      "to": "room_107",
+      "requires": [
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Butterfly Conservatory and BlueClaws Mascot Pen"
+    },
+    {
+      "from": "room_107",
+      "to": "room_108",
+      "requires": [
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between BlueClaws Mascot Pen and Scoopski Grapple Vat"
+    },
+    {
+      "from": "room_108",
+      "to": "room_109",
+      "requires": [
+        "grapple"
+      ],
+      "bidirectional": true,
+      "note": "Door between Scoopski Grapple Vat and Copper Spice Flue"
+    },
+    {
+      "from": "room_109",
+      "to": "room_110",
+      "requires": [
+        "grapple"
+      ],
+      "bidirectional": true,
+      "note": "Door between Copper Spice Flue and Grease-Trap Catwalk"
+    },
+    {
+      "from": "room_109",
+      "to": "room_115",
+      "requires": [
+        "echo_pulse",
+        "grapple"
+      ],
+      "bidirectional": true,
+      "note": "Door between Copper Spice Flue and Dumbwaiter Shaft"
+    },
+    {
+      "from": "room_110",
+      "to": "room_111",
+      "requires": [
+        "grapple"
+      ],
+      "bidirectional": true,
+      "note": "Door between Grease-Trap Catwalk and White-Castle Oven"
+    },
+    {
+      "from": "room_111",
+      "to": "room_112",
+      "requires": [
+        "grapple"
+      ],
+      "bidirectional": true,
+      "note": "Door between White-Castle Oven and Cold-Storage Larder"
+    },
+    {
+      "from": "room_112",
+      "to": "room_113",
+      "requires": [
+        "grapple",
+        "phase"
+      ],
+      "bidirectional": true,
+      "note": "Door between Cold-Storage Larder and Genie Rigging Loft"
+    },
+    {
+      "from": "room_112",
+      "to": "room_114",
+      "requires": [
+        "grapple"
+      ],
+      "bidirectional": true,
+      "note": "Door between Cold-Storage Larder and Larry's-Call Acoustic Hall"
+    },
+    {
+      "from": "room_114",
+      "to": "room_115",
+      "requires": [
+        "echo_pulse"
+      ],
+      "bidirectional": true,
+      "note": "Door between Larry's-Call Acoustic Hall and Dumbwaiter Shaft"
+    },
+    {
+      "from": "room_115",
+      "to": "room_116",
+      "requires": [
+        "echo_pulse"
+      ],
+      "bidirectional": true,
+      "note": "Door between Dumbwaiter Shaft and Tasting-Spoon Gallery"
+    },
+    {
+      "from": "room_115",
+      "to": "room_132",
+      "requires": [
+        "glide",
+        "high_jump",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Dumbwaiter Shaft and Arena Tunnel West"
+    },
+    {
+      "from": "room_116",
+      "to": "room_117",
+      "requires": [
+        "heavy_tool"
+      ],
+      "bidirectional": true,
+      "note": "Door between Tasting-Spoon Gallery and Cellar Sump"
+    },
+    {
+      "from": "room_118",
+      "to": "room_119",
+      "requires": [
+        "high_jump",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Wheelhouse Base and Ratchet Gear Room"
+    },
+    {
+      "from": "room_119",
+      "to": "room_120",
+      "requires": [
+        "high_jump",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Ratchet Gear Room and Phantom Larry Alcove"
+    },
+    {
+      "from": "room_120",
+      "to": "room_121",
+      "requires": [
+        "high_jump",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Phantom Larry Alcove and Pendulum Spokes"
+    },
+    {
+      "from": "room_120",
+      "to": "room_126",
+      "requires": [
+        "slam"
+      ],
+      "bidirectional": true,
+      "note": "Door between Phantom Larry Alcove and Fortress of Fatitude"
+    },
+    {
+      "from": "room_121",
+      "to": "room_122",
+      "requires": [
+        "high_jump",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Pendulum Spokes and Thumbs-Down Counterweight"
+    },
+    {
+      "from": "room_122",
+      "to": "room_123",
+      "requires": [
+        "high_jump",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Thumbs-Down Counterweight and Roosevelt Cableway"
+    },
+    {
+      "from": "room_122",
+      "to": "room_130",
+      "requires": [
+        "slam"
+      ],
+      "bidirectional": true,
+      "note": "Door between Thumbs-Down Counterweight and Punishment Bell-Tower"
+    },
+    {
+      "from": "room_123",
+      "to": "room_124",
+      "requires": [
+        "high_jump",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Roosevelt Cableway and Tramway Gantry"
+    },
+    {
+      "from": "room_124",
+      "to": "room_125",
+      "requires": [
+        "high_jump",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Tramway Gantry and Captain Fatbelly's Tram"
+    },
+    {
+      "from": "room_125",
+      "to": "room_126",
+      "requires": [
+        "slam"
+      ],
+      "bidirectional": true,
+      "note": "Door between Captain Fatbelly's Tram and Fortress of Fatitude"
+    },
+    {
+      "from": "room_126",
+      "to": "room_127",
+      "requires": [
+        "slam"
+      ],
+      "bidirectional": true,
+      "note": "Door between Fortress of Fatitude and Five-Story Tightrope"
+    },
+    {
+      "from": "room_127",
+      "to": "room_128",
+      "requires": [
+        "slam"
+      ],
+      "bidirectional": true,
+      "note": "Door between Five-Story Tightrope and Spin-Brake Foundry"
+    },
+    {
+      "from": "room_127",
+      "to": "room_132",
+      "requires": [
+        "glide",
+        "high_jump",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Five-Story Tightrope and Arena Tunnel West"
+    },
+    {
+      "from": "room_128",
+      "to": "room_129",
+      "requires": [
+        "echo_pulse",
+        "slam"
+      ],
+      "bidirectional": true,
+      "note": "Door between Spin-Brake Foundry and Broadcast Dish"
+    },
+    {
+      "from": "room_128",
+      "to": "room_130",
+      "requires": [
+        "slam"
+      ],
+      "bidirectional": true,
+      "note": "Door between Spin-Brake Foundry and Punishment Bell-Tower"
+    },
+    {
+      "from": "room_130",
+      "to": "room_131",
+      "requires": [
+        "slam"
+      ],
+      "bidirectional": true,
+      "note": "Door between Punishment Bell-Tower and Spire Crown Landing"
+    },
+    {
+      "from": "room_132",
+      "to": "room_133",
+      "requires": [
+        "glide",
+        "high_jump",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Arena Tunnel West and Wager Gate"
+    },
+    {
+      "from": "room_133",
+      "to": "room_134",
+      "requires": [
+        "glide",
+        "high_jump",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Wager Gate and Spectator Tier North"
+    },
+    {
+      "from": "room_134",
+      "to": "room_135",
+      "requires": [
+        "glide",
+        "high_jump",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Spectator Tier North and Spectator Tier South"
+    },
+    {
+      "from": "room_134",
+      "to": "room_141",
+      "requires": [
+        "heavy_tool"
+      ],
+      "bidirectional": true,
+      "note": "Door between Spectator Tier North and Gauntlet Chamber III"
+    },
+    {
+      "from": "room_135",
+      "to": "room_136",
+      "requires": [
+        "glide",
+        "high_jump",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Spectator Tier South and Misery Dealer Lounge"
+    },
+    {
+      "from": "room_136",
+      "to": "room_137",
+      "requires": [
+        "glide",
+        "high_jump",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Misery Dealer Lounge and Gauntlet Chamber I"
+    },
+    {
+      "from": "room_136",
+      "to": "room_145",
+      "requires": [
+        "heavy_tool"
+      ],
+      "bidirectional": true,
+      "note": "Door between Misery Dealer Lounge and Arena Exit Arch"
+    },
+    {
+      "from": "room_137",
+      "to": "room_138",
+      "requires": [
+        "glide",
+        "high_jump",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Gauntlet Chamber I and Time-Thug Armory"
+    },
+    {
+      "from": "room_138",
+      "to": "room_139",
+      "requires": [
+        "glide",
+        "high_jump",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Time-Thug Armory and Gauntlet Chamber II"
+    },
+    {
+      "from": "room_139",
+      "to": "room_140",
+      "requires": [
+        "glide",
+        "high_jump",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Gauntlet Chamber II and Gunk's Cannon Vault"
+    },
+    {
+      "from": "room_140",
+      "to": "room_141",
+      "requires": [
+        "heavy_tool"
+      ],
+      "bidirectional": true,
+      "note": "Door between Gunk's Cannon Vault and Gauntlet Chamber III"
+    },
+    {
+      "from": "room_141",
+      "to": "room_142",
+      "requires": [
+        "heavy_tool"
+      ],
+      "bidirectional": true,
+      "note": "Door between Gauntlet Chamber III and Champion Walkway"
+    },
+    {
+      "from": "room_142",
+      "to": "room_143",
+      "requires": [
+        "heavy_tool"
+      ],
+      "bidirectional": true,
+      "note": "Door between Champion Walkway and Santiago's Misery Ring"
+    },
+    {
+      "from": "room_143",
+      "to": "room_144",
+      "requires": [
+        "heavy_tool"
+      ],
+      "bidirectional": true,
+      "note": "Door between Santiago's Misery Ring and Trophy Alcove"
+    },
+    {
+      "from": "room_143",
+      "to": "room_145",
+      "requires": [
+        "heavy_tool"
+      ],
+      "bidirectional": true,
+      "note": "Door between Santiago's Misery Ring and Arena Exit Arch"
+    },
+    {
+      "from": "room_146",
+      "to": "room_147",
+      "requires": [
+        "glide",
+        "high_jump",
+        "rescue_bri",
+        "rescue_jimmy",
+        "rescue_sal",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Tri-Seal Threshold and Earpiece Cathedral"
+    },
+    {
+      "from": "room_147",
+      "to": "room_148",
+      "requires": [
+        "glide",
+        "high_jump",
+        "rescue_bri",
+        "rescue_jimmy",
+        "rescue_sal",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Earpiece Cathedral and Hall of Sixty Punishments"
+    },
+    {
+      "from": "room_148",
+      "to": "room_149",
+      "requires": [
+        "glide",
+        "high_jump",
+        "rescue_bri",
+        "rescue_jimmy",
+        "rescue_sal",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Hall of Sixty Punishments and Mirror of the Green Room"
+    },
+    {
+      "from": "room_148",
+      "to": "room_154",
+      "requires": [
+        "glide",
+        "high_jump",
+        "rescue_bri",
+        "rescue_jimmy",
+        "rescue_sal",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Hall of Sixty Punishments and Studio Lamp Ascent"
+    },
+    {
+      "from": "room_149",
+      "to": "room_150",
+      "requires": [
+        "glide",
+        "high_jump",
+        "rescue_bri",
+        "rescue_jimmy",
+        "rescue_sal",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Mirror of the Green Room and Clockwork Broadcast Core"
+    },
+    {
+      "from": "room_150",
+      "to": "room_151",
+      "requires": [
+        "glide",
+        "high_jump",
+        "rescue_bri",
+        "rescue_jimmy",
+        "rescue_sal",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Clockwork Broadcast Core and Troupe Memory Gallery"
+    },
+    {
+      "from": "room_151",
+      "to": "room_152",
+      "requires": [
+        "glide",
+        "high_jump",
+        "rescue_bri",
+        "rescue_jimmy",
+        "rescue_sal",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Troupe Memory Gallery and Bridge of Four Voices"
+    },
+    {
+      "from": "room_151",
+      "to": "room_157",
+      "requires": [
+        "glide",
+        "high_jump",
+        "rescue_bri",
+        "rescue_jimmy",
+        "rescue_sal",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Troupe Memory Gallery and Sanctum of Humiliation"
+    },
+    {
+      "from": "room_152",
+      "to": "room_153",
+      "requires": [
+        "glide",
+        "high_jump",
+        "rescue_bri",
+        "rescue_jimmy",
+        "rescue_sal",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Bridge of Four Voices and The Final Thumbs-Down"
+    },
+    {
+      "from": "room_153",
+      "to": "room_154",
+      "requires": [
+        "glide",
+        "high_jump",
+        "rescue_bri",
+        "rescue_jimmy",
+        "rescue_sal",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between The Final Thumbs-Down and Studio Lamp Ascent"
+    },
+    {
+      "from": "room_154",
+      "to": "room_155",
+      "requires": [
+        "glide",
+        "high_jump",
+        "rescue_bri",
+        "rescue_jimmy",
+        "rescue_sal",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Studio Lamp Ascent and Control-Room Overlook"
+    },
+    {
+      "from": "room_155",
+      "to": "room_156",
+      "requires": [
+        "glide",
+        "high_jump",
+        "rescue_bri",
+        "rescue_jimmy",
+        "rescue_sal",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Control-Room Overlook and Loser Board Spire"
+    },
+    {
+      "from": "room_156",
+      "to": "room_157",
+      "requires": [
+        "glide",
+        "high_jump",
+        "rescue_bri",
+        "rescue_jimmy",
+        "rescue_sal",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Loser Board Spire and Sanctum of Humiliation"
+    },
+    {
+      "from": "room_157",
+      "to": "room_158",
+      "requires": [
+        "glide",
+        "high_jump",
+        "rescue_bri",
+        "rescue_jimmy",
+        "rescue_sal",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Sanctum of Humiliation and Threshold of the Biggest Loser"
+    },
+    {
+      "from": "room_158",
+      "to": "room_159",
+      "requires": [
+        "glide",
+        "high_jump",
+        "rescue_bri",
+        "rescue_jimmy",
+        "rescue_sal",
+        "wall_climb"
+      ],
+      "bidirectional": true,
+      "note": "Door between Threshold of the Biggest Loser and Throne of Truty Vi"
+    }
+  ]
+}

@@ -348,3 +348,11 @@ VALIDATED/VARIED all hold. FEELS RIGHT (predicted 50%). Feel itself is
 Kham's verdict; Ed re-playthrough invited. Defects: none found beyond
 builder-named capture artifacts. Delights: micro-font fit, telegraph
 shimmer, gym signifiers, report.js header fixed.
+
+## Shot 10 deep audit — HANDS RIGHT (Testsuo, 2026-12-14)
+As-delivered 6fd179e first. 46/46 + mutants; T53 frozen/pages/wholeBri/
+swallow, T54 494 strings dropped=0, T55 verb-family valid pad 12/12.
+Validator rerun 160/160 soft-lock PASS; hallway 2/160; eyes-on zero
+errors. Determinism re-baseline explicit 0xfa19272f->0x53d361a6 (freeze
+is a sim change, named). FROZEN TEXT/SNES HANDS/UNCLIPPED EVERYWHERE/
+NO REGRESSION hold. HANDS RIGHT (predicted 45%). Hands verdict is Kham's.
