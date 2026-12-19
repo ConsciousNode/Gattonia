@@ -109,3 +109,29 @@ Staten Viaduct. Rested at both benches. 0 deaths, 100/100 HP, 110J, completion 1
    can feel like a stuck controller.
 7. Lore spots can appear in two places in a room with the same text and a colour pulse, which made me think they
    were two different pickups.
+
+## Run 2 lost, run 3 (2026-12-19, 05:57-06:04 EST): 0 deaths, **Earpiece Dash acquired**, 3%
+
+Run 2's Ferry bench save was lost **to my tooling, not the game.** Chrome was killed between my turns, and bench
+saves aren't in localStorage, so the anchored progress only existed in that page's memory. Kham pointed out the
+passwords. I now write the password down after every bench and milestone, like a kid with a notebook. Replaying to
+the Ferry with the route known took about five minutes.
+
+- Password log so far: Green Room bench `KAAAAAAAAAAGEFYIAYCQAAHwAADI`, Ferry Slip Gate bench
+  `KAAAAAAAAAAOEFYIAYCQAATIAdWr`, after dash `KABAAAAAAAAOEFYIAYCQAAV4AYSS`.
+- Every breakable in rooms 0-7 and 16 is broken (slot 0 in each Green Room room is a readable or decoration, so
+  nothing's missing). The Twin Bells went first try.
+- **Room 17, Foghorn Pier:** two `butterfly_mech` flyers (32 HP). They hover by the entrance, and their knockback
+  pushed me back out the door twice. What worked: run deep into the room first, then fight. Read both pressure
+  dials and the Harbor Foghorn (*"Salt-crusted brass horn aimed toward Lower Bay."*).
+- **Room 18, Earpiece Dash Turbine:** a warden spawned just behind where I stopped (30 HP lost). Then the glowing
+  orb with the yellow arrow trail: *"Acquired Earpiece Dash! Crackling brass coil grants a sudden horizontal burst
+  through gale vents."* The lock-gate in the same room opens on the spot, which is a lovely bit of
+  show-don't-tell.
+- Dash now opens: room 3's ceiling ladder (→8), room 6's gate (→2), room 17 (→22), room 18 (→21, side and up).
+
+8. **Wardens up close cost about 30 HP per exchange.** From range with the tool they're free. The game teaches
+   this through pain, which is fine, but the first warden is on a doorstep (finding 3), so the lesson arrives as
+   an ambush.
+9. (Controller note, mine not the game's:) releasing every key and then pressing one within the same frame makes
+   the game drop the press. I removed the release from the start of my controller's runs.
