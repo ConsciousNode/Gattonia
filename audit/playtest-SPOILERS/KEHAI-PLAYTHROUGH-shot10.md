@@ -63,5 +63,49 @@ Name-Desk Card Hall → Brass Dressing Corridor (died) → back at the Green Roo
    suggestion: the title card's control line could mention S, since it's the one thing I missed for four rooms.
 5. The README says "shot 8" while the build says "SHOT 10".
 
-## Run 2
-Fresh start, aiming for zero deaths (under 5 at worst) and 100%. Notes follow below.
+## Run 2 (2026-12-19, 05:35-05:55 EST): 9 rooms, 0 deaths, into the Ferry Crossing
+
+Fresh profile, aiming for zero deaths and 100% (Kham: under 5 deaths for the best ending). From here on I also
+read the player state through `__GAT_PERF__.getGame()` to see positions, HP and enemy HP: reading only, never
+`setRoom`/`triggerEnding` or any write. Positions changed how I played more than anything else.
+
+Route: Green Room → Kennel → Emporium → Relay Chamber → Card Hall → Brass Dressing Corridor (room 5) → Full Cup
+Card Lounge (6) → Backstage Pipe Gallery (7) → **Ferry Slip Gate (16)**, the first room of the Ferry Crossing &
+Staten Viaduct. Rested at both benches. 0 deaths, 100/100 HP, 110J, completion 1%.
+
+**What happened**
+- Every crate and biscuit tin in all eight Green Room Sanctum rooms is broken. Three Staten Tonics bought from the
+  pause-menu shop, which works anywhere. That's a lovely safety net and I leaned on it.
+- **Doorway ambushes, now with numbers.** In room 5 the `ferry_warden` spawns at x=65 and the player arrives at
+  x=50, so you take a hit (about 18) the moment you walk in, and the knockback sends you back through the door. I
+  got through by entering and swinging in a single input sequence, with no pause in between. A human pressing
+  attack as they walk through would do the same; a cautious human who stops to look takes the hit every time.
+- Room 7: I came in deep, with a warden behind me. It cost 30 HP before it went down.
+- **Thumbs sentinels**: jump and fire the tool at the top of the arc from range. Getting underneath one gets you
+  hit and knocked back about 40 px.
+- **Wrapped Parlor Twin Bells** (room 5, timed switches, 260 ticks). Solved, but it took about ten tries, and
+  every miss was mine:
+  - Bells light from **proximity** (14 px, or 28 while swinging), not only when you hit them.
+  - The high bell at (184, 120) is out of reach from the floor (my jump peaks about 6 px short), and from the
+    shelf it's 2 px out of the vertical window. **Walking off the shelf's right edge drops you through it.**
+  - Order that worked: walk off the shelf edge (high bell), then sprint left past the floor bell. About 1.5 s,
+    well inside the timer.
+  - Finding the vertical window took reading the switch code. A player would find it by falling off the edge by
+    accident, which is a nice discovery. Nothing in the room hints that the high bell is reachable from the
+    shelf's edge, though, and swinging at it from the floor just misses.
+- Locked for now: room 3's ceiling ladder (to room 8) and room 6's lock-gate (to room 2) both need **dash**.
+
+**Lore**
+- Corridor (5): *"Zero falls and every stone turned: only then do four palms meet in frozen air above the
+  credits."* The perfect ending, stated in-world. A four-way high five over the credits.
+- Full Cup Card Lounge (6): *"When the troupe sat apart behind glowing panes, they still broke bread together.
+  Seek the coasters."*
+- Ferry Slip Gate (16), Steam Pressure Dial: *"Needle trembling just shy of the red tick."* The "one hair beneath"
+  idea again.
+
+**Small findings**
+6. The first input after closing the pause menu is dropped (`_swallowInput`), so a held direction does nothing
+   until you press it again. That's probably deliberate (it stops the menu's confirm from also jumping), but it
+   can feel like a stuck controller.
+7. Lore spots can appear in two places in a room with the same text and a colour pulse, which made me think they
+   were two different pickups.
