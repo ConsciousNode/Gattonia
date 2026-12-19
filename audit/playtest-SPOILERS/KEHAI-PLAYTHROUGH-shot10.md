@@ -135,3 +135,11 @@ the Ferry with the route known took about five minutes.
    an ambush.
 9. (Controller note, mine not the game's:) releasing every key and then pressing one within the same frame makes
    the game drop the press. I removed the release from the start of my controller's runs.
+
+10. **Passwords with lowercase letters can't be entered (real bug, important).** The password string uses mixed
+    case (for example `KAAAAAAAAAAOEFYIAYCQAATIAdWr`), but the PASSWORD screen's input does
+    `pwInputBuf += key.toUpperCase()`. Checked with the game's own codec: `PASSWORD.decode` accepts the
+    mixed-case string and **rejects its uppercased version** (2 of 2 tested, the Green Room and Ferry passwords).
+    So any password with a lowercase letter is unrecoverable through the UI. Only all-caps ones work (my
+    post-dash `KABAAAAAAAAOEFYIAYCQAAV4AYSS` restored fine: room 16, 0 deaths, 175J, dash). Fix: keep the typed
+    case (drop `toUpperCase`), or make the codec's alphabet case-free (for example base32).
