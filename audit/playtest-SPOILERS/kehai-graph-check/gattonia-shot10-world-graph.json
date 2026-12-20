@@ -1,0 +1,3192 @@
+{
+ "project_name": "Gattonia shot 10 (exported from GATCore.MAP)",
+ "methodology": "directed exits per room; grants = upgrades, boss flags, rescues",
+ "start_room": "r0",
+ "goal_room": "r159",
+ "rooms": [
+  {
+   "id": "r0",
+   "name": "Green Room Hearth",
+   "biome": "zone0",
+   "is_save_room": true,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r1",
+   "name": "Biscotti & Cannoli Kennel",
+   "biome": "zone0",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r2",
+   "name": "Tenderloin Emporium",
+   "biome": "zone0",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r3",
+   "name": "Earpiece Relay Chamber",
+   "biome": "zone0",
+   "is_save_room": false,
+   "is_fast_travel": true,
+   "grants": []
+  },
+  {
+   "id": "r4",
+   "name": "The Name-Desk Card Hall",
+   "biome": "zone0",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r5",
+   "name": "Brass Dressing Corridor",
+   "biome": "zone0",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r6",
+   "name": "Full Cup Card Lounge",
+   "biome": "zone0",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r7",
+   "name": "Backstage Pipe Gallery",
+   "biome": "zone0",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r8",
+   "name": "Prop Trunk Alcove",
+   "biome": "zone0",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r9",
+   "name": "Stagehand Catwalk",
+   "biome": "zone0",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r10",
+   "name": "Catering Dumbwaiter",
+   "biome": "zone0",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r11",
+   "name": "Rehearsal Parlor",
+   "biome": "zone0",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r12",
+   "name": "The Empty Supper Table",
+   "biome": "zone0",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r13",
+   "name": "Wardrobe Vault",
+   "biome": "zone0",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r14",
+   "name": "Curtain-Call Terrace",
+   "biome": "zone0",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r15",
+   "name": "Sanctum Bell-Shaft",
+   "biome": "zone0",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r16",
+   "name": "Ferry Slip Gate",
+   "biome": "zone1",
+   "is_save_room": true,
+   "is_fast_travel": true,
+   "grants": []
+  },
+  {
+   "id": "r17",
+   "name": "Foghorn Pier",
+   "biome": "zone1",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r18",
+   "name": "Earpiece Dash Turbine",
+   "biome": "zone1",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": [
+    "dash"
+   ]
+  },
+  {
+   "id": "r19",
+   "name": "Tony Gunk Inspection Post",
+   "biome": "zone1",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r20",
+   "name": "Monsignor Iron Arch",
+   "biome": "zone1",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r21",
+   "name": "East-River Causeway",
+   "biome": "zone1",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r22",
+   "name": "Toll-Booth Bastion",
+   "biome": "zone1",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r23",
+   "name": "White-Castle Guardhouse",
+   "biome": "zone1",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r24",
+   "name": "Viaduct Pylon North",
+   "biome": "zone1",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r25",
+   "name": "Viaduct Pylon South",
+   "biome": "zone1",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r26",
+   "name": "Double-Dutch Cobble Hall",
+   "biome": "zone1",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": [
+    "double_jump"
+   ]
+  },
+  {
+   "id": "r27",
+   "name": "Harbor Steam Conduit",
+   "biome": "zone1",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r28",
+   "name": "Borough Crossroads",
+   "biome": "zone1",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r29",
+   "name": "Ferryman Signal Box",
+   "biome": "zone1",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r30",
+   "name": "Tide-Lock Cistern",
+   "biome": "zone1",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r31",
+   "name": "Truty Vi Outer Bridge",
+   "biome": "zone1",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r32",
+   "name": "Spire Base Vestibule",
+   "biome": "zone2",
+   "is_save_room": true,
+   "is_fast_travel": true,
+   "grants": []
+  },
+  {
+   "id": "r33",
+   "name": "Acrophobia Stairwell",
+   "biome": "zone2",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r34",
+   "name": "Dracula Choir Loft",
+   "biome": "zone2",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r35",
+   "name": "Count Ravioli Parlor",
+   "biome": "zone2",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r36",
+   "name": "Sky-Shaft Observation",
+   "biome": "zone2",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r37",
+   "name": "Centaur Hunting Track",
+   "biome": "zone2",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r38",
+   "name": "Silver-Wig Armory",
+   "biome": "zone2",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r39",
+   "name": "Shark-Tank Aqueduct",
+   "biome": "zone2",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r40",
+   "name": "Novocaine Mixing Room",
+   "biome": "zone2",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r41",
+   "name": "Blanket Vault",
+   "biome": "zone2",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r42",
+   "name": "Yanni Pipe Organ",
+   "biome": "zone2",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r43",
+   "name": "HellCopter Landing Pad",
+   "biome": "zone2",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r44",
+   "name": "Subway Monster Tunnel",
+   "biome": "zone2",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r45",
+   "name": "Contacessa Clinic Hall",
+   "biome": "zone2",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r46",
+   "name": "Gospel Belfry Ascent",
+   "biome": "zone2",
+   "is_save_room": true,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r47",
+   "name": "Cloudline Parapet",
+   "biome": "zone2",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r48",
+   "name": "Ferret Cage Antechamber",
+   "biome": "zone2",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": [
+    "glide",
+    "boss_count_ferretula",
+    "rescue_jimmy"
+   ]
+  },
+  {
+   "id": "r49",
+   "name": "Count Ferretula's Belfry",
+   "biome": "zone2",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r50",
+   "name": "Gallery Entrance",
+   "biome": "zone3",
+   "is_save_room": true,
+   "is_fast_travel": true,
+   "grants": []
+  },
+  {
+   "id": "r51",
+   "name": "Tarantula Conservatory",
+   "biome": "zone3",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r52",
+   "name": "Canvas Storage Hall",
+   "biome": "zone3",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r53",
+   "name": "Red-X Studio West",
+   "biome": "zone3",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r54",
+   "name": "Red-X Studio East",
+   "biome": "zone3",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r55",
+   "name": "Drive-Way Tollgate",
+   "biome": "zone3",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r56",
+   "name": "Steve-Dave Broadcast Loft",
+   "biome": "zone3",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r57",
+   "name": "Puppet Carriageway I",
+   "biome": "zone3",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r58",
+   "name": "Puppet Carriageway II",
+   "biome": "zone3",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r59",
+   "name": "Three-Cat Alcove",
+   "biome": "zone3",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r60",
+   "name": "FDNY Steam Boilerhouse",
+   "biome": "zone3",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r61",
+   "name": "Hose-Tower Shaft",
+   "biome": "zone3",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r62",
+   "name": "Mime Tethering Cell",
+   "biome": "zone3",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r63",
+   "name": "Bite-Suit Kennel",
+   "biome": "zone3",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r64",
+   "name": "Oktoberfest Barrel Vault",
+   "biome": "zone3",
+   "is_save_room": true,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r65",
+   "name": "Stick-Shift Gearbox",
+   "biome": "zone3",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r66",
+   "name": "Scarlet Easel Landing",
+   "biome": "zone3",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": [
+    "wall_climb",
+    "boss_baroness_red_x",
+    "rescue_bri"
+   ]
+  },
+  {
+   "id": "r67",
+   "name": "Baroness Red-X's Atelier",
+   "biome": "zone3",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r68",
+   "name": "Cornfield Stile",
+   "biome": "zone4",
+   "is_save_room": true,
+   "is_fast_travel": true,
+   "grants": []
+  },
+  {
+   "id": "r69",
+   "name": "Rustling Husk Path",
+   "biome": "zone4",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r70",
+   "name": "Scarecrow Crossroads",
+   "biome": "zone4",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r71",
+   "name": "Bingo Calling Hall",
+   "biome": "zone4",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r72",
+   "name": "Prince Herb Pavilion",
+   "biome": "zone4",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r73",
+   "name": "B-I-N-G-NO Choir Stall",
+   "biome": "zone4",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r74",
+   "name": "Bog Monster Causeway",
+   "biome": "zone4",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r75",
+   "name": "Mire Lantern Walk",
+   "biome": "zone4",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r76",
+   "name": "Frozen Goldfish Cellar",
+   "biome": "zone4",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r77",
+   "name": "Tin-Foil Icebox",
+   "biome": "zone4",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r78",
+   "name": "Flatfoot Brass Pier",
+   "biome": "zone4",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r79",
+   "name": "Plank-Walk Deck",
+   "biome": "zone4",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r80",
+   "name": "Unforgiveness Cloister",
+   "biome": "zone4",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r81",
+   "name": "Candle-Snuff Parlor",
+   "biome": "zone4",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r82",
+   "name": "Twin-Thigh Shrine",
+   "biome": "zone4",
+   "is_save_room": true,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r83",
+   "name": "Stalking Shadow Barn",
+   "biome": "zone4",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r84",
+   "name": "Ailurophobia Gate",
+   "biome": "zone4",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": [
+    "high_jump",
+    "boss_dread_benjamin",
+    "rescue_sal"
+   ]
+  },
+  {
+   "id": "r85",
+   "name": "Dread Benjamin's Corn-Crypt",
+   "biome": "zone4",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r86",
+   "name": "Archive Reception Desk",
+   "biome": "zone5",
+   "is_save_room": true,
+   "is_fast_travel": true,
+   "grants": []
+  },
+  {
+   "id": "r87",
+   "name": "Clipboard Hallway",
+   "biome": "zone5",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r88",
+   "name": "Focus-Group Rotunda",
+   "biome": "zone5",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r89",
+   "name": "Cranjis Reading Room",
+   "biome": "zone5",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r90",
+   "name": "Dr. Shrimp Observatory",
+   "biome": "zone5",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r91",
+   "name": "Tanka Jahari Stacks",
+   "biome": "zone5",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r92",
+   "name": "Ja-Crispy Reading Loft",
+   "biome": "zone5",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r93",
+   "name": "Index-Card Vault",
+   "biome": "zone5",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r94",
+   "name": "Whispering Microfiche",
+   "biome": "zone5",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r95",
+   "name": "Novocaine Cloak Chamber",
+   "biome": "zone5",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r96",
+   "name": "Secret-Agent Annex",
+   "biome": "zone5",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": [
+    "phase"
+   ]
+  },
+  {
+   "id": "r97",
+   "name": "Unlicensed Scriptorium",
+   "biome": "zone5",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r98",
+   "name": "Brass Paging Concourse",
+   "biome": "zone5",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r99",
+   "name": "Senora Lonza's Stage",
+   "biome": "zone5",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": [
+    "boss_senora_lonza"
+   ]
+  },
+  {
+   "id": "r100",
+   "name": "Acoustic Feedback Pit",
+   "biome": "zone5",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r101",
+   "name": "Archive Skylight",
+   "biome": "zone5",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r102",
+   "name": "Kitchen Loading Dock",
+   "biome": "zone6",
+   "is_save_room": true,
+   "is_fast_travel": true,
+   "grants": []
+  },
+  {
+   "id": "r103",
+   "name": "Mashed-Steam Cauldron",
+   "biome": "zone6",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r104",
+   "name": "Ladle Rack Hall",
+   "biome": "zone6",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r105",
+   "name": "Randy Beans Pantry",
+   "biome": "zone6",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r106",
+   "name": "Butterfly Conservatory",
+   "biome": "zone6",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r107",
+   "name": "BlueClaws Mascot Pen",
+   "biome": "zone6",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r108",
+   "name": "Scoopski Grapple Vat",
+   "biome": "zone6",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": [
+    "grapple"
+   ]
+  },
+  {
+   "id": "r109",
+   "name": "Copper Spice Flue",
+   "biome": "zone6",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r110",
+   "name": "Grease-Trap Catwalk",
+   "biome": "zone6",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r111",
+   "name": "White-Castle Oven",
+   "biome": "zone6",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r112",
+   "name": "Cold-Storage Larder",
+   "biome": "zone6",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r113",
+   "name": "Genie Rigging Loft",
+   "biome": "zone6",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r114",
+   "name": "Larry's-Call Acoustic Hall",
+   "biome": "zone6",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": [
+    "echo_pulse"
+   ]
+  },
+  {
+   "id": "r115",
+   "name": "Dumbwaiter Shaft",
+   "biome": "zone6",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r116",
+   "name": "Tasting-Spoon Gallery",
+   "biome": "zone6",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r117",
+   "name": "Cellar Sump",
+   "biome": "zone6",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r118",
+   "name": "Wheelhouse Base",
+   "biome": "zone7",
+   "is_save_room": true,
+   "is_fast_travel": true,
+   "grants": []
+  },
+  {
+   "id": "r119",
+   "name": "Ratchet Gear Room",
+   "biome": "zone7",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r120",
+   "name": "Phantom Larry Alcove",
+   "biome": "zone7",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r121",
+   "name": "Pendulum Spokes",
+   "biome": "zone7",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r122",
+   "name": "Thumbs-Down Counterweight",
+   "biome": "zone7",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r123",
+   "name": "Roosevelt Cableway",
+   "biome": "zone7",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r124",
+   "name": "Tramway Gantry",
+   "biome": "zone7",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r125",
+   "name": "Captain Fatbelly's Tram",
+   "biome": "zone7",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": [
+    "slam",
+    "boss_captain_tram"
+   ]
+  },
+  {
+   "id": "r126",
+   "name": "Fortress of Fatitude",
+   "biome": "zone7",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r127",
+   "name": "Five-Story Tightrope",
+   "biome": "zone7",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r128",
+   "name": "Spin-Brake Foundry",
+   "biome": "zone7",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r129",
+   "name": "Broadcast Dish",
+   "biome": "zone7",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r130",
+   "name": "Punishment Bell-Tower",
+   "biome": "zone7",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r131",
+   "name": "Spire Crown Landing",
+   "biome": "zone7",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r132",
+   "name": "Arena Tunnel West",
+   "biome": "zone8",
+   "is_save_room": true,
+   "is_fast_travel": true,
+   "grants": []
+  },
+  {
+   "id": "r133",
+   "name": "Wager Gate",
+   "biome": "zone8",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r134",
+   "name": "Spectator Tier North",
+   "biome": "zone8",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r135",
+   "name": "Spectator Tier South",
+   "biome": "zone8",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r136",
+   "name": "Misery Dealer Lounge",
+   "biome": "zone8",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r137",
+   "name": "Gauntlet Chamber I",
+   "biome": "zone8",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r138",
+   "name": "Time-Thug Armory",
+   "biome": "zone8",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r139",
+   "name": "Gauntlet Chamber II",
+   "biome": "zone8",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r140",
+   "name": "Gunk's Cannon Vault",
+   "biome": "zone8",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": [
+    "heavy_tool"
+   ]
+  },
+  {
+   "id": "r141",
+   "name": "Gauntlet Chamber III",
+   "biome": "zone8",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r142",
+   "name": "Champion Walkway",
+   "biome": "zone8",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r143",
+   "name": "Santiago's Misery Ring",
+   "biome": "zone8",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": [
+    "boss_grand_santiago"
+   ]
+  },
+  {
+   "id": "r144",
+   "name": "Trophy Alcove",
+   "biome": "zone8",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r145",
+   "name": "Arena Exit Arch",
+   "biome": "zone8",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r146",
+   "name": "Tri-Seal Threshold",
+   "biome": "zone9",
+   "is_save_room": true,
+   "is_fast_travel": true,
+   "grants": []
+  },
+  {
+   "id": "r147",
+   "name": "Earpiece Cathedral",
+   "biome": "zone9",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r148",
+   "name": "Hall of Sixty Punishments",
+   "biome": "zone9",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r149",
+   "name": "Mirror of the Green Room",
+   "biome": "zone9",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r150",
+   "name": "Clockwork Broadcast Core",
+   "biome": "zone9",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r151",
+   "name": "Troupe Memory Gallery",
+   "biome": "zone9",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r152",
+   "name": "Bridge of Four Voices",
+   "biome": "zone9",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r153",
+   "name": "The Final Thumbs-Down",
+   "biome": "zone9",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r154",
+   "name": "Studio Lamp Ascent",
+   "biome": "zone9",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r155",
+   "name": "Control-Room Overlook",
+   "biome": "zone9",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r156",
+   "name": "Loser Board Spire",
+   "biome": "zone9",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r157",
+   "name": "Sanctum of Humiliation",
+   "biome": "zone9",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r158",
+   "name": "Threshold of the Biggest Loser",
+   "biome": "zone9",
+   "is_save_room": true,
+   "is_fast_travel": false,
+   "grants": []
+  },
+  {
+   "id": "r159",
+   "name": "Throne of Truty Vi",
+   "biome": "zone9",
+   "is_save_room": false,
+   "is_fast_travel": false,
+   "grants": [
+    "boss_biggest_loser",
+    "game_clear"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "r0",
+   "to": "r12",
+   "requires": [],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r0",
+   "to": "r1",
+   "requires": [],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r1",
+   "to": "r2",
+   "requires": [],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r2",
+   "to": "r3",
+   "requires": [],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r2",
+   "to": "r6",
+   "requires": [
+    "dash"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r3",
+   "to": "r4",
+   "requires": [],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r3",
+   "to": "r8",
+   "requires": [
+    "dash"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r4",
+   "to": "r5",
+   "requires": [],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r5",
+   "to": "r6",
+   "requires": [],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r6",
+   "to": "r7",
+   "requires": [],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r7",
+   "to": "r16",
+   "requires": [],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r8",
+   "to": "r9",
+   "requires": [
+    "dash"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r9",
+   "to": "r10",
+   "requires": [
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r10",
+   "to": "r11",
+   "requires": [
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r11",
+   "to": "r13",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r11",
+   "to": "r21",
+   "requires": [
+    "dash"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r12",
+   "to": "r15",
+   "requires": [
+    "slam"
+   ],
+   "bidirectional": false,
+   "note": "side"
+  },
+  {
+   "from": "r13",
+   "to": "r14",
+   "requires": [
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r14",
+   "to": "r15",
+   "requires": [
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r15",
+   "to": "r12",
+   "requires": [],
+   "bidirectional": false,
+   "note": "side"
+  },
+  {
+   "from": "r15",
+   "to": "r29",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r16",
+   "to": "r17",
+   "requires": [],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r17",
+   "to": "r18",
+   "requires": [],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r17",
+   "to": "r22",
+   "requires": [
+    "dash"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r18",
+   "to": "r19",
+   "requires": [],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r18",
+   "to": "r21",
+   "requires": [
+    "dash"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r19",
+   "to": "r20",
+   "requires": [],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r20",
+   "to": "r22",
+   "requires": [
+    "dash"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r20",
+   "to": "r25",
+   "requires": [
+    "dash"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r22",
+   "to": "r23",
+   "requires": [
+    "dash"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r23",
+   "to": "r24",
+   "requires": [
+    "dash"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r24",
+   "to": "r25",
+   "requires": [
+    "dash"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r25",
+   "to": "r26",
+   "requires": [
+    "dash"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r25",
+   "to": "r102",
+   "requires": [
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r26",
+   "to": "r27",
+   "requires": [
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r27",
+   "to": "r28",
+   "requires": [
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r27",
+   "to": "r86",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r28",
+   "to": "r29",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r28",
+   "to": "r30",
+   "requires": [
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r28",
+   "to": "r32",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r28",
+   "to": "r49",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r30",
+   "to": "r31",
+   "requires": [
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r30",
+   "to": "r50",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r30",
+   "to": "r67",
+   "requires": [
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r31",
+   "to": "r68",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r31",
+   "to": "r146",
+   "requires": [
+    "rescue_jimmy",
+    "rescue_bri",
+    "rescue_sal",
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r31",
+   "to": "r85",
+   "requires": [
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r32",
+   "to": "r33",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r33",
+   "to": "r34",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r34",
+   "to": "r35",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r34",
+   "to": "r41",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r35",
+   "to": "r36",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r36",
+   "to": "r37",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r36",
+   "to": "r41",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r36",
+   "to": "r74",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r37",
+   "to": "r38",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r38",
+   "to": "r39",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r38",
+   "to": "r52",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r39",
+   "to": "r40",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r40",
+   "to": "r42",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r41",
+   "to": "r44",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r42",
+   "to": "r43",
+   "requires": [
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r42",
+   "to": "r44",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r44",
+   "to": "r45",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r45",
+   "to": "r46",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r46",
+   "to": "r47",
+   "requires": [
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r46",
+   "to": "r48",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r48",
+   "to": "r49",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r49",
+   "to": "r86",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r50",
+   "to": "r51",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r51",
+   "to": "r52",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r52",
+   "to": "r53",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r52",
+   "to": "r59",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r53",
+   "to": "r54",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r54",
+   "to": "r55",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r54",
+   "to": "r59",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r55",
+   "to": "r56",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r56",
+   "to": "r57",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r56",
+   "to": "r70",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r57",
+   "to": "r58",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r58",
+   "to": "r60",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r59",
+   "to": "r62",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r60",
+   "to": "r61",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r60",
+   "to": "r62",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r62",
+   "to": "r63",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r63",
+   "to": "r64",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r64",
+   "to": "r65",
+   "requires": [
+    "slam"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r64",
+   "to": "r66",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r66",
+   "to": "r67",
+   "requires": [
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r67",
+   "to": "r102",
+   "requires": [
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r68",
+   "to": "r69",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r69",
+   "to": "r70",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r70",
+   "to": "r71",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r70",
+   "to": "r77",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r71",
+   "to": "r72",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r72",
+   "to": "r73",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r72",
+   "to": "r77",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r73",
+   "to": "r74",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r74",
+   "to": "r75",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r75",
+   "to": "r76",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r76",
+   "to": "r78",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r77",
+   "to": "r80",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r78",
+   "to": "r79",
+   "requires": [
+    "grapple"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r78",
+   "to": "r80",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r80",
+   "to": "r81",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r81",
+   "to": "r82",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r82",
+   "to": "r83",
+   "requires": [
+    "phase"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r82",
+   "to": "r84",
+   "requires": [
+    "dash",
+    "double_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r84",
+   "to": "r85",
+   "requires": [
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r85",
+   "to": "r118",
+   "requires": [
+    "high_jump",
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r86",
+   "to": "r87",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r87",
+   "to": "r88",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r88",
+   "to": "r89",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r88",
+   "to": "r94",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r89",
+   "to": "r90",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r90",
+   "to": "r91",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r91",
+   "to": "r92",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r92",
+   "to": "r93",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r92",
+   "to": "r98",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r93",
+   "to": "r94",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r94",
+   "to": "r95",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r95",
+   "to": "r96",
+   "requires": [
+    "glide",
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r95",
+   "to": "r98",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r96",
+   "to": "r97",
+   "requires": [
+    "phase"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r98",
+   "to": "r99",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r98",
+   "to": "r118",
+   "requires": [
+    "high_jump",
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r99",
+   "to": "r100",
+   "requires": [
+    "glide"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r100",
+   "to": "r101",
+   "requires": [
+    "echo_pulse"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r102",
+   "to": "r103",
+   "requires": [
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r103",
+   "to": "r104",
+   "requires": [
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r104",
+   "to": "r105",
+   "requires": [
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r104",
+   "to": "r110",
+   "requires": [
+    "wall_climb",
+    "grapple"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r105",
+   "to": "r106",
+   "requires": [
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r106",
+   "to": "r107",
+   "requires": [
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r107",
+   "to": "r108",
+   "requires": [
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r108",
+   "to": "r109",
+   "requires": [
+    "grapple"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r109",
+   "to": "r110",
+   "requires": [
+    "grapple"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r109",
+   "to": "r115",
+   "requires": [
+    "grapple",
+    "echo_pulse"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r110",
+   "to": "r111",
+   "requires": [
+    "grapple"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r111",
+   "to": "r112",
+   "requires": [
+    "grapple"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r112",
+   "to": "r113",
+   "requires": [
+    "grapple",
+    "phase"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r112",
+   "to": "r114",
+   "requires": [
+    "grapple"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r114",
+   "to": "r115",
+   "requires": [
+    "echo_pulse"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r115",
+   "to": "r116",
+   "requires": [
+    "echo_pulse"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r115",
+   "to": "r132",
+   "requires": [
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r116",
+   "to": "r117",
+   "requires": [
+    "heavy_tool"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r118",
+   "to": "r119",
+   "requires": [
+    "high_jump",
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r119",
+   "to": "r120",
+   "requires": [
+    "high_jump",
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r120",
+   "to": "r121",
+   "requires": [
+    "high_jump",
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r120",
+   "to": "r126",
+   "requires": [
+    "slam"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r121",
+   "to": "r122",
+   "requires": [
+    "high_jump",
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r122",
+   "to": "r123",
+   "requires": [
+    "high_jump",
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r122",
+   "to": "r130",
+   "requires": [
+    "slam"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r123",
+   "to": "r124",
+   "requires": [
+    "high_jump",
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r124",
+   "to": "r125",
+   "requires": [
+    "high_jump",
+    "wall_climb"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r125",
+   "to": "r126",
+   "requires": [
+    "slam"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r126",
+   "to": "r127",
+   "requires": [
+    "slam"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r127",
+   "to": "r128",
+   "requires": [
+    "slam"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r127",
+   "to": "r132",
+   "requires": [
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r128",
+   "to": "r129",
+   "requires": [
+    "slam",
+    "echo_pulse"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r128",
+   "to": "r130",
+   "requires": [
+    "slam"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r130",
+   "to": "r131",
+   "requires": [
+    "slam"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r132",
+   "to": "r133",
+   "requires": [
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r133",
+   "to": "r134",
+   "requires": [
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r134",
+   "to": "r135",
+   "requires": [
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r134",
+   "to": "r141",
+   "requires": [
+    "heavy_tool"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r135",
+   "to": "r136",
+   "requires": [
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r136",
+   "to": "r137",
+   "requires": [
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r136",
+   "to": "r145",
+   "requires": [
+    "heavy_tool"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r137",
+   "to": "r138",
+   "requires": [
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r138",
+   "to": "r139",
+   "requires": [
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r139",
+   "to": "r140",
+   "requires": [
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r140",
+   "to": "r141",
+   "requires": [
+    "heavy_tool"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r141",
+   "to": "r142",
+   "requires": [
+    "heavy_tool"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r142",
+   "to": "r143",
+   "requires": [
+    "heavy_tool"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r143",
+   "to": "r144",
+   "requires": [
+    "heavy_tool"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r143",
+   "to": "r145",
+   "requires": [
+    "heavy_tool"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r146",
+   "to": "r147",
+   "requires": [
+    "rescue_jimmy",
+    "rescue_bri",
+    "rescue_sal",
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r147",
+   "to": "r148",
+   "requires": [
+    "rescue_jimmy",
+    "rescue_bri",
+    "rescue_sal",
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r148",
+   "to": "r149",
+   "requires": [
+    "rescue_jimmy",
+    "rescue_bri",
+    "rescue_sal",
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r148",
+   "to": "r154",
+   "requires": [
+    "rescue_jimmy",
+    "rescue_bri",
+    "rescue_sal",
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r149",
+   "to": "r150",
+   "requires": [
+    "rescue_jimmy",
+    "rescue_bri",
+    "rescue_sal",
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r150",
+   "to": "r151",
+   "requires": [
+    "rescue_jimmy",
+    "rescue_bri",
+    "rescue_sal",
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r151",
+   "to": "r152",
+   "requires": [
+    "rescue_jimmy",
+    "rescue_bri",
+    "rescue_sal",
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r151",
+   "to": "r157",
+   "requires": [
+    "rescue_jimmy",
+    "rescue_bri",
+    "rescue_sal",
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r152",
+   "to": "r153",
+   "requires": [
+    "rescue_jimmy",
+    "rescue_bri",
+    "rescue_sal",
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r153",
+   "to": "r154",
+   "requires": [
+    "rescue_jimmy",
+    "rescue_bri",
+    "rescue_sal",
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r154",
+   "to": "r155",
+   "requires": [
+    "rescue_jimmy",
+    "rescue_bri",
+    "rescue_sal",
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r155",
+   "to": "r156",
+   "requires": [
+    "rescue_jimmy",
+    "rescue_bri",
+    "rescue_sal",
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r156",
+   "to": "r157",
+   "requires": [
+    "rescue_jimmy",
+    "rescue_bri",
+    "rescue_sal",
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r157",
+   "to": "r158",
+   "requires": [
+    "rescue_jimmy",
+    "rescue_bri",
+    "rescue_sal",
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  },
+  {
+   "from": "r158",
+   "to": "r159",
+   "requires": [
+    "rescue_jimmy",
+    "rescue_bri",
+    "rescue_sal",
+    "glide",
+    "wall_climb",
+    "high_jump"
+   ],
+   "bidirectional": true,
+   "note": "side"
+  }
+ ]
+}

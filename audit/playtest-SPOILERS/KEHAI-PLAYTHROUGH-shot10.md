@@ -165,3 +165,23 @@ the Ferry with the route known took about five minutes.
     wing.
 12. **Knockback into dash doors** moves you between rooms that are otherwise gated. It isn't a sequence break
     (you have dash anyway), but it does throw you into fresh enemies at low HP.
+
+## World graph check with Neon's design kit (2026-12-19, 19:50 EST)
+
+Instrument: `world_graph_validator.py` from Neon's *Metroidvania & SNES Design Kit*, Python 3.12, stdlib only.
+Input: Gattonia shot 10's `GATCore.MAP`, exported from the running page by `kehai-graph-check/export-graph.js`.
+The export includes all 160 rooms, side and vertical exits with their requirements, upgrade rooms as grants, boss
+rooms granting `boss_<id>`, the bosses that free Jimmy, Bri and Sal granting `rescue_<name>`, and the final boss
+granting `game_clear`. Start is room 0 and the goal is room 159.
+
+- **All 160 rooms are reachable, and the goal is reachable,** on the intended route and with sequence breaks.
+- **Soft-lock audit: PASS** on both.
+- Each room lists its own exits, so a raw export turns every two-way door into two one-way edges and the validator
+  flags about 90 false "soft-locks". Merging pairs with equal requirements leaves 192 edges, and only **one
+  asymmetric door**: room 12 → 15 needs `slam`, while 15 → 12 is free. That's a one-way shortcut and does no harm.
+- The kit's physics reference recommends 0.10 s coyote time and jump buffering; Gattonia has exactly
+  `COYOTE_TICKS: 6` and `JUMP_BUFFER_TICKS: 6`.
+- The asset pass's own checker passes (45 palettes, 228 sprites / 476 frames, 10 tilesets / 110 tiles, 20
+  backgrounds). The audio pass's checker passes (22 songs of 19 required, 28 SFX of 28) and kills 7 of 7 mutants.
+
+Files: `kehai-graph-check/` (export script, merged graph JSON, full validator output).
