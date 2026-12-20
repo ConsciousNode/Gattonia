@@ -143,3 +143,25 @@ the Ferry with the route known took about five minutes.
     So any password with a lowercase letter is unrecoverable through the UI. Only all-caps ones work (my
     post-dash `KABAAAAAAAAOEFYIAYCQAAV4AYSS` restored fine: room 16, 0 deaths, 175J, dash). Fix: keep the typed
     case (drop `toUpperCase`), or make the codec's alphabet case-free (for example base32).
+
+## Run 3, continued (2026-12-19, 19:12-19:40 EST, after a usage cut-off): first death in room 24
+
+- Restored from the post-dash password. **Passwords don't carry broken props or solved puzzles** (`brokenProps`
+  and `solvedPuzzles` come back empty), so the Tony Gunk gate had to be solved again. Neither counts toward
+  completion, so it's harmless, but a gate puzzle you have to redo after restoring could surprise a player.
+- Completion = 10 upgrades ×2 + 3 rescues ×5 + 7 bosses ×3 + 24 secrets + 20 map milestones. Milestones come from
+  reaching rooms (my second arrived on entering room 22), not from reading dials.
+- Because of finding 10, most passwords are untypeable (four of my six had lowercase). **Save slots** (localStorage)
+  are the reliable save. I now save to slot 1 and back the localStorage up outside the browser.
+- Rooms 20, 22, 23: `butterfly_mech`s cost 15-20 HP per contact, and their knockback threw me through dash doors
+  into rooms I hadn't meant to enter (into 22 from 20). A lone sentinel in room 22 took me from 57 to 12.
+- **Death 1, room 24 (Viaduct Pylon North):** I arrived at 45 HP with a `ferry_warden` 16 px behind me. Three
+  point-blank shots didn't stop it, and HP went 45 → 3 → 0 in the moment between my status read and opening the
+  pause menu. My fault: I should have bought tonics in room 23 at 51 HP.
+
+11. **The Ferry wing is much harder than the Green Room.** Contact damage ranges from about 15 (butterfly) to 30+
+    (warden, sentinel at point blank), most rooms put an enemy within 20 px of the entrance, and room 16 is the
+    only bench I've found so far. That's fine for a metroidvania, but the step up is steep after a gentle first
+    wing.
+12. **Knockback into dash doors** moves you between rooms that are otherwise gated. It isn't a sequence break
+    (you have dash anyway), but it does throw you into fresh enemies at low HP.
